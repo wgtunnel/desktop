@@ -10,6 +10,9 @@ interface BackendService {
 
     suspend fun setBootstrapDnsMode(mode: BootstrapDnsModeRequest): Result<Unit>
 
+    /** Local networks reachable outside the tunnel while the firewall blocks. Empty blocks them. */
+    suspend fun setLocalNetworks(networks: Set<String>): Result<Unit>
+
     suspend fun getStatus(): Result<BackendStatus>
 
     fun statusFlow(): Flow<BackendStatus>

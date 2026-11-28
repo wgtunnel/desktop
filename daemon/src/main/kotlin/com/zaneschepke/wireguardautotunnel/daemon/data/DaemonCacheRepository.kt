@@ -16,6 +16,11 @@ interface DaemonCacheRepository {
 
     suspend fun getKillSwitchRestore(): Boolean
 
+    suspend fun updateLocalNetworks(networks: Set<String>)
+
+    /** Null when never set, from before local network sharing was its own setting. */
+    suspend fun getLocalNetworks(): Set<String>?
+
     suspend fun setLocalLoggingEnabled(enabled: Boolean)
 
     suspend fun getLocalLoggingEnabled(): Boolean

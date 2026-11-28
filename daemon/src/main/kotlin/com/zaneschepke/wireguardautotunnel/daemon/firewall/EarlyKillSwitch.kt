@@ -42,7 +42,8 @@ object EarlyKillSwitch {
             }
         if (!restore || config == null) return null
         // On failure, leftover rules stay enforced, so this fails closed.
-        if (!DesktopFirewall.enforce(config.allowedIps)) log.e { "Failed to enforce kill switch" }
+        val localNetworks = cache.getLocalNetworks() ?: config.allowedIps
+        if (!DesktopFirewall.enforce(localNetworks)) log.e { "Failed to enforce kill switch" }
         return config
     }
 }

@@ -6,6 +6,7 @@ import com.wgtunnel.backend.exception.BackendException
 import com.zaneschepke.wireguardautotunnel.core.ipc.Routes
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.request.BootstrapDnsModeRequest
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.request.KillSwitchRequest
+import com.zaneschepke.wireguardautotunnel.core.ipc.dto.request.LocalNetworksRequest
 import com.zaneschepke.wireguardautotunnel.daemon.data.DaemonCacheRepository
 import com.zaneschepke.wireguardautotunnel.daemon.dto.toCore
 import com.zaneschepke.wireguardautotunnel.daemon.dto.toDto
@@ -22,6 +23,24 @@ import kotlinx.coroutines.flow.map
 private val log = Logger.withTag("BackendRoutes")
 
 fun Route.backendRoutes(backend: Backend, cacheRepository: DaemonCacheRepository) {
+
+    put(Routes.BACKEND_LOCAL_NETWORKS) {
+        val request = call.receive<LocalNetworksRequest>()
+        log.i { "Setting local network sharing enabled=${request.networks.isNotEmpty()}" }
+        backend
+            .setAllowedLocalNetworks(request.networks)
+            .onSuccess {
+                cacheRepository.updateLocalNetworks(request.networks)
+                call.respond(HttpStatusCode.OK, "Local networks set")
+            }
+            .onFailure { error ->
+                log.e(error) { "Failed to set local networks" }
+                call.respond(
+                    HttpStatusCode.InternalServerError,
+                    error.message ?: "Failed to set local networks",
+                )
+            }
+    }
 
     put(Routes.BACKEND_KILL_SWITCH) {
         val request = call.receive<KillSwitchRequest>()

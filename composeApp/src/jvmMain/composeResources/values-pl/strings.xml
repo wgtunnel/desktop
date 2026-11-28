@@ -65,8 +65,6 @@
     <string name="donation_prompt_message">Dziękujemy za korzystanie z Tunnela WG! Jeśli jesteś w stanie pomóc, rozważ wsparcie projektu, aby utrzymać go za darmo i ulepszyć.</string>
     <string name="local_logging">Monitor dzienników lokalnych</string>
     <string name="stop_on_no_internet">Zatrzymaj bez Internetu</string>
-    <string name="allow_lan_traffic">Zezwól na ruch LAN</string>
-    <string name="bypass_lan_for_kill_switch">Wyłącza lokalny ruch sieciowy z wyłącznika awaryjnego. Należy zachować ostrożność, ponieważ może to prowadzić do wycieku danych, jeśli sieć LAN ma własne połączenie z Internetem.</string>
     <string name="stop">Zatrzymaj</string>
     <string name="auto_tunnel">Autotunel</string>
     <string name="save">Zapisz</string>
@@ -177,7 +175,6 @@
     <string name="wifi">Wi-Fi</string>
     <string name="tunnel_mapping_description">Mapuj tunele zgodnie preferencjami wg nazwy sieci Wi-Fi</string>
     <string name="monitoring">Monitorowanie</string>
-    <string name="lockdown_settings">Ustawienia blokady</string>
     <string name="info">Informacje</string>
     <string name="already_donated">Już przekazano darowiznę</string>
     <string name="already_donated_description">Wyłącza przyszłe monity o darowizny</string>

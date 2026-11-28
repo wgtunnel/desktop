@@ -9,6 +9,7 @@ import com.zaneschepke.wireguardautotunnel.core.ipc.dto.BackendStatus
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.KillSwitchConfigDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.request.BootstrapDnsModeRequest
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.request.KillSwitchRequest
+import com.zaneschepke.wireguardautotunnel.core.ipc.dto.request.LocalNetworksRequest
 import io.ktor.client.*
 import io.ktor.client.call.*
 import io.ktor.client.plugins.websocket.*
@@ -55,6 +56,10 @@ class UdsBackendService(
             Unit
         }
             .onFailure { lockdownSettingsRepository.updateEnabled(!enabled) }
+    }
+
+    override suspend fun setLocalNetworks(networks: Set<String>): Result<Unit> = safeDaemonCall {
+        client.put(Routes.BACKEND_LOCAL_NETWORKS) { setBody(LocalNetworksRequest(networks)) }
     }
 
     override suspend fun setBootstrapDnsMode(mode: BootstrapDnsModeRequest): Result<Unit> =

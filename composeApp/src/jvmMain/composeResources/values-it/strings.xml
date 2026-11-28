@@ -65,8 +65,6 @@
     <string name="donation_prompt_message">Grazie per aver scelto WG Tunnel! Se puoi, valuta di sostenere il progetto per mantenerlo gratuito e migliorarlo.</string>
     <string name="local_logging">Monitor dei log locali</string>
     <string name="stop_on_no_internet">Ferma in assenza di Internet</string>
-    <string name="allow_lan_traffic">Consenti traffico LAN</string>
-    <string name="bypass_lan_for_kill_switch">Esclude il traffico della rete locale dal kill switch. Usalo con cautela: può causare fughe di dati se la tua LAN ha un proprio instradamento verso Internet</string>
     <string name="stop">Ferma</string>
     <string name="auto_tunnel">Tunnel automatico</string>
     <string name="save">Salva</string>
@@ -175,7 +173,6 @@
     <string name="wifi">Wi-Fi</string>
     <string name="tunnel_mapping_description">Associa i tunnel preferiti in base al nome Wi-Fi</string>
     <string name="monitoring">Monitoraggio</string>
-    <string name="lockdown_settings">Impostazioni del lockdown</string>
     <string name="info">Info</string>
     <string name="already_donated">Già donato</string>
     <string name="already_donated_description">Disattiva le richieste di donazioni future</string>

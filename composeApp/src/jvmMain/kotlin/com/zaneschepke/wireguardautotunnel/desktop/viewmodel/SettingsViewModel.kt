@@ -103,8 +103,7 @@ class SettingsViewModel(
     }
 
     fun onBypassLan(enabled: Boolean) = intent {
-        lockdownRepository.updateBypassLan(enabled)
-        tunnelBackendCoordinator.applyKillSwitchConfig().onFailure {
+        tunnelBackendCoordinator.setLocalNetworkSharing(enabled).onFailure {
             val message = (it as? ClientException).asUserMessage()
             postSideEffect(AppSideEffect.Toast(message, ToastType.Error))
         }

@@ -162,6 +162,10 @@ class AppViewModel(
                                     log.w(it) { "Kill switch sync failed" }
                                 }
                             }
+                            // The app owns this setting, so the daemon takes the app's value
+                            backendService
+                                .setLocalNetworks(lockdownRepository.get().localNetworks())
+                                .onFailure { log.w(it) { "Local network sharing sync failed" } }
                         } else if (daemonRestarter.restarting.value) {
                             // A Windows restart takes up to 15s, past the grace period, and has
                             // its own toast.

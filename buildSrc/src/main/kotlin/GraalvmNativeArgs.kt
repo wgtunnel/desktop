@@ -1,11 +1,13 @@
 object GraalvmNativeArgs {
-    fun gui(osName: String, osArch: String = System.getProperty("os.arch").orEmpty()): List<String> =
-        buildList {
-            add("-H:+UnlockExperimentalVMOptions")
-            add("-H:-IncludeMethodData")
-            addAll(excludeForeignNatives(osName))
-            addAll(excludeForeignArchNatives(osName, osArch))
-        }
+    fun gui(
+        osName: String,
+        osArch: String = System.getProperty("os.arch").orEmpty(),
+    ): List<String> = buildList {
+        add("-H:+UnlockExperimentalVMOptions")
+        add("-H:-IncludeMethodData")
+        addAll(excludeForeignNatives(osName))
+        addAll(excludeForeignArchNatives(osName, osArch))
+    }
 
     fun daemon(osName: String, osArch: String = System.getProperty("os.arch").orEmpty()) =
         gui(osName, osArch) + listOf("-H:IncludeLocales=en")

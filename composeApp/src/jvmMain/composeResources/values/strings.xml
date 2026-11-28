@@ -76,8 +76,6 @@
     <string name="donation_prompt_message">Thanks for using WG Tunnel! If you are able, please consider supporting the project to keep it free and improving.</string>
     <string name="local_logging">Local logs monitor</string>
     <string name="stop_on_no_internet">Stop on no internet</string>
-    <string name="allow_lan_traffic">Allow LAN traffic</string>
-    <string name="bypass_lan_for_kill_switch">Exempts local network traffic from the kill switch. Use with caution as this can cause leaks if your LAN has its own route to the internet</string>
     <string name="stop">Stop</string>
     <string name="auto_tunnel">Auto-tunnel</string>
     <string name="save">Save</string>
@@ -215,7 +213,8 @@
     <string name="wifi">Wi-Fi</string>
     <string name="tunnel_mapping_description">Map tunnels as preferred by Wi-Fi name</string>
     <string name="monitoring">Monitoring</string>
-    <string name="lockdown_settings">Lockdown settings</string>
+    <string name="local_network_sharing">Local network sharing</string>
+    <string name="local_network_sharing_desc">Keep local devices like printers reachable when the kill switch or a full tunnel blocks traffic</string>
     <string name="info">Info</string>
     <string name="already_donated">Already donated</string>
     <string name="already_donated_description">Disables future donation prompts</string>

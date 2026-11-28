@@ -56,8 +56,6 @@ sealed class Route : NavKey {
 
     @Keep @Serializable data object ProxySettings : Route()
 
-    @Keep @Serializable data object LockdownSettings : Route()
-
     @Keep @Serializable data object Startup : Route()
 
     @Keep @Serializable data object TunnelRecovery : Route()
@@ -120,7 +118,6 @@ enum class Tab(
                 Route.TunnelGlobals,
                 is Route.ConfigGlobal,
                 Route.ProxySettings,
-                Route.LockdownSettings,
                 Route.TunnelRecovery,
                 Route.Appearance,
                 Route.Display,
@@ -154,7 +151,6 @@ fun routeSerializersModule(): SerializersModule = SerializersModule {
         subclass(Route.TunnelGlobals::class, Route.TunnelGlobals.serializer())
         subclass(Route.ConfigGlobal::class, Route.ConfigGlobal.serializer())
         subclass(Route.ProxySettings::class, Route.ProxySettings.serializer())
-        subclass(Route.LockdownSettings::class, Route.LockdownSettings.serializer())
         subclass(Route.Startup::class, Route.Startup.serializer())
         subclass(Route.TunnelRecovery::class, Route.TunnelRecovery.serializer())
         subclass(Route.AutoTunnel::class, Route.AutoTunnel.serializer())

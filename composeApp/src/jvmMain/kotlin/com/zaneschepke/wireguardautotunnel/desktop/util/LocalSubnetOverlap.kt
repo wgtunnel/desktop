@@ -26,29 +26,26 @@ object LocalSubnetOverlap {
             .distinct()
     }
 
-    private fun localSubnets(): List<Pair<InetAddress, Int>> =
-        runCatching {
-                NetworkInterface.getNetworkInterfaces()
-                    .toList()
-                    .filter { it.isUp && !it.isLoopback && !it.name.startsWith("utun") }
-                    .flatMap { iface ->
-                        iface.interfaceAddresses.mapNotNull { ia ->
-                            val addr = ia.address ?: return@mapNotNull null
-                            if (addr.isLinkLocalAddress) null
-                            else addr to ia.networkPrefixLength.toInt()
-                        }
-                    }
+    private fun localSubnets(): List<Pair<InetAddress, Int>> = runCatching {
+        NetworkInterface.getNetworkInterfaces()
+            .toList()
+            .filter { it.isUp && !it.isLoopback && !it.name.startsWith("utun") }
+            .flatMap { iface ->
+                iface.interfaceAddresses.mapNotNull { ia ->
+                    val addr = ia.address ?: return@mapNotNull null
+                    if (addr.isLinkLocalAddress) null else addr to ia.networkPrefixLength.toInt()
+                }
             }
-            .getOrDefault(emptyList())
+    }
+        .getOrDefault(emptyList())
 
     private fun subnet(addr: InetAddress, bits: Int): Subnet? {
         val raw = addr.address
         if (bits < 0 || bits > raw.size * 8) return null
-        val masked =
-            raw.mapIndexed { i, b ->
-                val keep = (bits - i * 8).coerceIn(0, 8)
-                (b.toInt() and (0xFF shl (8 - keep)).and(0xFF)).toByte()
-            }
+        val masked = raw.mapIndexed { i, b ->
+            val keep = (bits - i * 8).coerceIn(0, 8)
+            (b.toInt() and (0xFF shl (8 - keep)).and(0xFF)).toByte()
+        }
         return Subnet(masked, bits)
     }
 

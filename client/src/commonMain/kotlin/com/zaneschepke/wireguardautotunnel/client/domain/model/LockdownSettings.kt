@@ -9,11 +9,14 @@ data class LockdownSettings(
     val id: Long = 1L,
     val enabled: Boolean = false,
     val restoreOnBoot: Boolean = false,
+    // Local network sharing, applies whenever the firewall blocks, not only for the kill switch
     val bypassLan: Boolean = false,
 ) {
+    fun localNetworks(): Set<String> = if (bypassLan) LOCAL_NETWORKS else emptySet()
+
     fun toKillSwitchConfig(dnsServers: Collection<String> = emptyList()): KillSwitchConfig {
         return KillSwitchConfig(
-            allowedIps = if (bypassLan) LOCAL_NETWORKS else emptySet(),
+            allowedIps = localNetworks(),
             metered = false,
             dualStack = true,
         )

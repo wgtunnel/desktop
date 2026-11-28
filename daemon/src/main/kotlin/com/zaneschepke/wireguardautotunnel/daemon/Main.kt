@@ -43,7 +43,8 @@ fun main(args: Array<String>) {
     // Before anything else is set up, so the kill switch is back as soon as possible.
     val cacheRepository = SettingsDaemonCacheRepository(json)
     val earlyKillSwitch = runBlocking { EarlyKillSwitch.apply(cacheRepository) }
-    // No tunnel runs yet, so any the OS still lists belong to a run that exited without closing them.
+    // No tunnel runs yet, so any the OS still lists belong to a run that exited without closing
+    // them.
     DesktopFirewall.clearTunnelNetworkState()
 
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)

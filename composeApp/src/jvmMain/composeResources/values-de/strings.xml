@@ -65,8 +65,6 @@
     <string name="donation_prompt_message">Vielen Dank für die Verwendung von WG Tunnel! Wenn du in der Lage bist, bitte erwäge das Projekt zu unterstützen, um es frei zu halten und zu verbessern.</string>
     <string name="local_logging">Lokaler Logs Monitor</string>
     <string name="stop_on_no_internet">Stoppe bei keinem Internet</string>
-    <string name="allow_lan_traffic">LAN Verkehr erlauben</string>
-    <string name="bypass_lan_for_kill_switch">Entfernt den lokalen Netzwerkverkehr vom Notschalter. Mit Vorsicht verwenden, da dies Lecks verursachen kann, wenn dein LAN eine eigene Route zum Internet hat</string>
     <string name="stop">Stop</string>
     <string name="auto_tunnel">Auto-Tunnel</string>
     <string name="save">Speichern</string>
@@ -177,7 +175,6 @@
     <string name="wifi">WLAN</string>
     <string name="tunnel_mapping_description">Tunnel als bevorzugt je nach WLAN-Namen festlegen</string>
     <string name="monitoring">Überwachung</string>
-    <string name="lockdown_settings">Sperreinstellungen</string>
     <string name="info">Info</string>
     <string name="already_donated">Bereits gespendet</string>
     <string name="already_donated_description">Deaktiviert zukünftige Spendenaufforderungen</string>

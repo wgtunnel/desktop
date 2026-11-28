@@ -74,6 +74,16 @@ class SettingsDaemonCacheRepository(
 
     override suspend fun getKillSwitchRestore(): Boolean = getBoolean(KEY_KS_RESTORE)
 
+    override suspend fun updateLocalNetworks(networks: Set<String>) =
+        put(KEY_LOCAL_NETWORKS, networks.joinToString(","))
+
+    override suspend fun getLocalNetworks(): Set<String>? =
+        getString(KEY_LOCAL_NETWORKS)
+            ?.split(',')
+            ?.map { it.trim() }
+            ?.filter { it.isNotEmpty() }
+            ?.toSet()
+
     override suspend fun setLocalLoggingEnabled(enabled: Boolean) =
         put(KEY_LOCAL_LOGGING, enabled.toString())
 
@@ -131,5 +141,6 @@ class SettingsDaemonCacheRepository(
         private const val KEY_KS_RESTORE = "killswitch_restore"
         private const val KEY_LOCAL_LOGGING = "local_logging"
         private const val KEY_BOOTSTRAP_DNS = "bootstrap_dns_mode"
+        private const val KEY_LOCAL_NETWORKS = "local_networks"
     }
 }

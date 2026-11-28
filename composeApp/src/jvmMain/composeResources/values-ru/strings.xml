@@ -65,8 +65,6 @@
     <string name="donation_prompt_message">Спасибо за использование WG Tunnel! Если у вас есть возможность, пожалуйста, поддержите проект чтобы сохранить его бесплатно и улучшить.</string>
     <string name="local_logging">Мониторинг локальных журналов</string>
     <string name="stop_on_no_internet">Остановить без интернета</string>
-    <string name="allow_lan_traffic">Обход LAN</string>
-    <string name="bypass_lan_for_kill_switch">Исключает локальный сетевой трафик из kill switch. Используйте с осторожностью, так как это может привести к утечкам, если в вашей локальной сети есть собственный маршрут в интернет</string>
     <string name="stop">Отключить</string>
     <string name="auto_tunnel">Автотуннелирование</string>
     <string name="save">Сохранить</string>
@@ -177,7 +175,6 @@
     <string name="wifi">Wi-Fi</string>
     <string name="tunnel_mapping_description">Сопоставлять туннели по имени сети Wi-Fi</string>
     <string name="monitoring">Отслеживание</string>
-    <string name="lockdown_settings">Настройки блокировки</string>
     <string name="info">Информация</string>
     <string name="already_donated">Пожертвование уже сделано</string>
     <string name="already_donated_description">Отключить запросы пожертвований</string>

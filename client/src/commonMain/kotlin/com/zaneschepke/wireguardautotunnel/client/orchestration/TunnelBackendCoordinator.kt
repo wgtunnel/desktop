@@ -43,6 +43,15 @@ class TunnelBackendCoordinator(
         }
     }
 
+    suspend fun setLocalNetworkSharing(enabled: Boolean): Result<Unit> {
+        lockdownRepository.updateBypassLan(enabled)
+        return applyLocalNetworkSharing().onFailure { lockdownRepository.updateBypassLan(!enabled) }
+    }
+
+    /** Pushes the app's setting, the source of truth, to the daemon. */
+    suspend fun applyLocalNetworkSharing(): Result<Unit> =
+        backendService.setLocalNetworks(lockdownRepository.get().localNetworks())
+
     suspend fun applyKillSwitchConfig(): Result<Unit> {
         val lockdown = lockdownRepository.get()
         if (!lockdown.enabled) return Result.success(Unit)

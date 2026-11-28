@@ -73,6 +73,13 @@ class TunnelDaemon(
         daemonLog.i { "Daemon starting on ${osName()}" }
 
         runBlocking {
+            // Applies whenever the firewall blocks, for the kill switch or a full tunnel
+            val localNetworks =
+                cacheRepository.getLocalNetworks()
+                    ?: cacheRepository.getKillSwitchConfig()?.allowedIps.orEmpty()
+            backend.setAllowedLocalNetworks(localNetworks).onFailure {
+                daemonLog.e(it) { "Failed to restore local network sharing" }
+            }
             earlyKillSwitch?.let { config ->
                 backend
                     .setKillSwitch(config.toCore())

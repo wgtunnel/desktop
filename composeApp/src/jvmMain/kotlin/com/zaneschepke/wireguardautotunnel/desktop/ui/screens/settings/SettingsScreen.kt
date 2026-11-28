@@ -10,10 +10,12 @@ import androidx.compose.material.icons.automirrored.outlined.ViewQuilt
 import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.Lan
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.MonitorHeart
 import androidx.compose.material.icons.outlined.PowerSettingsNew
 import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.ViewHeadline
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -40,6 +42,10 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.kill_s
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.kill_switch_label
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.local_logging
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.local_logging_desc
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.local_network_sharing
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.local_network_sharing_desc
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.protect_on_startup
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.protect_on_startup_desc
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.sdk
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.select
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.settings
@@ -55,6 +61,7 @@ import com.zaneschepke.wireguardautotunnel.desktop.ui.common.LocalToaster
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.button.PreferenceTrailing
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.button.SurfaceRow
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.button.SwitchWithDivider
+import com.zaneschepke.wireguardautotunnel.desktop.ui.common.button.ThemedSwitch
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.label.GroupLabel
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.menu.OptionPickerMenu
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.menu.PickerOption
@@ -173,22 +180,22 @@ fun SettingsScreen(viewModel: SettingsViewModel = koinViewModel()) {
                     onClick = { navController.push(Route.TunnelGlobals) },
                 )
                 SurfaceRow(
-                    leading = { Icon(Icons.Outlined.Lock, contentDescription = null) },
-                    title = stringResource(Res.string.kill_switch_label),
-                    description = { DescriptionText(stringResource(Res.string.kill_switch_desc)) },
-                    trailing = { modifier ->
-                        RequiresDaemonTooltip(
-                            daemonConnected = uiState.daemonConnected,
-                            modifier = modifier,
-                        ) {
-                            SwitchWithDivider(
-                                checked = uiState.lockdownEnabled,
+                    leading = { Icon(Icons.Outlined.Lan, contentDescription = null) },
+                    title = stringResource(Res.string.local_network_sharing),
+                    description = {
+                        DescriptionText(stringResource(Res.string.local_network_sharing_desc))
+                    },
+                    enabled = uiState.daemonConnected,
+                    trailing = {
+                        RequiresDaemonTooltip(daemonConnected = uiState.daemonConnected) {
+                            ThemedSwitch(
+                                checked = uiState.lockdown.bypassLan,
                                 enabled = uiState.daemonConnected,
-                                onClick = { viewModel.onKillSwitchEnabled(it) },
+                                onClick = { viewModel.onBypassLan(it) },
                             )
                         }
                     },
-                    onClick = { navController.push(Route.LockdownSettings) },
+                    onClick = { viewModel.onBypassLan(!uiState.lockdown.bypassLan) },
                 )
                 SurfaceRow(
                     leading = { Icon(Icons.Outlined.Autorenew, contentDescription = null) },
@@ -199,6 +206,48 @@ fun SettingsScreen(viewModel: SettingsViewModel = koinViewModel()) {
                     leading = { Icon(Icons.Outlined.MonitorHeart, contentDescription = null) },
                     title = stringResource(Res.string.tunnel_monitoring),
                     onClick = { navController.push(Route.TunnelMonitoring) },
+                )
+            }
+            Column {
+                GroupLabel(
+                    stringResource(Res.string.kill_switch_label),
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+                SurfaceRow(
+                    leading = { Icon(Icons.Outlined.Lock, contentDescription = null) },
+                    title = stringResource(Res.string.kill_switch_label),
+                    description = { DescriptionText(stringResource(Res.string.kill_switch_desc)) },
+                    enabled = uiState.daemonConnected,
+                    trailing = {
+                        RequiresDaemonTooltip(daemonConnected = uiState.daemonConnected) {
+                            ThemedSwitch(
+                                checked = uiState.lockdownEnabled,
+                                enabled = uiState.daemonConnected,
+                                onClick = { viewModel.onKillSwitchEnabled(it) },
+                            )
+                        }
+                    },
+                    onClick = { viewModel.onKillSwitchEnabled(!uiState.lockdownEnabled) },
+                )
+                SurfaceRow(
+                    leading = { Icon(Icons.Outlined.RestartAlt, contentDescription = null) },
+                    title = stringResource(Res.string.protect_on_startup),
+                    description = {
+                        DescriptionText(stringResource(Res.string.protect_on_startup_desc))
+                    },
+                    enabled = uiState.lockdownEnabled && uiState.daemonConnected,
+                    trailing = {
+                        RequiresDaemonTooltip(daemonConnected = uiState.daemonConnected) {
+                            ThemedSwitch(
+                                checked = uiState.lockdown.restoreOnBoot,
+                                enabled = uiState.lockdownEnabled && uiState.daemonConnected,
+                                onClick = { viewModel.onRestoreKillSwitchOnBoot(it) },
+                            )
+                        }
+                    },
+                    onClick = {
+                        viewModel.onRestoreKillSwitchOnBoot(!uiState.lockdown.restoreOnBoot)
+                    },
                 )
             }
             Column(modifier = Modifier.padding(bottom = 16.dp)) {

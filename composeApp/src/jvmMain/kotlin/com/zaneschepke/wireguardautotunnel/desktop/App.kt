@@ -62,7 +62,6 @@ import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.settings.appearanc
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.settings.dns.DnsSettingsScreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.settings.globals.GlobalConfigScreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.settings.globals.TunnelGlobalsScreen
-import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.settings.lockdown.LockdownSettingsScreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.settings.logs.LogsScreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.settings.monitoring.MonitoringScreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.settings.proxy.ProxySettingsScreen
@@ -364,7 +363,6 @@ fun App(uiState: AppUiState, viewModel: AppViewModel, toaster: ToasterState) {
                                     entry<Route.TunnelGlobals> { TunnelGlobalsScreen() }
                                     entry<Route.ConfigGlobal> { GlobalConfigScreen() }
                                     entry<Route.ProxySettings> { ProxySettingsScreen() }
-                                    entry<Route.LockdownSettings> { LockdownSettingsScreen() }
                                     entry<Route.Startup> { StartupScreen() }
                                     entry<Route.TunnelRecovery> { TunnelRecoveryScreen() }
                                     entry<Route.TunnelMonitoring> { MonitoringScreen() }
