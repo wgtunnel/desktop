@@ -9,7 +9,7 @@
     <string name="expand_rail">Expandir barra lateral</string>
     <string name="failed_to_read_conf_file">Falha ao ler o arquivo .conf</string>
     <string name="failed_to_read_zip_archive">Falha ao ler o arquivo .zip</string>
-    <string name="only_conf_or_zip_supported">Somente arquivos \'.conf\' ou \'.zip\' são compatíveis</string>
+    <string name="only_conf_or_zip_supported">Somente arquivos '.conf' ou '.zip' são compatíveis</string>
     <string name="multi_import_errors_title">Não foi possível processar %1$d arquivos. Verifique se são arquivos .conf ou .zip válidos.</string>
     <string name="tunnel_state_starting">Iniciando</string>
     <string name="tunnel_state_stopping">Parando</string>
