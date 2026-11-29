@@ -430,4 +430,7 @@
     <string name="start_fresh_title">Delete your saved tunnels?</string>
     <string name="start_fresh_desc">Only do this if the key can't come back, like after your keyring was reset. All saved tunnels and proxy credentials will be permanently deleted and can't be recovered, so you'll need to import your tunnels again. Your other settings are kept.</string>
     <string name="start_fresh_confirm">Delete and start fresh</string>
+    <string name="effective_allowed_ips">Effective AllowedIPs: %1$s</string>
+    <string name="effective_allowed_ips_peer">Peer %1$d effective AllowedIPs: %2$s</string>
+    <string name="disallowed_ips_tip">Tip: add DisallowedIPs = … under [Peer] to keep ranges, like your LAN, out of the tunnel.</string>
 </resources>

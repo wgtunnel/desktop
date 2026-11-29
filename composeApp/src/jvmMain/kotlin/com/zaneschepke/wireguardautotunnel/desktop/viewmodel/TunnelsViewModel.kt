@@ -188,14 +188,17 @@ class TunnelsViewModel(
                     val zipBytes =
                         FileUtils.createZipArchive(
                             state.selectedTunnels.map {
-                                ConfigArchive.Entry(it.name, it.quickConfig)
+                                ConfigArchive.Entry(it.name, it.exportQuickConfig())
                             },
                         )
                     FileDialogs.saveFile("tunnels", FileUtils.ZIP_FILE_EXTENSION) to zipBytes
                 }
                 is ExportIntent.Tunnel -> {
                     FileDialogs.saveFile(intent.tunnel.name, FileUtils.CONF_FILE_EXTENSION) to
-                        ConfigArchive.withNameComment(intent.tunnel.quickConfig, intent.tunnel.name)
+                        ConfigArchive.withNameComment(
+                                intent.tunnel.exportQuickConfig(),
+                                intent.tunnel.name,
+                            )
                             .toByteArray()
                 }
                 is ExportIntent.Group -> {
@@ -212,7 +215,7 @@ class TunnelsViewModel(
                     }
                     FileDialogs.saveFile(intent.group.name, FileUtils.ZIP_FILE_EXTENSION) to
                         FileUtils.createZipArchive(
-                            children.map { ConfigArchive.Entry(it.name, it.quickConfig) },
+                            children.map { ConfigArchive.Entry(it.name, it.exportQuickConfig()) },
                         )
                 }
             }

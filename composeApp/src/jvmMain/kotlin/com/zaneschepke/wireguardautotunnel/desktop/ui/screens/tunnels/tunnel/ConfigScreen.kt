@@ -1,5 +1,6 @@
 package com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -13,6 +14,7 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.view_c
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.LocalToaster
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.dialog.rememberRestartToApplyChanges
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.scaffold.NestedSettingsScaffold
+import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.components.AllowedIpsHint
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.components.ConfigEditor
 import com.zaneschepke.wireguardautotunnel.desktop.ui.sideeffects.AppSideEffect
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.TunnelViewModel
@@ -55,11 +57,14 @@ fun ConfigScreen(viewModel: TunnelViewModel, live: Boolean) {
             } else {
                 uiState.editedConfig.quickConfig
             }
-        ConfigEditor(
-            rawConfig = raw,
-            isEditable = !live,
-            onConfigChange = { if (!live) viewModel.onConfigUpdate(it) },
-            modifier = Modifier.fillMaxSize().padding(padding),
-        )
+        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+            ConfigEditor(
+                rawConfig = raw,
+                isEditable = !live,
+                onConfigChange = { if (!live) viewModel.onConfigUpdate(it) },
+                modifier = Modifier.weight(1f),
+            )
+            if (!live) AllowedIpsHint(rawConfig = raw)
+        }
     }
 }
