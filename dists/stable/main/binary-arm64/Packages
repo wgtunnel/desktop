@@ -1,20 +1,20 @@
 Package: wgtunnel
-Version: 2.5.1
+Version: 2.6.0
 License: unknown
 Vendor: WG Tunnel
 Architecture: arm64
 Maintainer: WG Tunnel <support@wgtunnel.com>
-Installed-Size: 300585
+Installed-Size: 301119
 Depends: libgtk-3-0, libc6, libstdc++6, libfreetype6, libfontconfig1, xdg-desktop-portal-gtk | xdg-desktop-portal-kde | xdg-desktop-portal-gnome
 Recommends: libappindicator3-1
 Homepage: https://wgtunnel.com
 Priority: optional
 Section: default
-Filename: pool/main/w/wgtunnel/wgtunnel_2.5.1_arm64.deb
-Size: 96236848
-SHA256: dc2e98c5363ef37e52ff7a80d9fbca7233005123880d9a8dd81550cd040fba24
-SHA1: 20332d397735bc0dd77b92b8bb82f39c8f36631b
-MD5sum: e5cace68ef84fedefcf66178ad801200
+Filename: pool/main/w/wgtunnel/wgtunnel_2.6.0_arm64.deb
+Size: 96501076
+SHA256: a2cf70a6d243874d6ea40d4ad592da2fb45d6a0d762767ac89d1e256a41f5401
+SHA1: 0e1d99c7c13b53803fb4c221e190cefd1d5975b0
+MD5sum: b1b5c4a3dd1e61b1475fda2c208f06d7
 Description: 
   WG Tunnel: An advanced, open-source client for WireGuard and AmneziaWG.
 
