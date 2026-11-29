@@ -37,6 +37,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -107,6 +108,7 @@ import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.HealthyGreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.Heart
 import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.WGTunnelTheme
 import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.WarningAmber
+import com.zaneschepke.wireguardautotunnel.desktop.util.TrayHost
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.AppViewModel
 import dev.nucleusframework.application.NucleusBackend
 import dev.nucleusframework.application.NucleusWindow
@@ -130,6 +132,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.painterResource
@@ -266,6 +269,36 @@ fun main(args: Array<String>) {
 
             SingleInstanceRestoreEffect { handleWindowIntent(WindowIntent.SHOW) }
 
+            val windowScope = rememberCoroutineScope()
+
+            // Without a tray there is no way back to a hidden window, so close quits instead.
+            // Tunnels keep running in the daemon.
+            fun closeWindow() {
+                windowScope.launch {
+                    if (withContext(Dispatchers.IO) { TrayHost.isAvailable() }) {
+                        handleWindowIntent(WindowIntent.HIDE)
+                    } else {
+                        exitApplication()
+                    }
+                }
+            }
+
+            if (wasStartedAtLogin) {
+                // The tray host can start after us at login, so give it time before falling
+                // back to a minimized window.
+                LaunchedEffect(Unit) {
+                    repeat(10) {
+                        if (withContext(Dispatchers.IO) { TrayHost.isAvailable() })
+                            return@LaunchedEffect
+                        delay(2_000)
+                    }
+                    if (!isMainWindowVisible) {
+                        windowState.isMinimized = true
+                        isMainWindowVisible = true
+                    }
+                }
+            }
+
             if (wasStartedAtLogin) {
                 val settingsRepository = koinInject<GeneralSettingRepository>()
                 val clientCacheRepository = koinInject<ClientCacheRepository>()
@@ -374,7 +407,7 @@ fun main(args: Array<String>) {
             WGTunnelTheme(theme, useSystemColors, customSeedColor, accentStyle) {
                 MaterialDecoratedWindow(
                     visible = isMainWindowVisible,
-                    onCloseRequest = { handleWindowIntent(WindowIntent.HIDE) },
+                    onCloseRequest = ::closeWindow,
                     title = appName,
                     resizable = true,
                     icon = appIcon,

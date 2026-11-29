@@ -1,6 +1,6 @@
 #!/bin/bash
-# Reverses tar-install.sh: stops and removes the daemon service, the /usr/local/bin symlink,
-# and the entire /opt/__APP_FSNAME__ install (including this script).
+# Reverses tar-install.sh: stops and removes the daemon service, the /usr/local/bin symlink, the
+# app menu entry, and the entire /opt/__APP_FSNAME__ install (including this script).
 #
 # Pass --purge to wipe all app data.
 set -euo pipefail
@@ -28,6 +28,9 @@ systemctl daemon-reload >/dev/null 2>&1 || true
 systemctl reset-failed "$UNIT_NAME" >/dev/null 2>&1 || true
 
 rm -f "/usr/local/bin/$APP_FSNAME"
+rm -f "/usr/local/share/applications/$APP_FSNAME.desktop" \
+  "/usr/local/share/icons/hicolor/512x512/apps/$APP_FSNAME.png"
+command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database -q /usr/local/share/applications || true
 rm -rf "$APP_ROOT"
 
 if [ "$purge" -eq 1 ]; then

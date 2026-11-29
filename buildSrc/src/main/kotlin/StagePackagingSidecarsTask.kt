@@ -57,6 +57,10 @@ abstract class StagePackagingSidecarsTask @Inject constructor() : DefaultTask() 
 
     @get:InputFile
     @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val linuxIcon: RegularFileProperty
+
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val linuxAfterInstallScript: RegularFileProperty
 
     @get:InputFile
@@ -122,6 +126,8 @@ abstract class StagePackagingSidecarsTask @Inject constructor() : DefaultTask() 
                     variant,
                 ),
             )
+        // The tarball's install.sh adds the app menu entry with this icon.
+        linuxIcon.get().asFile.copyTo(out.resolve("icon.png"), overwrite = true)
 
         val hooks = hooksOutputDir.get().asFile
         hooks.deleteRecursively()

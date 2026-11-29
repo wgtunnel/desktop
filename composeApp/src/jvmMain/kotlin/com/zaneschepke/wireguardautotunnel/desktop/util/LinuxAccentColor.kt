@@ -28,7 +28,7 @@ internal fun runCommand(vararg command: String): String? = runCatching {
 }
     .getOrNull()
 
-private fun commandExists(command: String): Boolean = runCommand("which", command) != null
+internal fun commandExists(command: String): Boolean = runCommand("which", command) != null
 
 private fun parseHexColor(hex: String): Color? {
     val cleaned = hex.removePrefix("#")

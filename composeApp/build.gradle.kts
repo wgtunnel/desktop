@@ -233,6 +233,7 @@ val stagePackagingSidecars =
         linuxEarlyBootService.set(rootProject.file("packaging/linux/wgtunnel-early-boot.service"))
         linuxInstallScript.set(rootProject.file("packaging/linux/tar-install.sh"))
         linuxUninstallScript.set(rootProject.file("packaging/linux/tar-uninstall.sh"))
+        linuxIcon.set(rootProject.file("packaging/linux/icon.png"))
         linuxAfterInstallScript.set(rootProject.file("packaging/linux/after-install.sh"))
         linuxBeforeInstallScript.set(rootProject.file("packaging/linux/before-install.sh"))
         linuxBeforeRemoveScript.set(rootProject.file("packaging/linux/before-remove.sh"))
