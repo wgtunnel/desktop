@@ -6,6 +6,7 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.zaneschepke.wireguardautotunnel.client.data.AppDatabase
 import com.zaneschepke.wireguardautotunnel.client.data.AppDatabaseConstructor
 import com.zaneschepke.wireguardautotunnel.client.data.DatabaseCallback
+import com.zaneschepke.wireguardautotunnel.client.data.EncryptedDataReset
 import com.zaneschepke.wireguardautotunnel.client.data.ResilientSecretStore
 import com.zaneschepke.wireguardautotunnel.client.data.converter.AppKeyringConverter
 import com.zaneschepke.wireguardautotunnel.client.data.dao.AutoTunnelSettingsDao
@@ -84,6 +85,7 @@ val databaseModule = module {
             .build()
     }
 
+    single { EncryptedDataReset(get()) }
     single<TunnelConfigDao> { get<AppDatabase>().tunnelConfigDao() }
     single<TunnelGroupDao> { get<AppDatabase>().tunnelGroupDao() }
     single<LockdownSettingsDao> { get<AppDatabase>().lockdownSettingsDao() }

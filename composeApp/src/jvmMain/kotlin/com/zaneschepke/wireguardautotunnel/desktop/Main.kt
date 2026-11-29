@@ -66,6 +66,7 @@ import com.dokar.sonner.ToasterDefaults
 import com.dokar.sonner.rememberToasterState
 import com.wgtunnel.backend.BackendLog
 import com.wgtunnel.backend.LogLevel
+import com.zaneschepke.wireguardautotunnel.client.data.EncryptedDataReset
 import com.zaneschepke.wireguardautotunnel.client.data.model.AccentStyle
 import com.zaneschepke.wireguardautotunnel.client.data.model.Theme
 import com.zaneschepke.wireguardautotunnel.client.data.model.TrayIconAppearance
@@ -100,6 +101,7 @@ import com.zaneschepke.wireguardautotunnel.desktop.ui.WindowIntent
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.toast.CommandToastMessage
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.toast.CopyCommandAction
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.toast.NavigateAction
+import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.KeyUnavailableScreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.components.asColor
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.components.asTooltipMessage
 import com.zaneschepke.wireguardautotunnel.desktop.ui.state.TrayBadgeState
@@ -127,6 +129,7 @@ import dev.nucleusframework.window.newFullscreenControls
 import java.awt.GraphicsEnvironment
 import java.awt.Rectangle
 import java.nio.file.Paths
+import javax.crypto.SecretKey
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -138,6 +141,7 @@ import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.KoinApplication
+import org.koin.compose.getKoin
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.dsl.koinConfiguration
@@ -454,6 +458,20 @@ fun main(args: Array<String>) {
                     }
 
                     val toaster = rememberToasterState()
+
+                    // Without the key every tunnel read fails, so hold the app back until it can
+                    // be read rather than showing an empty, broken tunnel list.
+                    val koin = getKoin()
+                    var keyCheck by remember { mutableStateOf(0) }
+                    var keyAvailable by remember { mutableStateOf<Boolean?>(null) }
+                    LaunchedEffect(keyCheck) {
+                        keyAvailable =
+                            withContext(Dispatchers.IO) {
+                                runCatching { koin.get<SecretKey>() }
+                                    .onFailure { Logger.e(it) { "Database key unavailable" } }
+                                    .isSuccess
+                            }
+                    }
                     val viewModel: AppViewModel = koinViewModel()
                     val uiState by viewModel.collectAsState()
                     val autoLaunchFailedLabel = stringResource(Res.string.autolaunch_update_failed)
@@ -544,7 +562,39 @@ fun main(args: Array<String>) {
                         color = MaterialTheme.colorScheme.background,
                     ) {
                         Column {
-                            App(uiState, viewModel, toaster)
+                            when (keyAvailable) {
+                                true -> App(uiState, viewModel, toaster)
+                                false ->
+                                    KeyUnavailableScreen(
+                                        onRetry = {
+                                            keyAvailable = null
+                                            keyCheck++
+                                        },
+                                        onExit = ::exitApplication,
+                                        onStartFresh = {
+                                            keyAvailable = null
+                                            windowScope.launch {
+                                                keyAvailable =
+                                                    withContext(Dispatchers.IO) {
+                                                        runCatching {
+                                                            koin.get<EncryptedDataReset>().clear()
+                                                            koin.get<SecretKey>()
+                                                            koin
+                                                                .get<TunnelRepository>()
+                                                                .ensureGlobalConfigExists()
+                                                        }
+                                                            .onFailure {
+                                                                Logger.e(it) {
+                                                                    "Start fresh failed"
+                                                                }
+                                                            }
+                                                            .isSuccess
+                                                    }
+                                            }
+                                        },
+                                    )
+                                null -> Unit
+                            }
                             Toaster(
                                 state = toaster,
                                 richColors = true,

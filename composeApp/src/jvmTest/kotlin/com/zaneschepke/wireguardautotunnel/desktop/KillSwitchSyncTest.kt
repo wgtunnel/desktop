@@ -25,6 +25,8 @@ class KillSwitchSyncTest {
         override suspend fun setBootstrapDnsMode(mode: BootstrapDnsModeRequest) =
             Result.success(Unit)
 
+        override suspend fun setLocalNetworks(networks: Set<String>) = Result.success(Unit)
+
         override suspend fun getStatus() = status
 
         override fun statusFlow(): Flow<BackendStatus> = emptyFlow()
