@@ -1,66 +1,33 @@
-<h1 align="center">
-WG Tunnel - Desktop
-</h1>
-
 <div align="center">
 
-An FOSS desktop client for [WireGuard](https://www.wireguard.com/)
-and [AmneziaWG](https://docs.amnezia.org/documentation/amnezia-wg/)
-<br />
-<br />
-<a href="https://github.com/wgtunnel/desktop/issues/new?assignees=zaneschepke&labels=bug&title=%5BBUG%5D+-+Problem+with+app">Report a Bug</a>
-·
-<a href="https://github.com/wgtunnel/desktop/issues/new?assignees=zaneschepke&labels=enhancement&title=%5BFEATURE%5D+-+New+feature+request">Request a Feature</a>
-·
-<a href="https://github.com/wgtunnel/desktop/discussions">Ask a Question</a>
+<img src="assets/logo.svg" alt="WG Tunnel logo" width="96" height="96" />
 
-</div>
+# WG Tunnel Desktop
 
-<br/>
+**An advanced, open-source client for [WireGuard](https://www.wireguard.com/) and [AmneziaWG](https://docs.amnezia.org/documentation/amnezia-wg/) on Windows, macOS and Linux.**
 
-<div align="center">
+The [Android app's](https://github.com/wgtunnel/android) feature set on desktop: auto-tunneling, a system-wide kill switch, split and encrypted DNS, local SOCKS5/HTTP proxying and more, as a fast native app backed by a system service.
 
-[<img  src="https://img.shields.io/badge/Telegram-26A5E4.svg?style=for-the-badge&logo=Telegram&logoColor=white">](https://t.me/wgtunnel)
-[<img src="https://img.shields.io/badge/Matrix-000000.svg?style=for-the-badge&logo=Matrix&logoColor=white">](https://matrix.to/#/#wg-tunnel-space:matrix.org)
-</div>
+[![Windows](https://img.shields.io/badge/Windows-21272a?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmZiI%2BPHBhdGggZD0iTTAgMGgxMS40djExLjRIMHpNMTIuNiAwSDI0djExLjRIMTIuNnpNMCAxMi42aDExLjRWMjRIMHpNMTIuNiAxMi42SDI0VjI0SDEyLjZ6Ii8%2BPC9zdmc%2B)](#windows)
+[![macOS](https://img.shields.io/badge/macOS-21272a?style=for-the-badge&logo=apple&logoColor=white)](#macos)
+[![Linux](https://img.shields.io/badge/Linux-21272a?style=for-the-badge&logo=linux&logoColor=white)](#linux)
+[![GitHub](https://img.shields.io/badge/GitHub-21272a?style=for-the-badge&logo=github&logoColor=white)](https://github.com/wgtunnel/desktop/releases/latest)
 
-<!-- TOP-SPONSORS-START center -->
-<p align="center">
-  <b>Sponsored by</b>
-  <br />
-  <br />
-  <a href="https://getblancvpn.com"><img src="https://raw.githubusercontent.com/wgtunnel/sponsors/master/output/top/blancvpn.svg" alt="BlancVPN" height="64" /></a>
-</p>
+[Website](https://wgtunnel.com) · [Docs](https://wgtunnel.com/docs/getting-started/) · [Telegram](https://t.me/wgtunnel) · [Matrix](https://matrix.to/#/#wg-tunnel-space:matrix.org) · [Sponsor](https://github.com/sponsors/zaneschepke)
+
+<!-- TOP-SPONSORS-START -->
+**Sponsored by**
+
+<a href="https://getblancvpn.com"><img src="https://raw.githubusercontent.com/wgtunnel/sponsors/master/output/top/blancvpn.svg" alt="BlancVPN" height="64" /></a>
 <!-- TOP-SPONSORS-END -->
 
-<details open="open">
-<summary>Table of Contents</summary>
-
-- [About](#about)
-- [Supported Platforms](#supported-platforms)
-- [Features](#features)
-- [Deferred Endpoint Bootstrapping](#deferred-endpoint-bootstrapping)
-- [Installation](#installation)
-- [Development](#development)
-- [Sponsors](#sponsors)
-- [Contributing](#contributing)
-
-</details>
-
-<div style="text-align: left;">
-
-## About
-
-WG Tunnel is an alternative desktop client for WireGuard and AmneziaWG that brings the
-[Android app's](https://github.com/wgtunnel/android) feature set to the desktop.
-
 </div>
 
-<div style="text-align: left;">
-  <img src="assets/screenshots/main_screen.png"
-       alt="Main Screen Screenshot"
-       style="max-width: 100%; width: 800px; height: auto;" />
-</div>
+## Screenshots
+
+<p>
+<img src="assets/screenshots/main_screen.png" width="800" alt="Main">
+</p>
 
 ## Supported Platforms
 
