@@ -24,6 +24,15 @@ and [AmneziaWG](https://docs.amnezia.org/documentation/amnezia-wg/)
 [<img src="https://img.shields.io/badge/Matrix-000000.svg?style=for-the-badge&logo=Matrix&logoColor=white">](https://matrix.to/#/#wg-tunnel-space:matrix.org)
 </div>
 
+<!-- TOP-SPONSORS-START center -->
+<p align="center">
+  <b>Sponsored by</b>
+  <br />
+  <br />
+  <a href="https://getblancvpn.com"><img src="https://raw.githubusercontent.com/wgtunnel/sponsors/master/output/top/blancvpn.svg" alt="BlancVPN" height="64" /></a>
+</p>
+<!-- TOP-SPONSORS-END -->
+
 <details open="open">
 <summary>Table of Contents</summary>
 
@@ -33,6 +42,7 @@ and [AmneziaWG](https://docs.amnezia.org/documentation/amnezia-wg/)
 - [Deferred Endpoint Bootstrapping](#deferred-endpoint-bootstrapping)
 - [Installation](#installation)
 - [Development](#development)
+- [Sponsors](#sponsors)
 - [Contributing](#contributing)
 
 </details>
@@ -361,6 +371,18 @@ Then, in another terminal, run the GUI:
 ```bash
 ./gradlew :composeApp:run
 ```
+
+## Sponsors
+
+WG Tunnel would not be possible without the sponsors that keep it going. Thank you so much to everyone below, and to everyone who supports the project privately. ❤️
+
+If WG Tunnel is useful to you, please consider [sponsoring the project](https://github.com/sponsors/zaneschepke).
+
+<p align="center">
+  <a href="https://github.com/wgtunnel/sponsors">
+    <img src="https://raw.githubusercontent.com/wgtunnel/sponsors/master/output/sponsors.svg" alt="WG Tunnel sponsors" />
+  </a>
+</p>
 
 ## Contributing
 
