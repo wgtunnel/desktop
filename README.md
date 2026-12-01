@@ -8,10 +8,13 @@
 
 The [Android app's](https://github.com/wgtunnel/android) feature set on desktop: auto-tunneling, a system-wide kill switch, split and encrypted DNS, local SOCKS5/HTTP proxying and more, as a fast native app backed by a system service.
 
-[![Windows](https://img.shields.io/badge/Windows-21272a?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmZiI%2BPHBhdGggZD0iTTAgMGgxMS40djExLjRIMHpNMTIuNiAwSDI0djExLjRIMTIuNnpNMCAxMi42aDExLjRWMjRIMHpNMTIuNiAxMi42SDI0VjI0SDEyLjZ6Ii8%2BPC9zdmc%2B)](#windows)
-[![macOS](https://img.shields.io/badge/macOS-21272a?style=for-the-badge&logo=apple&logoColor=white)](#macos)
-[![Linux](https://img.shields.io/badge/Linux-21272a?style=for-the-badge&logo=linux&logoColor=white)](#linux)
-[![GitHub](https://img.shields.io/badge/GitHub-21272a?style=for-the-badge&logo=github&logoColor=white)](https://github.com/wgtunnel/desktop/releases/latest)
+[![Windows](https://img.shields.io/badge/Windows-555?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmZiI%2BPHBhdGggZD0iTTAgMGgxMS40djExLjRIMHpNMTIuNiAwSDI0djExLjRIMTIuNnpNMCAxMi42aDExLjRWMjRIMHpNMTIuNiAxMi42SDI0VjI0SDEyLjZ6Ii8%2BPC9zdmc%2B)](#windows)
+[![macOS](https://img.shields.io/badge/macOS-555?style=for-the-badge&logo=apple&logoColor=white)](#macos)
+[![Linux](https://img.shields.io/badge/Linux-555?style=for-the-badge&logo=linux&logoColor=white)](#linux)
+[![GitHub](https://img.shields.io/badge/GitHub-555?style=for-the-badge&logo=github&logoColor=white)](https://github.com/wgtunnel/desktop/releases/latest)
+
+[![Latest release](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2Fwgtunnel%2Fdesktop%2Freleases%2Flatest&query=%24.tag_name&label=release&style=for-the-badge&labelColor=555&color=79C0FF)](https://github.com/wgtunnel/desktop/releases/latest)
+[![License](https://img.shields.io/github/license/wgtunnel/desktop?style=for-the-badge&labelColor=555&color=F2C94C)](LICENSE)
 
 [Website](https://wgtunnel.com) · [Docs](https://wgtunnel.com/docs/getting-started/) · [Telegram](https://t.me/wgtunnel) · [Matrix](https://matrix.to/#/#wg-tunnel-space:matrix.org) · [Sponsor](https://github.com/sponsors/zaneschepke)
 
