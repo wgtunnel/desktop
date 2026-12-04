@@ -56,16 +56,16 @@ import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.autotunnel.AutoTun
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.autotunnel.preferred.PreferredTunnelScreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.autotunnel.wifi.WifiSettingsScreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.settings.SettingsScreen
+import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.settings.advanced.AdvancedScreen
+import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.settings.amnezia.GlobalAmneziaScreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.settings.appearance.AppearanceScreen
+import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.settings.appearance.details.TunnelDetailsScreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.settings.appearance.display.DisplayScreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.settings.appearance.language.LanguageScreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.settings.dns.DnsSettingsScreen
-import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.settings.globals.GlobalConfigScreen
-import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.settings.globals.TunnelGlobalsScreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.settings.logs.LogsScreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.settings.monitoring.MonitoringScreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.settings.proxy.ProxySettingsScreen
-import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.settings.recovery.TunnelRecoveryScreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.settings.startup.StartupScreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.support.SupportScreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.support.donate.DonateScreen
@@ -360,12 +360,11 @@ fun App(uiState: AppUiState, viewModel: AppViewModel, toaster: ToasterState) {
                                     entry<Route.Settings> { SettingsScreen() }
                                     entry<Route.Logs> { LogsScreen() }
                                     entry<Route.Dns> { DnsSettingsScreen() }
-                                    entry<Route.TunnelGlobals> { TunnelGlobalsScreen() }
-                                    entry<Route.ConfigGlobal> { GlobalConfigScreen() }
+                                    entry<Route.Advanced> { AdvancedScreen() }
+                                    entry<Route.GlobalAmnezia> { GlobalAmneziaScreen() }
                                     entry<Route.ProxySettings> { ProxySettingsScreen() }
                                     entry<Route.Startup> { StartupScreen() }
-                                    entry<Route.TunnelRecovery> { TunnelRecoveryScreen() }
-                                    entry<Route.TunnelMonitoring> { MonitoringScreen() }
+                                    entry<Route.MonitoringAndRecovery> { MonitoringScreen() }
                                     entry<Route.AutoTunnel> { AutoTunnelScreen() }
                                     entry<Route.WifiPreferences> { WifiSettingsScreen() }
                                     entry<Route.PreferredTunnel> {
@@ -377,6 +376,7 @@ fun App(uiState: AppUiState, viewModel: AppViewModel, toaster: ToasterState) {
                                     entry<Route.Addresses> { AddressesScreen() }
                                     entry<Route.Appearance> { AppearanceScreen() }
                                     entry<Route.Display> { DisplayScreen(viewModel) }
+                                    entry<Route.TunnelDetails> { TunnelDetailsScreen() }
                                     entry<Route.Language> { LanguageScreen(viewModel) }
                                 },
                         )

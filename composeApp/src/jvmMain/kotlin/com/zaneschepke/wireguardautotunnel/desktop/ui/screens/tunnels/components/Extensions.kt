@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.Res
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_state_connected
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_state_disconnected
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_state_establishing_connection
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_state_handshake_failure
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_state_healthy
@@ -30,7 +31,7 @@ fun TunnelState.asColor(): Color {
 @Composable
 fun TunnelState.asTooltipMessage(): String {
     return when (this) {
-        TunnelState.DOWN,
+        TunnelState.DOWN -> stringResource(Res.string.tunnel_state_disconnected)
         TunnelState.STARTING -> stringResource(Res.string.tunnel_state_starting)
         TunnelState.STOPPING -> stringResource(Res.string.tunnel_state_stopping)
         TunnelState.HEALTHY -> stringResource(Res.string.tunnel_state_healthy)
@@ -42,7 +43,8 @@ fun TunnelState.asTooltipMessage(): String {
 @Composable
 fun TunnelState.asStatusLabel(): String? {
     return when (this) {
-        TunnelState.DOWN,
+        // Down only shows for an active tunnel mid-bounce, as on Android
+        TunnelState.DOWN -> stringResource(Res.string.tunnel_state_disconnected)
         TunnelState.STOPPING -> null
         TunnelState.STARTING -> stringResource(Res.string.tunnel_state_establishing_connection)
         TunnelState.RESOLVING_DNS -> stringResource(Res.string.tunnel_state_resolving_dns)

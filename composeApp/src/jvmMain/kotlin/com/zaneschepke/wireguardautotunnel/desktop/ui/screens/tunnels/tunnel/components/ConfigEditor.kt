@@ -31,6 +31,7 @@ fun ConfigEditor(
     isEditable: Boolean,
     onConfigChange: (String) -> Unit,
     modifier: Modifier = Modifier,
+    showKeys: Boolean = false,
 ) {
     var textFieldValue by remember { mutableStateOf(TextFieldValue(rawConfig)) }
     var lastSentConfig by remember { mutableStateOf(rawConfig) }
@@ -85,7 +86,7 @@ fun ConfigEditor(
                 ),
             readOnly = !isEditable,
             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-            visualTransformation = remember { ConfigVisualTransformation() },
+            visualTransformation = remember(showKeys) { ConfigVisualTransformation(showKeys) },
         )
 
         VerticalScrollbar(

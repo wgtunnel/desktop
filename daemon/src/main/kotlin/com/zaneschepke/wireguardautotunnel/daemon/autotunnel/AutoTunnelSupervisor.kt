@@ -17,7 +17,7 @@ import com.zaneschepke.wireguardautotunnel.core.ipc.dto.AutoTunnelStatusDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.AutoTunnelTunnelConfigDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.NetworkStatusDto
 import com.zaneschepke.wireguardautotunnel.daemon.data.DaemonCacheRepository
-import com.zaneschepke.wireguardautotunnel.daemon.dto.applyForBootstrap
+import com.zaneschepke.wireguardautotunnel.daemon.dto.applyStartSettings
 import com.zaneschepke.wireguardautotunnel.daemon.dto.outerConfigOrNull
 import com.zaneschepke.wireguardautotunnel.daemon.dto.toBackendMode
 import com.zaneschepke.wireguardautotunnel.daemon.dto.toCore
@@ -172,7 +172,7 @@ class AutoTunnelSupervisor(
             }
             .getOrNull()
         if (!request.outerQuickConfig.isNullOrBlank() && outerConfig == null) return
-        request.bootstrapDns?.applyForBootstrap(backend, cacheRepository)
+        request.applyStartSettings(backend, cacheRepository)
         backend
             .start(
                 tunnel,

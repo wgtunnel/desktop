@@ -123,7 +123,6 @@
     <string name="start">Пуск</string>
     <string name="auto_tunnel_running">Автотуннелирование запущено</string>
     <string name="auto_tunnel_not_running">Автотуннелирование не запущено</string>
-    <string name="tunnel_monitoring">Отслеживание туннеля</string>
     <string name="proxy">Прокси</string>
     <string name="backend_mode">Режим приложения</string>
     <string name="selected">Выбрано</string>
@@ -205,9 +204,6 @@
     <string name="restore_auto_tunnel_at_login_desc">Повторно включает auto-tunnel при входе в систему, чтобы он сам решал, что запускать</string>
     <string name="restore_auto_tunnel_at_login_locked_reason">Сначала отключите восстановление туннеля при входе в систему, чтобы auto-tunnel сам решал, что запускать</string>
     <string name="local_logging_desc">Локальное хранилище журналов с просмотром в реальном времени</string>
-    <string name="tunnel_globals">Общие настройки туннелей</string>
-    <string name="tunnel_globals_desc">Глобальные изменения конфигурации для всех туннелей</string>
-    <string name="tunnel_configuration">Конфигурация туннеля</string>
     <string name="tunnel_recovery">Восстановление туннеля</string>
     <string name="seamless_recovery">Восстанавливать туннель</string>
     <string name="seamless_recovery_desc">Восстанавливает подключение при недоступности, например после изменения записей DNS или проблем с NAT</string>
@@ -348,7 +344,6 @@
     <string name="wildcard_desc">Использовать расширенный метод сопоставления сетей с использованием шаблонов</string>
     <string name="wildcard_wifi_desc">Поддержка *, ? и ! для чёрного списка</string>
     <string name="wildcard_bssid_desc">Поддержка * и ! для чёрного списка</string>
-    <string name="amnezia_configuration">Настройки Amnezia</string>
     <string name="okay">Хорошо</string>
     <string name="add_group">Добавить группу</string>
     <string name="group_name">Имя группы</string>

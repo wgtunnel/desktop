@@ -19,6 +19,7 @@ import io.ktor.utils.io.CancellationException
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
 
 private val log = Logger.withTag("BackendRoutes")
 
@@ -106,6 +107,22 @@ fun Route.backendRoutes(backend: Backend, cacheRepository: DaemonCacheRepository
         } catch (e: Exception) {
             if (e !is CancellationException) {
                 log.e(e) { "Error streaming status" }
+            }
+        }
+    }
+
+    webSocket(Routes.BACKEND_EVENTS_WS) {
+        log.i { "Client connected to tunnel event stream" }
+        try {
+            backend.events
+                .mapNotNull { it.toDto() }
+                .collect { dto ->
+                    log.i { "Sending tunnel event ${dto.type} for tunnel ${dto.tunnelId}" }
+                    sendSerialized(dto)
+                }
+        } catch (e: Exception) {
+            if (e !is CancellationException) {
+                log.e(e) { "Error streaming tunnel events" }
             }
         }
     }

@@ -418,7 +418,12 @@ fun TunnelList(
                                                     color = MaterialTheme.colorScheme.outline,
                                                 )
                                             }
-                                            TunnelStatisticsSection(status = item.status)
+                                            uiState.display?.let { display ->
+                                                TunnelStatisticsSection(
+                                                    status = item.status,
+                                                    display = display,
+                                                )
+                                            }
                                         }
                                     },
                                     trailing = {

@@ -4,7 +4,7 @@ import com.wgtunnel.backend.Backend
 import com.wgtunnel.parser.Config
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.request.StartTunnelRequest
 import com.zaneschepke.wireguardautotunnel.daemon.data.DaemonCacheRepository
-import com.zaneschepke.wireguardautotunnel.daemon.dto.applyForBootstrap
+import com.zaneschepke.wireguardautotunnel.daemon.dto.applyStartSettings
 import com.zaneschepke.wireguardautotunnel.daemon.dto.outerConfigOrNull
 import com.zaneschepke.wireguardautotunnel.daemon.dto.toBackendMode
 import com.zaneschepke.wireguardautotunnel.daemon.dto.toCore
@@ -27,8 +27,7 @@ suspend fun Backend.startFromRequest(
         .getOrElse {
             return Result.failure(it)
         }
-    // Peer resolution reads the live mode. Apply this request's mode before start.
-    request.bootstrapDns?.applyForBootstrap(this, cacheRepository)
+    request.applyStartSettings(this, cacheRepository)
     return start(
         tunnel = RunningTunnel.fromRequest(id, request),
         mode = request.toBackendMode(config),

@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.dokar.sonner.Toast
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.Res
@@ -16,6 +19,8 @@ import com.zaneschepke.wireguardautotunnel.desktop.ui.common.dialog.rememberRest
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.scaffold.NestedSettingsScaffold
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.components.AllowedIpsHint
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.components.ConfigEditor
+import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.components.ConfigVisualTransformation
+import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.components.ShowKeysAction
 import com.zaneschepke.wireguardautotunnel.desktop.ui.sideeffects.AppSideEffect
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.TunnelViewModel
 import org.jetbrains.compose.resources.stringResource
@@ -43,26 +48,34 @@ fun ConfigScreen(viewModel: TunnelViewModel, live: Boolean) {
             onSave = viewModel::saveChanges,
         )
 
+    var showKeys by rememberSaveable { mutableStateOf(false) }
+    val raw =
+        if (live) {
+            uiState.activeConfig?.asQuickString()
+                ?: stringResource(Res.string.no_active_tunnel_data)
+        } else {
+            uiState.editedConfig.quickConfig
+        }
+
     NestedSettingsScaffold(
         title =
             if (live) stringResource(Res.string.live_configuration)
             else stringResource(Res.string.view_configuration),
         showSave = !live && uiState.isDirty,
         onSave = requestApply,
-    ) { padding ->
-        val raw =
-            if (live) {
-                uiState.activeConfig?.asQuickString()
-                    ?: stringResource(Res.string.no_active_tunnel_data)
-            } else {
-                uiState.editedConfig.quickConfig
+        actions = {
+            if (ConfigVisualTransformation.hasSecrets(raw)) {
+                ShowKeysAction(showKeys) { showKeys = !showKeys }
             }
+        },
+    ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             ConfigEditor(
                 rawConfig = raw,
                 isEditable = !live,
                 onConfigChange = { if (!live) viewModel.onConfigUpdate(it) },
                 modifier = Modifier.weight(1f),
+                showKeys = showKeys,
             )
             if (!live) AllowedIpsHint(rawConfig = raw)
         }

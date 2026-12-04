@@ -44,7 +44,7 @@ class TunnelCoordinator(
     private val backendService: BackendService,
     private val tunnelRepository: TunnelRepository,
     private val clientCacheRepository: ClientCacheRepository,
-    settingsRepository: GeneralSettingRepository,
+    private val settingsRepository: GeneralSettingRepository,
     private val dnsSettingsRepository: DnsSettingsRepository,
     monitoringSettingsRepository: MonitoringSettingsRepository,
     proxyRepository: ProxySettingsRepository,
@@ -187,13 +187,17 @@ class TunnelCoordinator(
                     statisticsEnabled = snapshot.monitoring.tunnelStatisticsEnabled,
                     statisticsPollIntervalSeconds =
                         snapshot.monitoring.tunnelStatisticsPollInterval,
-                    seamlessRecoveryEnabled = snapshot.general.seamlessRecoveryEnabled,
+                    seamlessRecoveryEnabled = snapshot.monitoring.seamlessRecoveryEnabled,
+                    seamlessRecoveryBounceDelaySec =
+                        snapshot.monitoring.seamlessRecoveryBounceDelaySec,
                     dynamicDnsRecovery = tunnelConfig.isDdnsTunnel,
                 ),
             preferIpv6 = tunnelConfig.preferIpv6,
             ipv6RestoreEnabled = tunnelConfig.ipv6RestoreEnabled,
             outerQuickConfig = resolveOuterQuickConfig(tunnelConfig, globalConfig, policy),
             bootstrapDns = dnsSettings.toBootstrapDnsModeRequest(),
+            // Read directly, so a restart right after saving gets the new value
+            packetTtl = settingsRepository.get().packetTtl,
         )
     }
 

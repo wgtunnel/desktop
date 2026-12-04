@@ -12,8 +12,10 @@ import com.zaneschepke.wireguardautotunnel.client.data.model.Theme
 import com.zaneschepke.wireguardautotunnel.client.data.model.TrayIconAppearance
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.AutoTunnelSettingsRepository
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.ClientCacheRepository
+import com.zaneschepke.wireguardautotunnel.client.domain.repository.DisplaySettingsRepository
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.GeneralSettingRepository
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.LockdownSettingsRepository
+import com.zaneschepke.wireguardautotunnel.client.domain.repository.SettingsStore
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.TunnelRepository
 import com.zaneschepke.wireguardautotunnel.client.orchestration.AutoTunnelCoordinator
 import com.zaneschepke.wireguardautotunnel.client.orchestration.DnsSettingsCoordinator
@@ -35,15 +37,20 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.daemon
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.daemon_start_command_label
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.donate_action
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.donation_prompt_message
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.dynamic_dns_message
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.ipv4_fallback_message
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.ipv6_recovery_message
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.kill_switch_block_remove_failed
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.kill_switch_block_removed
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.mac_service_requires_approval_template
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.open_system_settings
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.remove_block_action
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.restart_app_action
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.seamless_recovery_attempt_message
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.theme_from_image_failed
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.wifi_helper_service_name
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.DaemonInfoDto
+import com.zaneschepke.wireguardautotunnel.core.ipc.dto.TunnelEventDto
 import com.zaneschepke.wireguardautotunnel.core.profile.AppVariant
 import com.zaneschepke.wireguardautotunnel.desktop.service.DaemonRestarter
 import com.zaneschepke.wireguardautotunnel.desktop.service.KillSwitchUnblocker
@@ -81,6 +88,8 @@ import org.orbitmvi.orbit.viewmodel.orbitContainer
 @OptIn(FlowPreview::class)
 class AppViewModel(
     private val settingsRepository: GeneralSettingRepository,
+    private val displayRepository: DisplaySettingsRepository,
+    private val settingsStore: SettingsStore,
     private val clientCacheRepository: ClientCacheRepository,
     private val autoTunnelRepository: AutoTunnelSettingsRepository,
     private val tunnelRepository: TunnelRepository,
@@ -104,24 +113,27 @@ class AppViewModel(
             buildSettings = { repeatOnSubscribedStopTimeout = 5_000L },
         ) {
             intent { tunnelRepository.ensureGlobalConfigExists() }
+            intent { backendService.events().collect { postSideEffect(it.toToast()) } }
             intent {
-                settingsRepository.flow.collect { settings ->
-                    if (!state.isLoaded || settings.locale != state.locale) {
-                        LocaleUpdater.updateLocale(settings.locale ?: LocaleUtil.systemLocaleTag)
+                settingsStore.flow.collect { settings ->
+                    val general = settings.general
+                    val display = settings.display
+                    if (!state.isLoaded || display.locale != state.locale) {
+                        LocaleUpdater.updateLocale(display.locale ?: LocaleUtil.systemLocaleTag)
                     }
                     reduce {
                         state.copy(
                             isLoaded = true,
-                            theme = settings.theme,
-                            locale = settings.locale,
-                            alreadyDonated = settings.alreadyDonated,
-                            restoreTunnelOnBoot = settings.restoreTunnelOnBoot,
-                            launchAtLogin = settings.launchAtLogin,
-                            useSystemColors = settings.useSystemColors,
-                            customSeedColor = settings.customSeedColor,
-                            accentStyle = settings.accentStyle,
-                            trayIconAppearance = settings.trayIconAppearance,
-                            tunnelMode = settings.tunnelMode,
+                            theme = display.theme,
+                            locale = display.locale,
+                            alreadyDonated = display.alreadyDonated,
+                            restoreTunnelOnBoot = general.restoreTunnelOnBoot,
+                            launchAtLogin = general.launchAtLogin,
+                            useSystemColors = display.useSystemColors,
+                            customSeedColor = display.customSeedColor,
+                            accentStyle = display.accentStyle,
+                            trayIconAppearance = display.trayIconAppearance,
+                            tunnelMode = general.tunnelMode,
                         )
                     }
                 }
@@ -255,7 +267,7 @@ class AppViewModel(
             intent {
                 val lastSeenAppVersion = clientCacheRepository.getLastSeenAppVersion()
                 if (lastSeenAppVersion != BuildConfig.APP_VERSION) {
-                    if (lastSeenAppVersion != null && !settingsRepository.get().alreadyDonated) {
+                    if (lastSeenAppVersion != null && !displayRepository.get().alreadyDonated) {
                         postSideEffect(
                             AppSideEffect.TextActionToast(
                                 id = DONATION_PROMPT_TOAST_ID,
@@ -275,23 +287,23 @@ class AppViewModel(
         }
 
     fun setAlreadyDonated(donated: Boolean) = intent {
-        settingsRepository.updateAlreadyDonated(donated)
+        displayRepository.updateAlreadyDonated(donated)
     }
 
     fun setUseSystemColors(enabled: Boolean) = intent {
-        settingsRepository.updateSystemColors(enabled)
+        displayRepository.updateSystemColors(enabled)
         // Mutually exclusive with a picked/derived accent color.
-        if (enabled) settingsRepository.updateCustomSeedColor(null)
+        if (enabled) displayRepository.updateCustomSeedColor(null)
     }
 
-    fun setTheme(theme: Theme) = intent { settingsRepository.updateTheme(theme) }
+    fun setTheme(theme: Theme) = intent { displayRepository.updateTheme(theme) }
 
-    fun setLocale(locale: String?) = intent { settingsRepository.updateLocale(locale) }
+    fun setLocale(locale: String?) = intent { displayRepository.updateLocale(locale) }
 
     fun setCustomSeedColor(color: Color?) = intent {
-        settingsRepository.updateCustomSeedColor(color?.toArgb())
+        displayRepository.updateCustomSeedColor(color?.toArgb())
         // Mutually exclusive with the system accent color.
-        if (color != null) settingsRepository.updateSystemColors(false)
+        if (color != null) displayRepository.updateSystemColors(false)
     }
 
     fun setSeedColorFromImage(image: ImageBitmap) = intent {
@@ -305,14 +317,14 @@ class AppViewModel(
             )
             return@intent
         }
-        settingsRepository.updateCustomSeedColor(color.toArgb())
-        settingsRepository.updateSystemColors(false)
+        displayRepository.updateCustomSeedColor(color.toArgb())
+        displayRepository.updateSystemColors(false)
     }
 
-    fun setAccentStyle(style: AccentStyle) = intent { settingsRepository.updateAccentStyle(style) }
+    fun setAccentStyle(style: AccentStyle) = intent { displayRepository.updateAccentStyle(style) }
 
     fun setTrayIconAppearance(appearance: TrayIconAppearance) = intent {
-        settingsRepository.updateTrayIconAppearance(appearance)
+        displayRepository.updateTrayIconAppearance(appearance)
     }
 
     // Only called when isWindows or isSystemdActive.
@@ -469,5 +481,31 @@ class AppViewModel(
         private val isMacOS = Platform.Current == Platform.MacOS
         private val daemonServiceName = "${AppVariant.current.linuxFsName}-daemon"
         private val isSystemdActive = File("/run/systemd/system").isDirectory
+    }
+
+    private suspend fun TunnelEventDto.toToast(): AppSideEffect.Toast {
+        val name = tunnelRepository.getById(tunnelId)?.name ?: tunnelId.toString()
+        return when (type) {
+            TunnelEventDto.Type.SEAMLESS_RECOVERY ->
+                AppSideEffect.Toast(
+                    getString(Res.string.seamless_recovery_attempt_message, name),
+                    ToastType.Info,
+                )
+            TunnelEventDto.Type.FALLBACK_TO_IPV4 ->
+                AppSideEffect.Toast(
+                    getString(Res.string.ipv4_fallback_message, name),
+                    ToastType.Success,
+                )
+            TunnelEventDto.Type.RECOVERED_TO_IPV6 ->
+                AppSideEffect.Toast(
+                    getString(Res.string.ipv6_recovery_message, name),
+                    ToastType.Success,
+                )
+            TunnelEventDto.Type.DYNAMIC_DNS_UPDATE ->
+                AppSideEffect.Toast(
+                    getString(Res.string.dynamic_dns_message, name),
+                    ToastType.Success,
+                )
+        }
     }
 }

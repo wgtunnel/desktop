@@ -7,5 +7,6 @@ data class TunnelFeaturesDto(
     val statisticsEnabled: Boolean = true,
     val statisticsPollIntervalSeconds: Int = 3,
     val seamlessRecoveryEnabled: Boolean = true,
+    val seamlessRecoveryBounceDelaySec: Int = 30,
     val dynamicDnsRecovery: Boolean = false,
 )

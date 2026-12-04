@@ -9,12 +9,6 @@ fun Entity.toDomain(): Domain =
         isLocalLogsEnabled = isLocalLogsEnabled,
         tunnelStatisticsEnabled = tunnelStatisticsEnabled,
         tunnelStatisticsPollInterval = tunnelStatisticsPollInterval,
-    )
-
-fun Domain.toEntity(): Entity =
-    Entity(
-        id = id,
-        isLocalLogsEnabled = isLocalLogsEnabled,
-        tunnelStatisticsEnabled = tunnelStatisticsEnabled,
-        tunnelStatisticsPollInterval = tunnelStatisticsPollInterval,
+        seamlessRecoveryEnabled = seamlessRecoveryEnabled,
+        seamlessRecoveryBounceDelaySec = seamlessRecoveryBounceDelaySec,
     )

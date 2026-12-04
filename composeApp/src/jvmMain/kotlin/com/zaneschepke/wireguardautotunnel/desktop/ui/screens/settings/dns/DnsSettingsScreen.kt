@@ -34,10 +34,14 @@ import com.zaneschepke.wireguardautotunnel.client.domain.enums.TunnelDnsMode
 import com.zaneschepke.wireguardautotunnel.client.domain.enums.TunnelDnsProtocol
 import com.zaneschepke.wireguardautotunnel.client.domain.enums.TunnelMode
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.Res
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.comma_separated_hint
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.dns_endpoint_hint
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.dns_endpoint_label
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.dns_servers
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.dns_settings
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.domain_suffixes
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.global_tunnel_dns
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.global_tunnel_dns_desc
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.peer_resolution
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.protocol
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.protocol_desc
@@ -219,6 +223,41 @@ fun DnsSettingsScreen(viewModel: DnsViewModel = koinViewModel()) {
                                 )
                             },
                     )
+                }
+                AnimatedVisibility(uiState.draft.tunnelDnsMode == TunnelDnsMode.Off) {
+                    Column {
+                        SurfaceRow(
+                            leading = { Icon(Icons.Outlined.Dns, contentDescription = null) },
+                            title = stringResource(Res.string.global_tunnel_dns),
+                            trailing = { modifier ->
+                                ThemedSwitch(
+                                    checked = uiState.draft.isGlobalTunnelConfigDnsEnabled,
+                                    onClick = viewModel::setGlobalTunnelConfigDnsEnabled,
+                                    modifier = modifier,
+                                )
+                            },
+                            description = {
+                                DescriptionText(stringResource(Res.string.global_tunnel_dns_desc))
+                            },
+                            onClick = {
+                                viewModel.setGlobalTunnelConfigDnsEnabled(
+                                    !uiState.draft.isGlobalTunnelConfigDnsEnabled,
+                                )
+                            },
+                        )
+                        AnimatedVisibility(uiState.draft.isGlobalTunnelConfigDnsEnabled) {
+                            ConfigurationTextBox(
+                                modifier =
+                                    Modifier.padding(horizontal = 16.dp)
+                                        .padding(top = 8.dp)
+                                        .fillMaxWidth(),
+                                hint = stringResource(Res.string.comma_separated_hint),
+                                label = stringResource(Res.string.dns_servers),
+                                value = uiState.globalDnsServers,
+                                onValueChange = viewModel::setGlobalDnsServers,
+                            )
+                        }
+                    }
                 }
                 AnimatedVisibility(
                     uiState.draft.tunnelDnsMode in

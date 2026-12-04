@@ -123,7 +123,6 @@
     <string name="start">Start</string>
     <string name="auto_tunnel_running">Auto-Tunnel läuft</string>
     <string name="auto_tunnel_not_running">Auto-Tunnel läuft nicht</string>
-    <string name="tunnel_monitoring">Tunnelüberwachung</string>
     <string name="proxy">Proxy</string>
     <string name="backend_mode">App-Modus</string>
     <string name="selected">Ausgewählt</string>
@@ -205,9 +204,6 @@
     <string name="restore_auto_tunnel_at_login_desc">Auto-Tunnel beim Login wieder aktivieren, so dass es entscheidet, was startet</string>
     <string name="restore_auto_tunnel_at_login_locked_reason">Den Tunnel beim Anmelden ausschalten, so dass der Auto-Tunnel entscheidet, was startet</string>
     <string name="local_logging_desc">Lokaler Log-Speicher mit Live-Viewer</string>
-    <string name="tunnel_globals">Globale Tunnel-Einstellungen</string>
-    <string name="tunnel_globals_desc">Globale Konfiguration für alle Tunnel</string>
-    <string name="tunnel_configuration">Tunneleinstellungen</string>
     <string name="tunnel_recovery">Tunnelwiederherstellung</string>
     <string name="seamless_recovery">Nahtlose Tunnel-Wiederherstellung</string>
     <string name="seamless_recovery_desc">Erhält Schutz während der Wiederherstellung von DDNS-Änderungen, Netzwerk-Wechseln und NAT-Problemen aufrecht</string>
@@ -348,7 +344,6 @@
     <string name="wildcard_desc">Aktiviere erweiterte Suche nach Netzwerken mittels Suchmustern</string>
     <string name="wildcard_wifi_desc">Unterstützt *, ?, und ! zum Ausschließen</string>
     <string name="wildcard_bssid_desc">Unterstützt * und ! zum Ausschließen</string>
-    <string name="amnezia_configuration">Amnezia Einstellungen</string>
     <string name="okay">Ok</string>
     <string name="add_group">Gruppe hinzufügen</string>
     <string name="group_name">Gruppenname</string>

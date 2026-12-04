@@ -2,6 +2,7 @@ package com.zaneschepke.wireguardautotunnel.client.service
 
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.BackendStatus
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.KillSwitchConfigDto
+import com.zaneschepke.wireguardautotunnel.core.ipc.dto.TunnelEventDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.request.BootstrapDnsModeRequest
 import kotlinx.coroutines.flow.Flow
 
@@ -16,4 +17,9 @@ interface BackendService {
     suspend fun getStatus(): Result<BackendStatus>
 
     fun statusFlow(): Flow<BackendStatus>
+
+    /**
+     * Tunnel events as they happen, reconnecting with the daemon. Missed events are not replayed.
+     */
+    fun events(): Flow<TunnelEventDto>
 }

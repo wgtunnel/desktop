@@ -6,6 +6,7 @@ import com.wgtunnel.parser.archive.ConfigArchive
 import com.zaneschepke.wireguardautotunnel.client.domain.error.ClientException
 import com.zaneschepke.wireguardautotunnel.client.domain.model.TunnelConfig
 import com.zaneschepke.wireguardautotunnel.client.domain.model.TunnelGroup
+import com.zaneschepke.wireguardautotunnel.client.domain.repository.DisplaySettingsRepository
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.TunnelGroupRepository
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.TunnelRepository
 import com.zaneschepke.wireguardautotunnel.client.orchestration.TunnelCoordinator
@@ -41,6 +42,7 @@ import org.orbitmvi.orbit.viewmodel.orbitContainer
 
 class TunnelsViewModel(
     private val tunnelRepository: TunnelRepository,
+    private val displayRepository: DisplaySettingsRepository,
     private val tunnelGroupRepository: TunnelGroupRepository,
     private val tunnelCoordinator: TunnelCoordinator,
     private val tunnelImportService: TunnelImportService,
@@ -49,6 +51,7 @@ class TunnelsViewModel(
 
     override val container =
         orbitContainer<TunnelsUiState, AppSideEffect>(TunnelsUiState()) {
+            intent { displayRepository.flow.collect { reduce { state.copy(display = it) } } }
             intent {
                 tunnelRepository.userTunnelsFlow.collect { configs ->
                     reduce {

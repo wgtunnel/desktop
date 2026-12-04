@@ -125,7 +125,6 @@
     <string name="start">Iniciar</string>
     <string name="auto_tunnel_running">O túnel automático está em execução</string>
     <string name="auto_tunnel_not_running">O túnel automático não está em execução</string>
-    <string name="tunnel_monitoring">Monitoramento de túnel</string>
     <string name="proxy">Proxy</string>
     <string name="backend_mode">Modo do aplicativo</string>
     <string name="selected">Selecionado</string>
@@ -208,9 +207,6 @@
     <string name="restore_auto_tunnel_at_login_desc">Reativa o túnel automático no login para que ele decida o que iniciar</string>
     <string name="restore_auto_tunnel_at_login_locked_reason">Desative primeiro a restauração do túnel no login, para que o túnel automático decida o que iniciar</string>
     <string name="local_logging_desc">Armazenamento local de logs com visualizador em tempo real</string>
-    <string name="tunnel_globals">Configurações globais dos túneis</string>
-    <string name="tunnel_globals_desc">Substituições de configuração globais para todos os túneis</string>
-    <string name="tunnel_configuration">Configuração do túnel</string>
     <string name="tunnel_recovery">Recuperação do túnel</string>
     <string name="seamless_recovery">Recuperação contínua do túnel</string>
     <string name="seamless_recovery_desc">Mantém a proteção durante a recuperação de mudanças de DDNS, trocas de rede e problemas de NAT</string>
@@ -361,7 +357,6 @@
     <string name="wildcard_desc">Ativa a correspondência avançada de redes por padrões</string>
     <string name="wildcard_wifi_desc">Aceita *, ? e ! para lista de bloqueio</string>
     <string name="wildcard_bssid_desc">Aceita * e ! para lista de bloqueio</string>
-    <string name="amnezia_configuration">Configuração do Amnezia</string>
     <string name="okay">OK</string>
     <string name="add_group">Adicionar grupo</string>
     <string name="group_name">Nome do grupo</string>
