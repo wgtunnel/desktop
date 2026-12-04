@@ -9,7 +9,7 @@
     <string name="expand_rail">Rozwiń szynę</string>
     <string name="failed_to_read_conf_file">Nie udało się odczytać pliku .conf</string>
     <string name="failed_to_read_zip_archive">Nie udało się odczytać archiwum .zip</string>
-    <string name="only_conf_or_zip_supported">Tylko pliki '.conf' lub '.zip' obsługiwane</string>
+    <string name="only_conf_or_zip_supported">Tylko pliki \'.conf\' lub \'.zip\' obsługiwane</string>
     <string name="multi_import_errors_title">Nie udało się przetworzyć %1$d plików. Upewnij się, że są to poprawne pliki typu .conf lub .zip.</string>
     <string name="tunnel_state_starting">Uruchamianie</string>
     <string name="tunnel_state_stopping">Zatrzymywanie</string>
@@ -175,6 +175,8 @@
     <string name="wifi">Wi-Fi</string>
     <string name="tunnel_mapping_description">Mapuj tunele zgodnie preferencjami wg nazwy sieci Wi-Fi</string>
     <string name="monitoring">Monitorowanie</string>
+    <string name="local_network_sharing">Udostępnianie sieci lokalnej</string>
+    <string name="local_network_sharing_desc">Zapewnij dostęp do urządzeń lokalnych, takich jak drukarki, nawet gdy wyłącznik awaryjny lub pełny tunel blokują ruch sieciowy.</string>
     <string name="info">Informacje</string>
     <string name="already_donated">Już przekazano darowiznę</string>
     <string name="already_donated_description">Wyłącza przyszłe monity o darowizny</string>
@@ -383,4 +385,14 @@
     <string name="expand_group">Rozwiń grupę</string>
     <string name="collapse_group">Zwiń grupę</string>
     <string name="multihop">Wieloskokowy</string>
+    <string name="key_unavailable_title">Nie można odblokować tuneli</string>
+    <string name="key_unavailable_desc">WG Tunnel nie mógł odczytać klucza dla zapisanych tuneli. Twoje tunele są bezpieczne i zostaną wczytane, gdy tylko będzie to możliwe. Upewnij się, że systemowa baza kluczy działa i jest odblokowany, a następnie spróbuj ponownie.</string>
+    <string name="retry">Ponów</string>
+    <string name="start_fresh">Rozpocznij od nowa</string>
+    <string name="start_fresh_title">Usunąć zapisane tunele?</string>
+    <string name="start_fresh_desc">Zrób to tylko wtedy, gdy nie ma możliwości odzyskania klucza – na przykład po zresetowaniu bazy kluczy. Wszystkie zapisane tunele oraz dane uwierzytelniające serwerów proxy zostaną trwale usunięte i nie będzie można ich odzyskać; konieczne będzie ponowne zaimportowanie tuneli. Pozostałe ustawienia pozostaną niezmienione.</string>
+    <string name="start_fresh_confirm">Usuń i rozpocznij od nowa</string>
+    <string name="effective_allowed_ips">Efektywne dozwolone adresy IP: %1$s</string>
+    <string name="effective_allowed_ips_peer">Efektywne dozwolone adresy IP peera %1$d: %2$s</string>
+    <string name="disallowed_ips_tip">Wskazówka: dodaj niedozwolone adresy IP = … pod [Peer] , aby zachować zakresy, takie jak LAN, poza tunelem.</string>
 </resources>
