@@ -142,7 +142,7 @@ kotlin {
             implementation(libs.colorpicker.compose)
             implementation(libs.localina)
             implementation(libs.reorderable)
-            implementation(libs.compose.native.tray)
+            implementation(libs.nucleus.tray)
         }
         commonTest.dependencies { implementation(libs.kotlin.test) }
         jvmMain.dependencies {
@@ -159,8 +159,9 @@ kotlin {
         }
     }
     compilerOptions {
-        freeCompilerArgs.add(
+        freeCompilerArgs.addAll(
             "-opt-in=androidx.compose.material3.ExperimentalMaterial3ExpressiveApi",
+            "-opt-in=androidx.compose.material3.ExperimentalMaterial3Api",
         )
     }
 }
