@@ -17,8 +17,14 @@ import androidx.compose.material.icons.outlined.VpnKey
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerButton
+import androidx.compose.ui.input.pointer.PointerEvent
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -43,7 +49,7 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.lockdo
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.syncing_with_daemon
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.LocalNavController
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.LocalToaster
-import com.zaneschepke.wireguardautotunnel.desktop.ui.common.animation.PulsingStatusLed
+import com.zaneschepke.wireguardautotunnel.desktop.ui.common.label.StatusLed
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.toast.CommandToastMessage
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.toast.CopyCommandAction
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.toast.NavigateAction
@@ -282,7 +288,21 @@ fun App(uiState: AppUiState, viewModel: AppViewModel, toaster: ToasterState) {
                             }
                         }
                     }
-                    Scaffold(containerColor = Color.Transparent) {
+                    Scaffold(
+                        containerColor = Color.Transparent,
+                        // Mouse back button, only when there is a screen to go back to
+                        modifier =
+                            Modifier.pointerInput(navController) {
+                                awaitPointerEventScope {
+                                    while (true) {
+                                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                                        if (event.isBackButtonPress && navController.canPop) {
+                                            navController.pop()
+                                        }
+                                    }
+                                }
+                            },
+                    ) {
                         NavDisplay(
                             backStack = backStack,
                             onBack = { navController.pop() },
@@ -438,7 +458,7 @@ private fun StatusFooter(uiState: AppUiState) {
                     },
                 ),
         ) {
-            PulsingStatusLed(
+            StatusLed(
                 color =
                     when (uiState.daemonStatus) {
                         DaemonConnectionStatus.CONNECTED -> HealthyGreen
@@ -449,3 +469,7 @@ private fun StatusFooter(uiState: AppUiState) {
         }
     }
 }
+
+@OptIn(ExperimentalComposeUiApi::class)
+private val PointerEvent.isBackButtonPress: Boolean
+    get() = type == PointerEventType.Press && button == PointerButton.Back

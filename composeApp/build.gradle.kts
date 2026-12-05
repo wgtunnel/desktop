@@ -24,6 +24,8 @@ val packagingVariant =
         .trim()
         .lowercase()
 val isBetaPackaging = packagingVariant == "beta"
+// Lets an installed build take a local update feed at launch, see docs/testing-updates.md
+val updateTesting = (findProperty("app.updateTesting") as String?).toBoolean()
 
 val packageSemver = (findProperty("app.packageVersion") as String?) ?: catalogVersion
 val appVersion = (findProperty("app.version") as String?) ?: catalogVersion
@@ -179,6 +181,7 @@ buildConfig {
     buildConfigField("LANGUAGES", languagesProvider.map { it.joinToString(",") })
     // GraalVM drops -Dapp.variant at runtime, so the app reads its variant from here.
     buildConfigField("VARIANT", packagingVariant)
+    buildConfigField("UPDATE_TESTING", updateTesting)
 }
 
 // Crowdin's Android format exporter always backslash escapes apostrophes/quotes, so we clean these
@@ -301,6 +304,14 @@ nucleus.application {
     mainClass = "com.zaneschepke.wireguardautotunnel.desktop.MainKt"
     garbageCollector = GarbageCollector.SERIAL
     jvmArgs(*packagedJvmArgs.toTypedArray())
+
+    // Only these apply to a GraalVM image: repaint only what changed, GC when idle, and cap
+    // glibc malloc arenas on Linux
+    nucleusOptimization {
+        partialRedraw = true
+        idleGc = true
+        mallocArenas = true
+    }
 
     graalvm {
         isEnabled = true
