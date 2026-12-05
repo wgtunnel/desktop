@@ -379,6 +379,10 @@
     <string name="socks5_bind_address">SOCKS5 bind address</string>
     <string name="http_proxy">HTTP proxy</string>
     <string name="http_bind_address">HTTP bind address</string>
+    <string name="proxy_bind_address_invalid">Use an IP address and port, like 127.0.0.1:25344. Ports must be 1024-65535.</string>
+    <string name="proxy_ports_must_differ">SOCKS5 and HTTP must use different ports</string>
+    <string name="proxy_credentials_incomplete">Set both a username and a password, or leave both empty</string>
+    <string name="password_no_spaces">Password cannot have spaces</string>
     <string name="credentials_encrypted_at_rest">Credentials (encrypted at rest)</string>
     <string name="allow_socks4">Allow SOCKS4 clients</string>
     <string name="allow_socks4_desc">Accept SOCKS4 connections on the SOCKS5 proxy. Only available when proxy credentials are disabled.</string>
