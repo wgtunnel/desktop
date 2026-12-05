@@ -111,6 +111,7 @@ import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.Heart
 import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.WGTunnelTheme
 import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.WarningAmber
 import com.zaneschepke.wireguardautotunnel.desktop.util.TrayHost
+import com.zaneschepke.wireguardautotunnel.desktop.util.gpuSummary
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.AppViewModel
 import dev.nucleusframework.application.NucleusWindow
 import dev.nucleusframework.application.SingleInstanceRestoreEffect
@@ -433,6 +434,10 @@ fun main(args: Array<String>) {
                         Logger.i {
                             "Tao window density=${density.density} fontScale=${density.fontScale}"
                         }
+                    }
+                    LaunchedEffect(Unit) {
+                        val gpu = withContext(Dispatchers.IO) { gpuSummary }
+                        Logger.i { gpu.replace("\n", " ") }
                     }
 
                     val isWindowFocused by nucleusWindow.focusFlow.collectAsState()
