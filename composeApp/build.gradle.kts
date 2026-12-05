@@ -768,6 +768,11 @@ fun macBundleContents(child: String) = provider {
     appBundle.resolve("Contents/$child")
 }
 
+// Nucleus scans project resource dirs for GraalVM metadata, and keyring builds its libs into one
+tasks
+    .matching { it.name == "generateGraalvmProjectResourceMetadata" }
+    .configureEach { dependsOn(":keyring:buildGoLibs") }
+
 tasks.withType<Copy>().configureEach {
     if (name.startsWith("copyGraalvm")) {
         doNotTrackState("Shared graalvm-app dir is mutated by strip/patchelf")

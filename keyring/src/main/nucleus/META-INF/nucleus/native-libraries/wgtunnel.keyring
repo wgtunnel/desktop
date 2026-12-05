@@ -1,0 +1,7 @@
+# Lets Nucleus ship these next to the app, where packaging signs them, instead of extracting them at runtime
+nucleus/native/linux-x64/libkeyring.so
+nucleus/native/linux-aarch64/libkeyring.so
+nucleus/native/darwin-x64/libkeyring.dylib
+nucleus/native/darwin-aarch64/libkeyring.dylib
+nucleus/native/win32-x64/keyring.dll
+nucleus/native/win32-aarch64/keyring.dll
