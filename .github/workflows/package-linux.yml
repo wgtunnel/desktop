@@ -69,12 +69,11 @@ jobs:
           persist-credentials: false
           submodules: recursive
 
-      - uses: NucleusFramework/Nucleus/.github/actions/setup-nucleus@v2.5.18
+      - uses: NucleusFramework/Nucleus/.github/actions/setup-nucleus@v3.0.2
         with:
           java-version: "25"
           packaging-tools: "true"
           setup-gradle: "true"
-          setup-node: "true"
           graalvm: "true"
 
       - uses: actions/setup-go@v7.1.0

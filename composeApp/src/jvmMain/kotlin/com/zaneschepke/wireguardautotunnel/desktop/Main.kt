@@ -111,18 +111,18 @@ import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.Heart
 import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.WGTunnelTheme
 import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.WarningAmber
 import com.zaneschepke.wireguardautotunnel.desktop.util.TrayHost
+import com.zaneschepke.wireguardautotunnel.desktop.util.gpuSummary
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.AppViewModel
-import dev.nucleusframework.application.NucleusBackend
 import dev.nucleusframework.application.NucleusWindow
 import dev.nucleusframework.application.SingleInstanceRestoreEffect
 import dev.nucleusframework.application.nucleusApplication
 import dev.nucleusframework.autolaunch.AutoLaunch
 import dev.nucleusframework.autolaunch.AutoLaunchConfig
 import dev.nucleusframework.autolaunch.AutoLaunchResult
-import dev.nucleusframework.composenativetray.tray.api.Tray
 import dev.nucleusframework.core.runtime.SingleInstanceManager
 import dev.nucleusframework.darkmodedetector.isSystemInDarkMode
 import dev.nucleusframework.energymanager.EnergyManager
+import dev.nucleusframework.tray.Tray
 import dev.nucleusframework.window.material.MaterialDecoratedWindow
 import dev.nucleusframework.window.material.MaterialTitleBar
 import dev.nucleusframework.window.newFullscreenControls
@@ -208,7 +208,6 @@ fun main(args: Array<String>) {
 
     nucleusApplication(
         args = args,
-        backend = NucleusBackend.Tao,
         dockIconFollowsWindows = true,
         enableSingleInstance = true,
     ) {
@@ -278,6 +277,11 @@ fun main(args: Array<String>) {
             // Without a tray there is no way back to a hidden window, so close quits instead.
             // Tunnels keep running in the daemon.
             fun closeWindow() {
+                // Shutdown, logoff, installers and Cmd+Q also land here, and hiding would veto them
+                if (isQuitting) {
+                    exitApplication()
+                    return
+                }
                 windowScope.launch {
                     if (withContext(Dispatchers.IO) { TrayHost.isAvailable() }) {
                         handleWindowIntent(WindowIntent.HIDE)
@@ -430,6 +434,10 @@ fun main(args: Array<String>) {
                         Logger.i {
                             "Tao window density=${density.density} fontScale=${density.fontScale}"
                         }
+                    }
+                    LaunchedEffect(Unit) {
+                        val gpu = withContext(Dispatchers.IO) { gpuSummary }
+                        Logger.i { gpu.replace("\n", " ") }
                     }
 
                     val isWindowFocused by nucleusWindow.focusFlow.collectAsState()

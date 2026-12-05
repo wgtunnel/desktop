@@ -6,6 +6,9 @@ plugins { kotlin("jvm") }
 
 dependencies { implementation(libs.nucleus.core.runtime) }
 
+// Lists keyring's libs so Nucleus ships them next to the app, where packaging signs them
+sourceSets.main { resources.srcDir("src/main/nucleus") }
+
 val isWindows = System.getProperty("os.name").orEmpty().startsWith("Windows", ignoreCase = true)
 
 val keyringJdkHome =

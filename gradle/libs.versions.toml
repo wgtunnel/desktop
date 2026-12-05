@@ -3,11 +3,11 @@ app = "2.6.0"
 jvm = "25"
 androidx-lifecycle = "2.11.0"
 composeHotReload = "1.3.0"
-compose-plugin = "1.12.2"
+compose-plugin = "1.13.0"
 junit = "4.13.2"
 kotlin = "2.4.21"
 kotlinx-coroutines = "1.11.0"
-material3 = "1.12.0-alpha03"
+material3 = "1.13.0"
 serialization = "1.13.0"
 koin = "4.2.2"
 ktor = "3.6.2"
@@ -23,7 +23,6 @@ orbitCompose = "12.0.1"
 sonner = "0.5.0"
 materialKolor = "5.0.1"
 colorPickerCompose = "1.3.0"
-nativeTray = "2.1.7"
 
 # Files
 kmpIo = "0.3.2"
@@ -34,7 +33,7 @@ localina = "1.0.0-beta2"
 materialIcons = "1.7.3"
 navigation3 = "1.2.0"
 reorderable = "3.1.0"
-nucleus = "2.5.18"
+nucleus = "3.0.2"
 
 # Logging
 kermit = "2.2.0"
@@ -57,7 +56,7 @@ compose-icons = ["compose-material-icons-core", "compose-material-icons-extended
 filekit = [ "filekit-core", "filekit-dialogs", "filekit-dialogs-compose" ]
 orbit-mvi = ["orbit-compose", "orbit-viewmodel", "orbit-core"]
 
-nucleus = [ "nucleus-application", "nucleus-core-runtime", "nucleus-darkmode-detector", "nucleus-decorated-window-tao", "nucleus-decorated-window-matrial", "nucleus-system-color", "nucleus-enery-manager", "nucleus-system-info" ]
+nucleus = [ "nucleus-application", "nucleus-core-runtime", "nucleus-darkmode-detector", "nucleus-window-runtime", "nucleus-window-material3", "nucleus-system-color", "nucleus-enery-manager", "nucleus-system-info" ]
 
 [libraries]
 slf4j-simple = { module = "org.slf4j:slf4j-simple", version.ref = "slf4j" }
@@ -129,12 +128,12 @@ sonner = { module = "io.github.dokar3:sonner", version.ref = "sonner" }
 material-kolor = { module = "com.materialkolor:material-kolor", version.ref = "materialKolor" }
 colorpicker-compose = { module = "com.github.skydoves:colorpicker-compose", version.ref = "colorPickerCompose" }
 reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "reorderable" }
-compose-native-tray = { module = "dev.nucleusframework:composenativetray", version.ref = "nativeTray" }
+nucleus-tray = { module = "dev.nucleusframework:nucleus.tray", version.ref = "nucleus" }
 
 # Nucleus
 nucleus-application = { module = "dev.nucleusframework:nucleus.nucleus-application", version.ref = "nucleus" }
-nucleus-decorated-window-tao = { module = "dev.nucleusframework:nucleus.decorated-window-tao", version.ref = "nucleus" }
-nucleus-decorated-window-matrial = { module = "dev.nucleusframework:nucleus.decorated-window-material3", version.ref = "nucleus" }
+nucleus-window-runtime = { module = "dev.nucleusframework:nucleus.window-runtime", version.ref = "nucleus" }
+nucleus-window-material3 = { module = "dev.nucleusframework:nucleus.window-material3", version.ref = "nucleus" }
 nucleus-system-color = { module = "dev.nucleusframework:nucleus.system-color", version.ref = "nucleus" }
 nucleus-darkmode-detector = { module = "dev.nucleusframework:nucleus.darkmode-detector", version.ref = "nucleus" }
 nucleus-enery-manager = { module = "dev.nucleusframework:nucleus.energy-manager", version.ref = "nucleus" }
