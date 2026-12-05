@@ -341,6 +341,10 @@
     <string name="socks5_bind_address">Adres powiązania SOCKS5</string>
     <string name="http_proxy">Proxy HTTP</string>
     <string name="http_bind_address">Adres powiązania HTTP</string>
+    <string name="proxy_bind_address_invalid">Użyj adresu IP i portu, jak 127.0.0.1:25344. Porty muszą być 1024-65535.</string>
+    <string name="proxy_ports_must_differ">SOCKS5 i HTTP muszą używać różnych portów</string>
+    <string name="proxy_credentials_incomplete">Ustaw nazwę użytkownika i hasło, lub zostaw oba puste</string>
+    <string name="password_no_spaces">Hasło nie może zawierać spacji</string>
     <string name="credentials_encrypted_at_rest">Poświadczenia (zaszyfrowane w spoczynku)</string>
     <string name="allow_socks4">Zezwalaj na klienty SOCKS4</string>
     <string name="allow_socks4_desc">Akceptuj połączenia SOCKS4 na proxy SOCKS5. Dostępne tylko wtedy, gdy dane uwierzytelniające proxy są wyłączone.</string>
