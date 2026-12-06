@@ -13,6 +13,7 @@ workflows:
     '.github/workflows/package-linux.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-go@v7.1.0'
+        - 'actions/setup-node@v7.2.0'
         - 'actions/upload-artifact@v7.0.2'
         - 'nucleusframework/nucleus@v3.0.3'
     '.github/workflows/package-macos.yml':
@@ -100,6 +101,11 @@ dependencies:
     'actions/setup-node@v6':
         ref: 'v6'
         commit: 'sha1-249970729cb0ef3589644e2896645e5dc5ba9c38'
+        owner_id: 44036562
+        repo_id: 189476904
+    'actions/setup-node@v7.2.0':
+        ref: 'v7.2.0'
+        commit: 'sha1-8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'
         owner_id: 44036562
         repo_id: 189476904
     'actions/upload-artifact@v7.0.2':

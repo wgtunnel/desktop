@@ -87,6 +87,12 @@ jobs:
         with:
           go-version: "1.25"
 
+      # Nucleus runs its own Node's npm by path, but npm finds node through PATH and the
+      # container has none.
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "22"
+
       - name: Install keyring cross-compile toolchain
         if: matrix.arch == 'amd64'
         run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-x86-64
