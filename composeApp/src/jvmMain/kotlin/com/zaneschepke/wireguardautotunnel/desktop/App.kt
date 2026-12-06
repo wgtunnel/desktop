@@ -50,9 +50,8 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.syncin
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.LocalNavController
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.LocalToaster
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.label.StatusLed
-import com.zaneschepke.wireguardautotunnel.desktop.ui.common.toast.CommandToastMessage
-import com.zaneschepke.wireguardautotunnel.desktop.ui.common.toast.CopyCommandAction
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.toast.NavigateAction
+import com.zaneschepke.wireguardautotunnel.desktop.ui.common.toast.showToast
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.tooltip.CustomTooltip
 import com.zaneschepke.wireguardautotunnel.desktop.ui.navigation.Route
 import com.zaneschepke.wireguardautotunnel.desktop.ui.navigation.Tab
@@ -95,7 +94,6 @@ import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.AppViewModel
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.TunnelViewModel
 import io.github.sudarshanmhasrup.localina.api.LocalinaApp
 import kotlin.collections.listOf
-import kotlin.time.Duration
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -125,39 +123,12 @@ fun App(uiState: AppUiState, viewModel: AppViewModel, toaster: ToasterState) {
 
     viewModel.collectSideEffect { sideEffect ->
         when (sideEffect) {
-            is AppSideEffect.Toast ->
-                if (sideEffect.id == null) {
-                    toaster.show(Toast(message = sideEffect.message, type = sideEffect.type))
-                } else {
-                    toaster.show(
-                        Toast(
-                            message = sideEffect.message,
-                            id = sideEffect.id,
-                            type = sideEffect.type,
-                            duration = sideEffect.duration,
-                        ),
-                    )
-                }
+            is AppSideEffect.Toast -> toaster.showToast(sideEffect)
             is AppSideEffect.Navigate -> navController.push(sideEffect.route)
             is AppSideEffect.ActionableToast ->
-                toaster.show(
-                    Toast(
-                        message =
-                            CommandToastMessage(
-                                description = sideEffect.message,
-                                command = sideEffect.copyText,
-                            ),
-                        id = sideEffect.id,
-                        action =
-                            CopyCommandAction(sideEffect.copyLabel) {
-                                scope.launch {
-                                    clipboard.setClipEntry(sideEffect.copyText.toClipEntry())
-                                }
-                            },
-                        type = sideEffect.type,
-                        duration = Duration.INFINITE,
-                    ),
-                )
+                toaster.showToast(sideEffect) {
+                    scope.launch { clipboard.setClipEntry(it.toClipEntry()) }
+                }
             is AppSideEffect.NavigableToast ->
                 toaster.show(
                     Toast(

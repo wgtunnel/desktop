@@ -10,7 +10,29 @@
     <string name="failed_to_read_conf_file">Failed to read .conf file</string>
     <string name="failed_to_read_zip_archive">Failed to read .zip archive</string>
     <string name="only_conf_or_zip_supported">Only '.conf' or '.zip' files supported</string>
-    <string name="multi_import_errors_title">Could not process %1$d files. Ensure files are valid .conf or .zip files.</string>
+    <plurals name="import_failed_summary">
+        <item quantity="one">%1$d config not imported</item>
+        <item quantity="other">%1$d configs not imported</item>
+    </plurals>
+    <string name="import_failed_more">and %1$d more</string>
+    <string name="import_problem_unreadable">could not be read</string>
+    <string name="import_problem_unsupported">not a .conf or .zip file</string>
+    <string name="import_problem_empty">empty</string>
+    <string name="import_from_clipboard">Import from clipboard</string>
+    <string name="clipboard">Clipboard</string>
+    <string name="create_from_scratch">Create from scratch</string>
+    <string name="new_tunnel_name">New tunnel</string>
+    <string name="new_tunnel_created">Tunnel created. Fill in your server details, and add this public key to the server.</string>
+    <string name="copy_public_key">Copy public key</string>
+    <string name="config_actions">Config actions</string>
+    <string name="rename">Rename</string>
+    <string name="rotate_keys">Rotate keys</string>
+    <string name="rotate_keys_desc">Generates a new key pair for this tunnel</string>
+    <string name="rotate_keys_confirm">Generate a new private key? The tunnel stops connecting until the server has the new public key.</string>
+    <string name="keys_rotated">New keys generated. Add this public key to your server, then save.</string>
+    <string name="enable_amnezia_compatibility">Enable Amnezia compatibility</string>
+    <string name="enable_amnezia_compatibility_desc">Adds junk packets that standard WireGuard servers accept</string>
+    <string name="remove_amnezia_compatibility">Remove Amnezia compatibility</string>
     <string name="tunnel_state_disconnected">Disconnected</string>
     <string name="tunnel_state_starting">Starting</string>
     <string name="tunnel_state_stopping">Stopping</string>
@@ -221,7 +243,7 @@
     <string name="already_donated_description">Disables future donation prompts</string>
     <string name="mode">Mode</string>
     <string name="network">Network</string>
-    <string name="view_configuration">View configuration</string>
+    <string name="edit_configuration">Edit configuration</string>
     <string name="view_live_tunnel">View live tunnel</string>
     <string name="ipv6_settings">IPv6 settings</string>
     <string name="automation">Automation</string>
@@ -432,6 +454,7 @@
     <string name="live_configuration">Live configuration</string>
     <string name="no_active_tunnel_data">No active tunnel data</string>
     <string name="tunnel_name_empty">Tunnel name cannot be empty</string>
+    <string name="tunnel_name_taken">A tunnel named "%1$s" already exists</string>
     <string name="add">Add</string>
     <string name="bssid" translatable="false">BSSID</string>
     <string name="trusted_bssid">Trusted BSSID</string>

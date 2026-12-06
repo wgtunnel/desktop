@@ -55,6 +55,7 @@ import com.zaneschepke.wireguardautotunnel.core.profile.AppVariant
 import com.zaneschepke.wireguardautotunnel.desktop.service.DaemonRestarter
 import com.zaneschepke.wireguardautotunnel.desktop.service.KillSwitchUnblocker
 import com.zaneschepke.wireguardautotunnel.desktop.service.MacBackgroundServices
+import com.zaneschepke.wireguardautotunnel.desktop.ui.common.toast.DONATION_PROMPT_TOAST_ID
 import com.zaneschepke.wireguardautotunnel.desktop.ui.navigation.Route
 import com.zaneschepke.wireguardautotunnel.desktop.ui.sideeffects.AppSideEffect
 import com.zaneschepke.wireguardautotunnel.desktop.ui.state.AppUiState
@@ -472,7 +473,6 @@ class AppViewModel(
         private const val DAEMON_OUTDATED_TOAST_ID = "daemon_outdated"
         private const val DAEMON_APPROVAL_TOAST_ID = "daemon_requires_approval"
         private const val WIFI_AGENT_APPROVAL_TOAST_ID = "wifi_agent_requires_approval"
-        private const val DONATION_PROMPT_TOAST_ID = "donation_prompt"
         private val DISCONNECT_GRACE_PERIOD = 5.seconds
         private val DONATION_PROMPT_DURATION = 30.seconds
         private val DAEMON_RESTARTED_TOAST_DURATION = 4.seconds

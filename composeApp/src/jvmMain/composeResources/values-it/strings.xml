@@ -10,7 +10,6 @@
     <string name="failed_to_read_conf_file">Impossibile leggere il file .conf</string>
     <string name="failed_to_read_zip_archive">Impossibile leggere l'archivio .zip</string>
     <string name="only_conf_or_zip_supported">Sono supportati solo file '.conf' o '.zip'</string>
-    <string name="multi_import_errors_title">Impossibile elaborare %1$d file. Assicurati che i file siano .conf o .zip validi.</string>
     <string name="tunnel_state_starting">Avvio in corso</string>
     <string name="tunnel_state_stopping">Arresto in corso</string>
     <string name="tunnel_state_healthy">Funzionante</string>
@@ -179,7 +178,6 @@
     <string name="already_donated_description">Disattiva le richieste di donazioni future</string>
     <string name="mode">Modalità</string>
     <string name="network">Rete</string>
-    <string name="view_configuration">Visualizza configurazione</string>
     <string name="view_live_tunnel">Visualizza tunnel attivo</string>
     <string name="ipv6_settings">Impostazioni IPv6</string>
     <string name="automation">Automazione</string>

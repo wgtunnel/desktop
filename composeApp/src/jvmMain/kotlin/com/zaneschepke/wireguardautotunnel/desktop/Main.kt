@@ -100,6 +100,7 @@ import com.zaneschepke.wireguardautotunnel.desktop.di.viewModelModule
 import com.zaneschepke.wireguardautotunnel.desktop.ui.WindowIntent
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.toast.CommandToastMessage
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.toast.CopyCommandAction
+import com.zaneschepke.wireguardautotunnel.desktop.ui.common.toast.DONATION_PROMPT_TOAST_ID
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.toast.NavigateAction
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.KeyUnavailableScreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.components.asColor
@@ -619,19 +620,22 @@ fun main(args: Array<String>) {
                                 },
                                 iconSlot = { toast ->
                                     val (icon, color) =
-                                        when (toast.type) {
-                                            ToastType.Success ->
-                                                Icons.Outlined.CheckCircleOutline to HealthyGreen
-                                            ToastType.Error ->
-                                                Icons.Outlined.ErrorOutline to ErrorRed
-                                            ToastType.Warning ->
-                                                Icons.Outlined.WarningAmber to WarningAmber
-                                            ToastType.Info ->
-                                                Icons.Outlined.Info to
-                                                    MaterialTheme.colorScheme.onSurface
-                                            ToastType.Normal ->
-                                                Icons.Outlined.FavoriteBorder to Heart
-                                        }
+                                        if (toast.id == DONATION_PROMPT_TOAST_ID) {
+                                            Icons.Outlined.FavoriteBorder to Heart
+                                        } else
+                                            when (toast.type) {
+                                                ToastType.Success ->
+                                                    Icons.Outlined.CheckCircleOutline to
+                                                        HealthyGreen
+                                                ToastType.Error ->
+                                                    Icons.Outlined.ErrorOutline to ErrorRed
+                                                ToastType.Warning ->
+                                                    Icons.Outlined.WarningAmber to WarningAmber
+                                                ToastType.Normal,
+                                                ToastType.Info ->
+                                                    Icons.Outlined.Info to
+                                                        MaterialTheme.colorScheme.onSurface
+                                            }
                                     Icon(
                                         icon,
                                         contentDescription = null,

@@ -10,7 +10,6 @@
     <string name="failed_to_read_conf_file">Не удалось прочитать файл .conf</string>
     <string name="failed_to_read_zip_archive">Не удалось прочитать архив .zip</string>
     <string name="only_conf_or_zip_supported">Поддерживаются только файлы '.conf' или '.zip'</string>
-    <string name="multi_import_errors_title">Не удалось обработать %1$d файл(ов). Убедитесь, что файлы являются допустимыми .conf или .zip</string>
     <string name="tunnel_state_starting">запуск</string>
     <string name="tunnel_state_stopping">Останавливается</string>
     <string name="tunnel_state_healthy">Норма</string>
@@ -179,7 +178,6 @@
     <string name="already_donated_description">Отключить запросы пожертвований</string>
     <string name="mode">Режим</string>
     <string name="network">Сеть</string>
-    <string name="view_configuration">Просмотр конфигурации</string>
     <string name="view_live_tunnel">Просмотр туннеля</string>
     <string name="ipv6_settings">Настройки IPv6</string>
     <string name="automation">Автоматизация</string>
