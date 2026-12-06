@@ -173,6 +173,8 @@
     <string name="wifi">Wi-Fi</string>
     <string name="tunnel_mapping_description">Associa i tunnel preferiti in base al nome Wi-Fi</string>
     <string name="monitoring">Monitoraggio</string>
+    <string name="local_network_sharing">Condivisione rete locale</string>
+    <string name="local_network_sharing_desc">Mantieni raggiungibili i dispositivi locali, come le stampanti, quando il kill switch o un tunnel completo bloccano il traffico</string>
     <string name="info">Info</string>
     <string name="already_donated">Già donato</string>
     <string name="already_donated_description">Disattiva le richieste di donazioni future</string>
@@ -374,4 +376,14 @@
     <string name="expand_group">Espandi gruppo</string>
     <string name="collapse_group">Comprimi gruppo</string>
     <string name="multihop">Multihop</string>
+    <string name="key_unavailable_title">Impossibile sbloccare i tuoi tunnel</string>
+    <string name="key_unavailable_desc">WG Tunnel non può leggere la chiave dei tuoi tunnel salvati. I tuoi tunnel sono sicuri e saranno caricati quando possibile. Assicurati che il tuo portachiavi di sistema sia avviato e sbloccato, poi riprova.</string>
+    <string name="retry">Riprova</string>
+    <string name="start_fresh">Inizia da zero</string>
+    <string name="start_fresh_title">Eliminare i tuoi tunnel salvati?</string>
+    <string name="start_fresh_desc">Fai questo solo se le chiavi non sono recuperabili, ad esempio dopo che il portachiavi è stato resettato. Tutti i tunnel salvati e le credenziali proxy saranno permanentemente cancellate e non potranno essere recuperate, quindi dovrai importare nuovamente i tuoi tunnel. Le altre tue impostazioni saranno mantenute.</string>
+    <string name="start_fresh_confirm">Cancella e inizia da zero</string>
+    <string name="effective_allowed_ips">AllowedIPs effettivi: %1$s</string>
+    <string name="effective_allowed_ips_peer">AllowedIPs effettivi del peer %1$d: %2$s</string>
+    <string name="disallowed_ips_tip">Suggerimento: aggiungi DisallowedIPs = … sotto [Peer}per mantenere gli intervalli, come la tua LAN, fuori dal tunnel.</string>
 </resources>
