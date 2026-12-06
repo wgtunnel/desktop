@@ -576,6 +576,22 @@ val windowsNativeArch =
 
 val wintunDllFile = rootProject.file("packaging/windows/wintun/win32-$windowsNativeArch/wintun.dll")
 
+// Core's backend jar, for the wg library the daemon would otherwise extract unsigned at runtime
+val wgBackendJar =
+    configurations.create("wgBackendJar") {
+        isCanBeConsumed = false
+        isTransitive = false
+        attributes {
+            attribute(
+                org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType.attribute,
+                org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType.jvm,
+            )
+            attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
+        }
+    }
+
+dependencies { wgBackendJar(libs.wgtunnel.backend) }
+
 // Service unit / WinSW / install-script sidecars reach the app image via
 // stageAppResources -> nativeDistributions.appResourcesRootDir
 val graalvmSidecarTaskNames = mutableListOf<String>()
@@ -587,13 +603,20 @@ val graalvmSidecarTaskNames = mutableListOf<String>()
 if (isWindows) {
     tasks.register<Copy>("copyGraalvmExtraLaunchersToRoot") {
         group = "nucleus"
-        description = "Copy native daemon and wintun.dll next to the GraalVM GUI binary (WinSW)."
+        description =
+            "Copy native daemon, wg.dll and wintun.dll next to the GraalVM GUI binary (WinSW)."
         dependsOn(copyGraalvmSidecarDepends)
         doNotTrackState("Shared graalvm-app dir is mutated by strip/patchelf")
         graalvmNativeCompileDirs.forEach { dir ->
             from(dir) { include(*graalvmLauncherNames.toTypedArray()) }
         }
         from(wintunDllFile)
+        // Found next to the daemon before Nucleus extracts it, and signed with the app
+        from({ wgBackendJar.map { zipTree(it) } }) {
+            include("natives/win32-$windowsNativeArch/wg.dll")
+            eachFile { path = name }
+            includeEmptyDirs = false
+        }
         into(graalvmLaunchersDir)
     }
     graalvmSidecarTaskNames += "copyGraalvmExtraLaunchersToRoot"
