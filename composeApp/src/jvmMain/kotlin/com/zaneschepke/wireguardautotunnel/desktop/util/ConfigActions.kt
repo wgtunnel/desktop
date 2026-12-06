@@ -30,7 +30,7 @@ object ConfigActions {
             if (iface.isAmneziaCompatibilitySet()) iface.withoutAmnezia()
             else
                 iface.copy(
-                    jC = 4,
+                    jC = 6,
                     jMin = 40,
                     jMax = 70,
                     s1 = 0,
