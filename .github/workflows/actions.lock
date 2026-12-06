@@ -14,12 +14,12 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-go@v7.1.0'
         - 'actions/upload-artifact@v7.0.2'
-        - 'nucleusframework/nucleus@v3.0.2'
+        - 'nucleusframework/nucleus@v3.0.3'
     '.github/workflows/package-macos.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-go@v7.1.0'
         - 'actions/upload-artifact@v7.0.2'
-        - 'nucleusframework/nucleus@v3.0.2'
+        - 'nucleusframework/nucleus@v3.0.3'
     '.github/workflows/package-windows.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-dotnet@v6.1.0'
@@ -27,7 +27,7 @@ workflows:
         - 'actions/upload-artifact@v7.0.2'
         - 'azure/login@v3.1.0'
         - 'egor-tensin/setup-mingw@v3.0.4'
-        - 'nucleusframework/nucleus@v3.0.2'
+        - 'nucleusframework/nucleus@v3.0.3'
     '.github/workflows/pr.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-java@v6.3.0'
@@ -163,9 +163,9 @@ dependencies:
             - 'actions/setup-node@v6'
             - 'gradle/actions@v5'
             - 'ilammy/msvc-dev-cmd@v1'
-    'nucleusframework/nucleus@v3.0.2':
-        ref: 'v3.0.2'
-        commit: 'sha1-0f2ad8a7b0318ebca255213c875100b87fcfffc7'
+    'nucleusframework/nucleus@v3.0.3':
+        ref: 'v3.0.3'
+        commit: 'sha1-a80ed373186bf0e0003d5ec9ea946c7d0c98a2aa'
         owner_id: 283423910
         repo_id: 1153016582
         uses:

@@ -69,7 +69,14 @@ jobs:
           persist-credentials: false
           submodules: recursive
 
-      - uses: NucleusFramework/Nucleus/.github/actions/setup-nucleus@v3.0.2
+      # setup-nucleus runs its scripts from github.action_path, which is the runner's host path
+      # even in a container
+      - name: Map runner workspace path into the container
+        run: |
+          mkdir -p /home/runner
+          ln -sfn /__w /home/runner/work
+
+      - uses: NucleusFramework/Nucleus/.github/actions/setup-nucleus@v3.0.3
         with:
           java-version: "25"
           packaging-tools: "true"
