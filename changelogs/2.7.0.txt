@@ -1,0 +1,17 @@
+What's new:
+- Create a tunnel from scratch, with a generated key pair
+- Import tunnels from the clipboard
+- Clear errors for configs that can't be imported, and valid ones in the same batch still import
+- Rotate keys and Amnezia compatibility actions in the config editor
+- Rename tunnels from the main screen (right click or F2), or by clicking the title
+- Tunnel details on the main screen can now be customized under Appearance
+- Packet TTL option under Advanced, to help hide hotspot sharing
+- Recovery, fallback, and IPv4/IPv6 switching now show in the app
+- Settings reorganized to match Android
+- Much lower idle GPU and memory use, especially on Windows
+- Quitting from Windows shutdown, logoff, or the installer, and Cmd+Q on macOS, now closes the app instead of hiding it to the tray
+- Tray icon fallback on Linux desktops without StatusNotifierItem support
+- Uninstalling on Windows now removes the launch at login entry
+- All bundled Windows executables and DLLs are now signed
+- Multihop MTU and split config fixes
+- Translation updates and various other fixes
