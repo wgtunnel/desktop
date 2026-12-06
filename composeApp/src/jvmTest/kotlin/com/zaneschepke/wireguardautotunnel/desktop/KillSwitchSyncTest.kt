@@ -6,6 +6,7 @@ import com.zaneschepke.wireguardautotunnel.client.orchestration.KillSwitchSync
 import com.zaneschepke.wireguardautotunnel.client.service.BackendService
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.BackendStatus
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.KillSwitchConfigDto
+import com.zaneschepke.wireguardautotunnel.core.ipc.dto.TunnelEventDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.request.BootstrapDnsModeRequest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -25,9 +26,13 @@ class KillSwitchSyncTest {
         override suspend fun setBootstrapDnsMode(mode: BootstrapDnsModeRequest) =
             Result.success(Unit)
 
+        override suspend fun setLocalNetworks(networks: Set<String>) = Result.success(Unit)
+
         override suspend fun getStatus() = status
 
         override fun statusFlow(): Flow<BackendStatus> = emptyFlow()
+
+        override fun events(): Flow<TunnelEventDto> = emptyFlow()
     }
 
     private class FakeLockdown(enabled: Boolean) : LockdownSettingsRepository {

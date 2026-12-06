@@ -8,13 +8,21 @@ import com.zaneschepke.wireguardautotunnel.client.orchestration.TunnelCoordinato
 import com.zaneschepke.wireguardautotunnel.client.service.BackendService
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.Res
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.config_changes_saved
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.copy_public_key
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.keys_rotated
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_name_empty
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_name_taken
 import com.zaneschepke.wireguardautotunnel.desktop.ui.sideeffects.AppSideEffect
 import com.zaneschepke.wireguardautotunnel.desktop.ui.state.TunnelUiState
+import com.zaneschepke.wireguardautotunnel.desktop.util.ConfigActions
+import com.zaneschepke.wireguardautotunnel.desktop.util.RenameResult
+import com.zaneschepke.wireguardautotunnel.desktop.util.rename
+import com.zaneschepke.wireguardautotunnel.desktop.util.replaceNameComment
 import com.zaneschepke.wireguardautotunnel.desktop.util.toConfigErrorMessage
 import kotlinx.coroutines.flow.map
 import org.jetbrains.compose.resources.getString
 import org.orbitmvi.orbit.OrbitContainerHost
+import org.orbitmvi.orbit.syntax.Syntax
 import org.orbitmvi.orbit.viewmodel.orbitContainer
 
 class TunnelViewModel(
@@ -68,9 +76,76 @@ class TunnelViewModel(
         reduce { state.copy(editedConfig = newEdited, isDirty = state.currentConfig != newEdited) }
     }
 
-    fun onNameUpdated(name: String) = intent {
-        val newEdited = state.editedConfig.copy(name = name)
-        reduce { state.copy(editedConfig = newEdited, isDirty = state.currentConfig != newEdited) }
+    fun onRotateKeys() = intent {
+        runCatching { ConfigActions.rotateKeys(state.editedConfig.quickConfig) }
+            .onSuccess { rotated ->
+                onConfigUpdate(rotated.config)
+                postSideEffect(
+                    AppSideEffect.ActionableToast(
+                        id = "rotated-keys",
+                        message = getString(Res.string.keys_rotated),
+                        copyText = rotated.publicKey,
+                        copyLabel = getString(Res.string.copy_public_key),
+                        type = ToastType.Info,
+                    ),
+                )
+            }
+            .onFailure {
+                postSideEffect(AppSideEffect.Toast(it.toConfigErrorMessage(), ToastType.Error))
+            }
+    }
+
+    fun onToggleAmneziaCompatibility() = intent {
+        runCatching { ConfigActions.toggleAmneziaCompatibility(state.editedConfig.quickConfig) }
+            .onSuccess { onConfigUpdate(it) }
+            .onFailure {
+                postSideEffect(AppSideEffect.Toast(it.toConfigErrorMessage(), ToastType.Error))
+            }
+    }
+
+    /** Saves the new name right away and answers whether it was taken. */
+    suspend fun rename(name: String): Boolean {
+        val result = tunnelRepository.rename(tunnelId, name)
+        intent { onRenameResult(result) }
+        return result is RenameResult.Renamed
+    }
+
+    private suspend fun Syntax<TunnelUiState, AppSideEffect>.onRenameResult(
+        result: RenameResult,
+    ) {
+        when (result) {
+            is RenameResult.Renamed -> {
+                val oldName = state.currentConfig.name
+                val edited =
+                    state.editedConfig.copy(
+                        name = result.tunnel.name,
+                        quickConfig =
+                            replaceNameComment(
+                                state.editedConfig.quickConfig,
+                                oldName,
+                                result.tunnel.name,
+                            ),
+                    )
+                reduce {
+                    state.copy(
+                        currentConfig = result.tunnel,
+                        editedConfig = if (state.isDirty) edited else result.tunnel,
+                        isDirty = state.isDirty && edited != result.tunnel,
+                    )
+                }
+            }
+            RenameResult.Empty ->
+                postSideEffect(
+                    AppSideEffect.Toast(getString(Res.string.tunnel_name_empty), ToastType.Error),
+                )
+            is RenameResult.Taken ->
+                postSideEffect(
+                    AppSideEffect.Toast(
+                        getString(Res.string.tunnel_name_taken, result.name),
+                        ToastType.Error,
+                    ),
+                )
+        }
     }
 
     fun togglePrimaryTunnel() = intent {
@@ -140,9 +215,32 @@ class TunnelViewModel(
             parsed
         }
             .onSuccess { parsed ->
+                // The name can be edited in the title or the config's name comment. Whichever
+                // changed wins, and the title wins if both did.
+                val savedName = state.currentConfig.name
+                val commentName = parsed.name?.trim()?.takeIf { it.isNotEmpty() }
+                val name =
+                    if (
+                        sanitizedName == savedName &&
+                            commentName != null &&
+                            commentName != savedName
+                    )
+                        commentName
+                    else sanitizedName
+                val taken = tunnelRepository.getTunnelByName(name)
+                if (taken != null && taken.id != tunnelId) {
+                    postSideEffect(
+                        AppSideEffect.Toast(
+                            getString(Res.string.tunnel_name_taken, name),
+                            ToastType.Error,
+                        ),
+                    )
+                    return@onSuccess
+                }
                 val toSave =
                     sanitizedConfig.copy(
-                        quickConfig = parsed.withName(sanitizedName).asQuickString(),
+                        name = name,
+                        quickConfig = parsed.withName(name).asQuickString(),
                     )
                 val wasRunning = state.isRunning
                 tunnelRepository.save(toSave)

@@ -46,6 +46,7 @@ fun SurfaceRow(
     selected: Boolean = false,
     leading: @Composable (() -> Unit)? = null,
     trailing: @Composable ((Modifier) -> Unit)? = null,
+    titleContent: @Composable (() -> Unit)? = null,
 ) {
     val density = LocalDensity.current
     var leadingPadding by remember { mutableStateOf(0.dp) }
@@ -98,11 +99,13 @@ fun SurfaceRow(
                     modifier = Modifier.weight(1f).padding(end = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = if (enabled) MaterialTheme.colorScheme.onSurface else Disabled,
-                    )
+                    if (titleContent != null) titleContent()
+                    else
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = if (enabled) MaterialTheme.colorScheme.onSurface else Disabled,
+                        )
                     if (description != null) description()
                 }
 
@@ -135,6 +138,7 @@ fun SurfaceRow(
     selected: Boolean = false,
     leading: @Composable (() -> Unit)? = null,
     trailing: @Composable ((Modifier) -> Unit)? = null,
+    titleContent: @Composable (() -> Unit)? = null,
 ) {
     SurfaceRow(
         title = AnnotatedString(title),
@@ -147,5 +151,6 @@ fun SurfaceRow(
         selected = selected,
         leading = leading,
         trailing = trailing,
+        titleContent = titleContent,
     )
 }

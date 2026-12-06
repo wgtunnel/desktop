@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.zaneschepke.wireguardautotunnel.client.domain.model.DisplaySettings
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.Res
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.allowed_ips_local_overlap_template
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.http_proxy_lowercase_template
@@ -32,6 +33,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun TunnelStatisticsSection(
     status: TunnelStatus?,
+    display: DisplaySettings,
     modifier: Modifier = Modifier,
 ) {
     val now by
@@ -51,19 +53,23 @@ fun TunnelStatisticsSection(
 
         val statusLabel = status?.state?.asStatusLabel() ?: return@Column
 
-        StatText(
-            text = stringResource(Res.string.status_lowercase_template, statusLabel),
-            style = style,
-            color = color,
-        )
-        status.uptime.toUptimeDisplay(now)?.let { uptime ->
+        if (display.showStatus) {
             StatText(
-                text = stringResource(Res.string.uptime_lowercase_template, uptime),
+                text = stringResource(Res.string.status_lowercase_template, statusLabel),
                 style = style,
                 color = color,
             )
         }
-        if (status.recoveryAttempts > 0) {
+        if (display.showUptime) {
+            status.uptime.toUptimeDisplay(now)?.let { uptime ->
+                StatText(
+                    text = stringResource(Res.string.uptime_lowercase_template, uptime),
+                    style = style,
+                    color = color,
+                )
+            }
+        }
+        if (display.showRestoreCount && status.recoveryAttempts > 0) {
             StatText(
                 text =
                     stringResource(
@@ -107,40 +113,39 @@ fun TunnelStatisticsSection(
         }
 
         status.activeConfig?.peers?.forEach { peer ->
-            PeerStatisticsSection(peer = peer, now = now)
+            PeerStatisticsSection(peer = peer, now = now, display = display)
         }
 
-        status.activeProxyConfig?.let { proxy ->
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                proxy.socks5?.let { socks5 ->
-                    val protected =
-                        !socks5.username.isNullOrBlank() || !socks5.password.isNullOrBlank()
-                    StatText(
-                        text =
-                            stringResource(
-                                if (protected) Res.string.socks5_proxy_protected_lowercase_template
-                                else Res.string.socks5_proxy_lowercase_template,
-                                "${socks5.host}:${socks5.port}",
-                            ),
-                        style = style,
-                        color = color,
-                    )
-                }
-                proxy.http?.let { http ->
-                    val protected = !http.username.isNullOrBlank() || !http.password.isNullOrBlank()
-                    StatText(
-                        text =
-                            stringResource(
-                                if (protected) Res.string.http_proxy_protected_lowercase_template
-                                else Res.string.http_proxy_lowercase_template,
-                                "${http.host}:${http.port}",
-                            ),
-                        style = style,
-                        color = color,
-                    )
+        status.activeProxyConfig
+            ?.takeIf { display.showProxy }
+            ?.let { proxy ->
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    proxy.socks5?.let { socks5 ->
+                        val protected =
+                            !socks5.username.isNullOrBlank() || !socks5.password.isNullOrBlank()
+                        val template =
+                            if (protected) Res.string.socks5_proxy_protected_lowercase_template
+                            else Res.string.socks5_proxy_lowercase_template
+                        StatText(
+                            text = stringResource(template, "${socks5.host}:${socks5.port}"),
+                            style = style,
+                            color = color,
+                        )
+                    }
+                    proxy.http?.let { http ->
+                        val protected =
+                            !http.username.isNullOrBlank() || !http.password.isNullOrBlank()
+                        val template =
+                            if (protected) Res.string.http_proxy_protected_lowercase_template
+                            else Res.string.http_proxy_lowercase_template
+                        StatText(
+                            text = stringResource(template, "${http.host}:${http.port}"),
+                            style = style,
+                            color = color,
+                        )
+                    }
                 }
             }
-        }
     }
 }
 

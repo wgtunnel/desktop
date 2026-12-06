@@ -23,6 +23,16 @@ data class TunnelConfig(
     val entryTunnelId: Long? = null,
 ) {
 
+    /**
+     * The config text for an export. DisallowedIPs is an app specific key, so a config that uses it
+     * is written in the form other WireGuard apps can read, which we restore on import.
+     */
+    fun exportQuickConfig(): String {
+        val config = runCatching { asConfig() }.getOrNull() ?: return quickConfig
+        if (config.peers.none { !it.disallowedIPs.isNullOrBlank() }) return quickConfig
+        return config.asCompatibleQuickString()
+    }
+
     fun asConfig(): Config {
         return Config.parseQuickString(quickConfig)
     }
@@ -48,8 +58,14 @@ data class TunnelConfig(
         }
 
         private fun tunnelConfFromConfig(config: Config, name: String? = null): TunnelConfig {
-            // A name line in the config beats the file name, as it survives ASCII file names
-            val resolvedName = config.name ?: name ?: DEFAULT_TUNNEL_NAME
+            // A name line in the config beats the file name, as it survives ASCII file names.
+            // Without
+            // either, the server's host names it
+            val resolvedName =
+                config.name
+                    ?: name?.takeIf { it.isNotBlank() }
+                    ?: config.peers.firstOrNull()?.host
+                    ?: DEFAULT_TUNNEL_NAME
             return TunnelConfig(
                 name = resolvedName,
                 quickConfig = config.withName(resolvedName).asQuickString(),

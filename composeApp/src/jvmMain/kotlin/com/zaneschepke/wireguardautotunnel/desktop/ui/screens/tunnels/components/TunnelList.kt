@@ -29,11 +29,13 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.*
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
@@ -56,6 +58,7 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.group_
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.group_tunnel_count
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.move_to_group
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.no_tunnels_click_add
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.rename
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.rename_group
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.select_tunnels
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.ungroup
@@ -65,6 +68,7 @@ import com.zaneschepke.wireguardautotunnel.desktop.ui.common.button.SurfaceRow
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.button.SwitchWithDivider
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.scroll.ScrollbarThickness
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.scroll.appScrollbarStyle
+import com.zaneschepke.wireguardautotunnel.desktop.ui.common.textbox.InlineRenameField
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.tooltip.CustomTooltip
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.tooltip.RequiresDaemonTooltip
 import com.zaneschepke.wireguardautotunnel.desktop.ui.navigation.Route
@@ -97,7 +101,8 @@ fun TunnelList(
     onDelete: (intent: DeleteIntent) -> Unit,
     onExport: (intent: ExportIntent) -> Unit,
     onToggleGroup: (TunnelGroup) -> Unit,
-    onRenameGroup: (TunnelGroup) -> Unit,
+    onRenameGroup: (TunnelGroup, String) -> Unit,
+    onRenameTunnel: (Long, String) -> Unit,
     onMoveToGroup: (List<TunnelConfig>) -> Unit,
     onUngroup: (List<TunnelConfig>) -> Unit,
     modifier: Modifier = Modifier,
@@ -113,6 +118,18 @@ fun TunnelList(
     val windowInfo = LocalWindowInfo.current
     // Where a Shift-click range starts from, the last tunnel picked by a plain or Ctrl-click
     var anchorId by remember { mutableStateOf<Long?>(null) }
+    // The row whose name is being edited in place
+    var renamingKey by remember { mutableStateOf<Any?>(null) }
+
+    @Composable
+    fun RenameField(key: Any, name: String, onCommit: (String) -> Unit) {
+        InlineRenameField(
+            text = name,
+            onCommit = onCommit,
+            onDone = { if (renamingKey == key) renamingKey = null },
+            textStyle = MaterialTheme.typography.bodyLarge,
+        )
+    }
 
     val reorderableState =
         rememberReorderableLazyListState(lazyListState) { from, to ->
@@ -132,7 +149,8 @@ fun TunnelList(
     val deleteSelectedLabel = stringResource(Res.string.delete_selected)
     val exportSelectedLabel = stringResource(Res.string.export_selected)
     val exitSelectionLabel = stringResource(Res.string.exit_selection_mode)
-    val renameLabel = stringResource(Res.string.rename_group)
+    val renameGroupLabel = stringResource(Res.string.rename_group)
+    val renameLabel = stringResource(Res.string.rename)
     val exportGroupLabel = stringResource(Res.string.export_group)
     val deleteGroupLabel = stringResource(Res.string.delete_group)
     val deleteGroupAndTunnelsLabel = stringResource(Res.string.delete_group_and_tunnels)
@@ -172,13 +190,15 @@ fun TunnelList(
                     val elevation by animateDpAsState(if (isDragging) 8.dp else 0.dp)
                     when (row) {
                         is TunnelListRow.GroupHeader -> {
-                            val draggable = !uiState.isSelectionMode && !row.visibleExpanded
+                            val renaming = renamingKey == row.key
+                            val draggable =
+                                !uiState.isSelectionMode && !row.visibleExpanded && !renaming
                             ContextMenuArea(
                                 items = {
                                     buildList {
                                         add(
-                                            NucleusContextMenuItem(renameLabel) {
-                                                onRenameGroup(row.group)
+                                            NucleusContextMenuItem(renameGroupLabel) {
+                                                renamingKey = row.key
                                             },
                                         )
                                         if (row.childCount > 0) {
@@ -207,6 +227,14 @@ fun TunnelList(
                             ) {
                                 SurfaceRow(
                                     title = row.group.name,
+                                    titleContent =
+                                        if (renaming) {
+                                            {
+                                                RenameField(row.key, row.group.name) {
+                                                    onRenameGroup(row.group, it)
+                                                }
+                                            }
+                                        } else null,
                                     modifier =
                                         Modifier.shadow(elevation)
                                             .animateItem()
@@ -217,7 +245,7 @@ fun TunnelList(
                                             .pointerHoverIcon(PointerIcon.Hand)
                                             .onKeyEvent {
                                                 if (it.key == Key.F2) {
-                                                    onRenameGroup(row.group)
+                                                    renamingKey = row.key
                                                     true
                                                 } else false
                                             }
@@ -281,6 +309,7 @@ fun TunnelList(
                         is TunnelListRow.TunnelRow -> {
                             val item = uiState.tunnelItems.first { it.config.id == row.tunnel.id }
                             val isSelected = uiState.selectedTunnels.contains(item.config)
+                            val renaming = renamingKey == row.key
                             ContextMenuArea(
                                 items = {
                                     buildList {
@@ -288,6 +317,11 @@ fun TunnelList(
                                             add(
                                                 NucleusContextMenuItem(detailsLabel) {
                                                     navController.push(Route.Tunnel(item.config.id))
+                                                },
+                                            )
+                                            add(
+                                                NucleusContextMenuItem(renameLabel) {
+                                                    renamingKey = row.key
                                                 },
                                             )
                                             add(
@@ -344,6 +378,14 @@ fun TunnelList(
                             ) {
                                 SurfaceRow(
                                     title = item.config.name,
+                                    titleContent =
+                                        if (renaming) {
+                                            {
+                                                RenameField(row.key, item.config.name) {
+                                                    onRenameTunnel(item.config.id, it)
+                                                }
+                                            }
+                                        } else null,
                                     modifier =
                                         Modifier.shadow(elevation)
                                             .animateItem()
@@ -352,11 +394,21 @@ fun TunnelList(
                                                 else Modifier,
                                             )
                                             .then(
-                                                if (!uiState.isSelectionMode)
+                                                if (!uiState.isSelectionMode && !renaming)
                                                     Modifier.draggableHandle()
                                                 else Modifier,
                                             )
                                             .pointerHoverIcon(PointerIcon.Hand)
+                                            .onKeyEvent {
+                                                if (
+                                                    it.key == Key.F2 &&
+                                                        it.type == KeyEventType.KeyDown &&
+                                                        !uiState.isSelectionMode
+                                                ) {
+                                                    renamingKey = row.key
+                                                    true
+                                                } else false
+                                            }
                                             .then(
                                                 if (isDragging) Modifier.zIndex(1f) else Modifier,
                                             ),
@@ -418,7 +470,12 @@ fun TunnelList(
                                                     color = MaterialTheme.colorScheme.outline,
                                                 )
                                             }
-                                            TunnelStatisticsSection(status = item.status)
+                                            uiState.display?.let { display ->
+                                                TunnelStatisticsSection(
+                                                    status = item.status,
+                                                    display = display,
+                                                )
+                                            }
                                         }
                                     },
                                     trailing = {

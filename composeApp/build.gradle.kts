@@ -24,6 +24,8 @@ val packagingVariant =
         .trim()
         .lowercase()
 val isBetaPackaging = packagingVariant == "beta"
+// Lets an installed build take a local update feed at launch, see docs/testing-updates.md
+val updateTesting = (findProperty("app.updateTesting") as String?).toBoolean()
 
 val packageSemver = (findProperty("app.packageVersion") as String?) ?: catalogVersion
 val appVersion = (findProperty("app.version") as String?) ?: catalogVersion
@@ -142,7 +144,7 @@ kotlin {
             implementation(libs.colorpicker.compose)
             implementation(libs.localina)
             implementation(libs.reorderable)
-            implementation(libs.compose.native.tray)
+            implementation(libs.nucleus.tray)
         }
         commonTest.dependencies { implementation(libs.kotlin.test) }
         jvmMain.dependencies {
@@ -159,8 +161,9 @@ kotlin {
         }
     }
     compilerOptions {
-        freeCompilerArgs.add(
+        freeCompilerArgs.addAll(
             "-opt-in=androidx.compose.material3.ExperimentalMaterial3ExpressiveApi",
+            "-opt-in=androidx.compose.material3.ExperimentalMaterial3Api",
         )
     }
 }
@@ -178,6 +181,7 @@ buildConfig {
     buildConfigField("LANGUAGES", languagesProvider.map { it.joinToString(",") })
     // GraalVM drops -Dapp.variant at runtime, so the app reads its variant from here.
     buildConfigField("VARIANT", packagingVariant)
+    buildConfigField("UPDATE_TESTING", updateTesting)
 }
 
 // Crowdin's Android format exporter always backslash escapes apostrophes/quotes, so we clean these
@@ -233,6 +237,7 @@ val stagePackagingSidecars =
         linuxEarlyBootService.set(rootProject.file("packaging/linux/wgtunnel-early-boot.service"))
         linuxInstallScript.set(rootProject.file("packaging/linux/tar-install.sh"))
         linuxUninstallScript.set(rootProject.file("packaging/linux/tar-uninstall.sh"))
+        linuxIcon.set(rootProject.file("packaging/linux/icon.png"))
         linuxAfterInstallScript.set(rootProject.file("packaging/linux/after-install.sh"))
         linuxBeforeInstallScript.set(rootProject.file("packaging/linux/before-install.sh"))
         linuxBeforeRemoveScript.set(rootProject.file("packaging/linux/before-remove.sh"))
@@ -299,6 +304,14 @@ nucleus.application {
     mainClass = "com.zaneschepke.wireguardautotunnel.desktop.MainKt"
     garbageCollector = GarbageCollector.SERIAL
     jvmArgs(*packagedJvmArgs.toTypedArray())
+
+    // Only these apply to a GraalVM image: repaint only what changed, GC when idle, and cap
+    // glibc malloc arenas on Linux
+    nucleusOptimization {
+        partialRedraw = true
+        idleGc = true
+        mallocArenas = true
+    }
 
     graalvm {
         isEnabled = true
@@ -563,6 +576,22 @@ val windowsNativeArch =
 
 val wintunDllFile = rootProject.file("packaging/windows/wintun/win32-$windowsNativeArch/wintun.dll")
 
+// Core's backend jar, for the wg library the daemon would otherwise extract unsigned at runtime
+val wgBackendJar =
+    configurations.create("wgBackendJar") {
+        isCanBeConsumed = false
+        isTransitive = false
+        attributes {
+            attribute(
+                org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType.attribute,
+                org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType.jvm,
+            )
+            attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
+        }
+    }
+
+dependencies { wgBackendJar(libs.wgtunnel.backend) }
+
 // Service unit / WinSW / install-script sidecars reach the app image via
 // stageAppResources -> nativeDistributions.appResourcesRootDir
 val graalvmSidecarTaskNames = mutableListOf<String>()
@@ -574,72 +603,23 @@ val graalvmSidecarTaskNames = mutableListOf<String>()
 if (isWindows) {
     tasks.register<Copy>("copyGraalvmExtraLaunchersToRoot") {
         group = "nucleus"
-        description = "Copy native daemon and wintun.dll next to the GraalVM GUI binary (WinSW)."
+        description =
+            "Copy native daemon, wg.dll and wintun.dll next to the GraalVM GUI binary (WinSW)."
         dependsOn(copyGraalvmSidecarDepends)
         doNotTrackState("Shared graalvm-app dir is mutated by strip/patchelf")
         graalvmNativeCompileDirs.forEach { dir ->
             from(dir) { include(*graalvmLauncherNames.toTypedArray()) }
         }
         from(wintunDllFile)
+        // Found next to the daemon before Nucleus extracts it, and signed with the app
+        from({ wgBackendJar.map { zipTree(it) } }) {
+            include("natives/win32-$windowsNativeArch/wg.dll")
+            eachFile { path = name }
+            includeEmptyDirs = false
+        }
         into(graalvmLaunchersDir)
     }
     graalvmSidecarTaskNames += "copyGraalvmExtraLaunchersToRoot"
-
-    // electron-builder runs with --prepackaged, which skipssigning of the app's executables,
-    // so it signed only the installer and uninstaller.  Sign our unsigned executables here.
-    // Files already signed are left as they are.
-    val signingTenant = System.getenv("AZURE_TENANT_ID")
-    tasks.register<Exec>("signWindowsExecutables") {
-        group = "nucleus"
-        description = "Sign the app's unsigned executables with Azure Trusted Signing."
-        dependsOn("copyGraalvmExtraLaunchersToRoot")
-        onlyIf { !signingTenant.isNullOrBlank() }
-        doNotTrackState("Signs files in place in the shared graalvm-app dir")
-        environment("WGT_SIGN_DIR", graalvmLaunchersDir.get().asFile.absolutePath)
-        environment(
-            "WGT_SIGN_ENDPOINT",
-            System.getenv("AZURE_CODE_SIGNING_ENDPOINT") ?: "https://eus.codesigning.azure.net",
-        )
-        environment(
-            "WGT_SIGN_PROFILE",
-            System.getenv("AZURE_CODE_SIGNING_CERTIFICATE_PROFILE") ?: "WG-Tunnel",
-        )
-        environment("WGT_SIGN_ACCOUNT", System.getenv("AZURE_CODE_SIGNING_ACCOUNT") ?: "WG-Tunnel")
-        commandLine(
-            "pwsh",
-            "-NoProfile",
-            "-NonInteractive",
-            "-ExecutionPolicy",
-            "Bypass",
-            "-Command",
-            """
-            ${'$'}ErrorActionPreference = 'Stop'
-            ${'$'}files = @(Get-ChildItem -LiteralPath ${'$'}env:WGT_SIGN_DIR -Recurse -File -Filter *.exe |
-                Where-Object { (Get-AuthenticodeSignature -LiteralPath ${'$'}_.FullName).Status -eq 'NotSigned' } |
-                ForEach-Object FullName)
-            if (${'$'}files.Count -eq 0) { Write-Host 'No unsigned executables'; exit 0 }
-            try { Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Force -Scope CurrentUser | Out-Null } catch {}
-            if (-not (Get-Module -ListAvailable -Name TrustedSigning)) {
-                Install-Module -Name TrustedSigning -MinimumVersion 0.5.0 -Force -Repository PSGallery -Scope CurrentUser
-            }
-            ${'$'}sign = @{
-                Endpoint = ${'$'}env:WGT_SIGN_ENDPOINT
-                CertificateProfileName = ${'$'}env:WGT_SIGN_PROFILE
-                CodeSigningAccountName = ${'$'}env:WGT_SIGN_ACCOUNT
-                TimestampRfc3161 = 'http://timestamp.acs.microsoft.com'
-                TimestampDigest = 'SHA256'
-                FileDigest = 'SHA256'
-                Files = ${'$'}files -join ','
-            }
-            Invoke-TrustedSigning @sign
-            ${'$'}bad = @(${'$'}files | Where-Object { (Get-AuthenticodeSignature -LiteralPath ${'$'}_).Status -ne 'Valid' })
-            if (${'$'}bad.Count -gt 0) { throw "Not validly signed: ${'$'}(${'$'}bad -join ', ')" }
-            Write-Host "Signed: ${'$'}(${'$'}files -join ', ')"
-            """
-                .trimIndent(),
-        )
-    }
-    graalvmSidecarTaskNames += "signWindowsExecutables"
 }
 
 // SMAppService's .daemon type requires the LaunchDaemon plist embedded at
@@ -822,6 +802,11 @@ fun macBundleContents(child: String) = provider {
     appBundle.resolve("Contents/$child")
 }
 
+// Nucleus scans project resource dirs for GraalVM metadata, and keyring builds its libs into one
+tasks
+    .matching { it.name == "generateGraalvmProjectResourceMetadata" }
+    .configureEach { dependsOn(":keyring:buildGoLibs") }
+
 tasks.withType<Copy>().configureEach {
     if (name.startsWith("copyGraalvm")) {
         doNotTrackState("Shared graalvm-app dir is mutated by strip/patchelf")
@@ -832,14 +817,6 @@ afterEvaluate {
     tasks
         .matching { it.name.startsWith("packageGraalvm") }
         .configureEach { dependsOn(graalvmSidecarTaskNames) }
-
-    // Signing comes after everything that writes into the graalvm-app dir, or a later copy
-    // would replace a signed file with an unsigned one.
-    if (isWindows) {
-        tasks.named("signWindowsExecutables") {
-            dependsOn(tasks.matching { it.name.startsWith("copyGraalvm") })
-        }
-    }
 
     // codesignGraalvmBundle currently runs before these, so its ad-hoc signature's seal
     // doesn't cover the plists, the nested helper app, or the Info.plist keys they add

@@ -13,6 +13,7 @@ import androidx.sqlite.execSQL
 import com.zaneschepke.wireguardautotunnel.client.data.converter.AppKeyringConverter
 import com.zaneschepke.wireguardautotunnel.client.data.converter.StringListConverter
 import com.zaneschepke.wireguardautotunnel.client.data.dao.AutoTunnelSettingsDao
+import com.zaneschepke.wireguardautotunnel.client.data.dao.DisplaySettingsDao
 import com.zaneschepke.wireguardautotunnel.client.data.dao.DnsSettingsDao
 import com.zaneschepke.wireguardautotunnel.client.data.dao.GeneralSettingsDao
 import com.zaneschepke.wireguardautotunnel.client.data.dao.LockdownSettingsDao
@@ -21,6 +22,7 @@ import com.zaneschepke.wireguardautotunnel.client.data.dao.ProxySettingsDao
 import com.zaneschepke.wireguardautotunnel.client.data.dao.TunnelConfigDao
 import com.zaneschepke.wireguardautotunnel.client.data.dao.TunnelGroupDao
 import com.zaneschepke.wireguardautotunnel.client.data.entity.AutoTunnelSettings
+import com.zaneschepke.wireguardautotunnel.client.data.entity.DisplaySettings
 import com.zaneschepke.wireguardautotunnel.client.data.entity.DnsSettings
 import com.zaneschepke.wireguardautotunnel.client.data.entity.GeneralSettings
 import com.zaneschepke.wireguardautotunnel.client.data.entity.LockdownSettings
@@ -40,8 +42,9 @@ import com.zaneschepke.wireguardautotunnel.client.data.entity.TunnelGroup
             MonitoringSettings::class,
             ProxySettings::class,
             AutoTunnelSettings::class,
+            DisplaySettings::class,
         ],
-    version = 7,
+    version = 8,
     exportSchema = true,
     autoMigrations =
         [
@@ -71,6 +74,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun proxySettingsDao(): ProxySettingsDao
 
     abstract fun autoTunnelSettingsDao(): AutoTunnelSettingsDao
+
+    abstract fun displaySettingsDao(): DisplaySettingsDao
 
     companion object {
         const val DB_SECRET_KEY = "db_secret"

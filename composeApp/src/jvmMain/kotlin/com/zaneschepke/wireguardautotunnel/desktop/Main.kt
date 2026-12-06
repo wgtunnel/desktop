@@ -37,6 +37,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -65,6 +66,7 @@ import com.dokar.sonner.ToasterDefaults
 import com.dokar.sonner.rememberToasterState
 import com.wgtunnel.backend.BackendLog
 import com.wgtunnel.backend.LogLevel
+import com.zaneschepke.wireguardautotunnel.client.data.EncryptedDataReset
 import com.zaneschepke.wireguardautotunnel.client.data.model.AccentStyle
 import com.zaneschepke.wireguardautotunnel.client.data.model.Theme
 import com.zaneschepke.wireguardautotunnel.client.data.model.TrayIconAppearance
@@ -98,7 +100,9 @@ import com.zaneschepke.wireguardautotunnel.desktop.di.viewModelModule
 import com.zaneschepke.wireguardautotunnel.desktop.ui.WindowIntent
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.toast.CommandToastMessage
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.toast.CopyCommandAction
+import com.zaneschepke.wireguardautotunnel.desktop.ui.common.toast.DONATION_PROMPT_TOAST_ID
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.toast.NavigateAction
+import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.KeyUnavailableScreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.components.asColor
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.components.asTooltipMessage
 import com.zaneschepke.wireguardautotunnel.desktop.ui.state.TrayBadgeState
@@ -107,34 +111,38 @@ import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.HealthyGreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.Heart
 import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.WGTunnelTheme
 import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.WarningAmber
+import com.zaneschepke.wireguardautotunnel.desktop.util.TrayHost
+import com.zaneschepke.wireguardautotunnel.desktop.util.gpuSummary
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.AppViewModel
-import dev.nucleusframework.application.NucleusBackend
 import dev.nucleusframework.application.NucleusWindow
 import dev.nucleusframework.application.SingleInstanceRestoreEffect
 import dev.nucleusframework.application.nucleusApplication
 import dev.nucleusframework.autolaunch.AutoLaunch
 import dev.nucleusframework.autolaunch.AutoLaunchConfig
 import dev.nucleusframework.autolaunch.AutoLaunchResult
-import dev.nucleusframework.composenativetray.tray.api.Tray
 import dev.nucleusframework.core.runtime.SingleInstanceManager
 import dev.nucleusframework.darkmodedetector.isSystemInDarkMode
 import dev.nucleusframework.energymanager.EnergyManager
+import dev.nucleusframework.tray.Tray
 import dev.nucleusframework.window.material.MaterialDecoratedWindow
 import dev.nucleusframework.window.material.MaterialTitleBar
 import dev.nucleusframework.window.newFullscreenControls
 import java.awt.GraphicsEnvironment
 import java.awt.Rectangle
 import java.nio.file.Paths
+import javax.crypto.SecretKey
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.KoinApplication
+import org.koin.compose.getKoin
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.dsl.koinConfiguration
@@ -201,7 +209,6 @@ fun main(args: Array<String>) {
 
     nucleusApplication(
         args = args,
-        backend = NucleusBackend.Tao,
         dockIconFollowsWindows = true,
         enableSingleInstance = true,
     ) {
@@ -265,6 +272,41 @@ fun main(args: Array<String>) {
             }
 
             SingleInstanceRestoreEffect { handleWindowIntent(WindowIntent.SHOW) }
+
+            val windowScope = rememberCoroutineScope()
+
+            // Without a tray there is no way back to a hidden window, so close quits instead.
+            // Tunnels keep running in the daemon.
+            fun closeWindow() {
+                // Shutdown, logoff, installers and Cmd+Q also land here, and hiding would veto them
+                if (isQuitting) {
+                    exitApplication()
+                    return
+                }
+                windowScope.launch {
+                    if (withContext(Dispatchers.IO) { TrayHost.isAvailable() }) {
+                        handleWindowIntent(WindowIntent.HIDE)
+                    } else {
+                        exitApplication()
+                    }
+                }
+            }
+
+            if (wasStartedAtLogin) {
+                // The tray host can start after us at login, so give it time before falling
+                // back to a minimized window.
+                LaunchedEffect(Unit) {
+                    repeat(10) {
+                        if (withContext(Dispatchers.IO) { TrayHost.isAvailable() })
+                            return@LaunchedEffect
+                        delay(2_000)
+                    }
+                    if (!isMainWindowVisible) {
+                        windowState.isMinimized = true
+                        isMainWindowVisible = true
+                    }
+                }
+            }
 
             if (wasStartedAtLogin) {
                 val settingsRepository = koinInject<GeneralSettingRepository>()
@@ -374,7 +416,7 @@ fun main(args: Array<String>) {
             WGTunnelTheme(theme, useSystemColors, customSeedColor, accentStyle) {
                 MaterialDecoratedWindow(
                     visible = isMainWindowVisible,
-                    onCloseRequest = { handleWindowIntent(WindowIntent.HIDE) },
+                    onCloseRequest = ::closeWindow,
                     title = appName,
                     resizable = true,
                     icon = appIcon,
@@ -393,6 +435,10 @@ fun main(args: Array<String>) {
                         Logger.i {
                             "Tao window density=${density.density} fontScale=${density.fontScale}"
                         }
+                    }
+                    LaunchedEffect(Unit) {
+                        val gpu = withContext(Dispatchers.IO) { gpuSummary }
+                        Logger.i { gpu.replace("\n", " ") }
                     }
 
                     val isWindowFocused by nucleusWindow.focusFlow.collectAsState()
@@ -421,6 +467,20 @@ fun main(args: Array<String>) {
                     }
 
                     val toaster = rememberToasterState()
+
+                    // Without the key every tunnel read fails, so hold the app back until it can
+                    // be read rather than showing an empty, broken tunnel list.
+                    val koin = getKoin()
+                    var keyCheck by remember { mutableStateOf(0) }
+                    var keyAvailable by remember { mutableStateOf<Boolean?>(null) }
+                    LaunchedEffect(keyCheck) {
+                        keyAvailable =
+                            withContext(Dispatchers.IO) {
+                                runCatching { koin.get<SecretKey>() }
+                                    .onFailure { Logger.e(it) { "Database key unavailable" } }
+                                    .isSuccess
+                            }
+                    }
                     val viewModel: AppViewModel = koinViewModel()
                     val uiState by viewModel.collectAsState()
                     val autoLaunchFailedLabel = stringResource(Res.string.autolaunch_update_failed)
@@ -511,7 +571,39 @@ fun main(args: Array<String>) {
                         color = MaterialTheme.colorScheme.background,
                     ) {
                         Column {
-                            App(uiState, viewModel, toaster)
+                            when (keyAvailable) {
+                                true -> App(uiState, viewModel, toaster)
+                                false ->
+                                    KeyUnavailableScreen(
+                                        onRetry = {
+                                            keyAvailable = null
+                                            keyCheck++
+                                        },
+                                        onExit = ::exitApplication,
+                                        onStartFresh = {
+                                            keyAvailable = null
+                                            windowScope.launch {
+                                                keyAvailable =
+                                                    withContext(Dispatchers.IO) {
+                                                        runCatching {
+                                                            koin.get<EncryptedDataReset>().clear()
+                                                            koin.get<SecretKey>()
+                                                            koin
+                                                                .get<TunnelRepository>()
+                                                                .ensureGlobalConfigExists()
+                                                        }
+                                                            .onFailure {
+                                                                Logger.e(it) {
+                                                                    "Start fresh failed"
+                                                                }
+                                                            }
+                                                            .isSuccess
+                                                    }
+                                            }
+                                        },
+                                    )
+                                null -> Unit
+                            }
                             Toaster(
                                 state = toaster,
                                 richColors = true,
@@ -528,19 +620,22 @@ fun main(args: Array<String>) {
                                 },
                                 iconSlot = { toast ->
                                     val (icon, color) =
-                                        when (toast.type) {
-                                            ToastType.Success ->
-                                                Icons.Outlined.CheckCircleOutline to HealthyGreen
-                                            ToastType.Error ->
-                                                Icons.Outlined.ErrorOutline to ErrorRed
-                                            ToastType.Warning ->
-                                                Icons.Outlined.WarningAmber to WarningAmber
-                                            ToastType.Info ->
-                                                Icons.Outlined.Info to
-                                                    MaterialTheme.colorScheme.onSurface
-                                            ToastType.Normal ->
-                                                Icons.Outlined.FavoriteBorder to Heart
-                                        }
+                                        if (toast.id == DONATION_PROMPT_TOAST_ID) {
+                                            Icons.Outlined.FavoriteBorder to Heart
+                                        } else
+                                            when (toast.type) {
+                                                ToastType.Success ->
+                                                    Icons.Outlined.CheckCircleOutline to
+                                                        HealthyGreen
+                                                ToastType.Error ->
+                                                    Icons.Outlined.ErrorOutline to ErrorRed
+                                                ToastType.Warning ->
+                                                    Icons.Outlined.WarningAmber to WarningAmber
+                                                ToastType.Normal,
+                                                ToastType.Info ->
+                                                    Icons.Outlined.Info to
+                                                        MaterialTheme.colorScheme.onSurface
+                                            }
                                     Icon(
                                         icon,
                                         contentDescription = null,

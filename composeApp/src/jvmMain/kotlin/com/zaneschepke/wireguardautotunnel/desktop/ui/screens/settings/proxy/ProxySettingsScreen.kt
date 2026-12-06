@@ -101,6 +101,7 @@ fun ProxySettingsScreen(viewModel: ProxyViewModel = koinViewModel()) {
                         onValueChange = viewModel::onSocksBindChanged,
                         label = stringResource(Res.string.socks5_bind_address),
                         hint = ProxySettings.DEFAULT_SOCKS_BIND_ADDRESS,
+                        isError = uiState.socksBindError,
                         modifier = Modifier.padding(horizontal = 16.dp),
                     )
                     if (uiState.draft.canAllowSocks4) {
@@ -144,6 +145,7 @@ fun ProxySettingsScreen(viewModel: ProxyViewModel = koinViewModel()) {
                         onValueChange = viewModel::onHttpBindChanged,
                         label = stringResource(Res.string.http_bind_address),
                         hint = ProxySettings.DEFAULT_HTTP_BIND_ADDRESS,
+                        isError = uiState.httpBindError,
                         modifier = Modifier.padding(horizontal = 16.dp),
                     )
                 }
@@ -159,11 +161,13 @@ fun ProxySettingsScreen(viewModel: ProxyViewModel = koinViewModel()) {
                         value = uiState.username,
                         onValueChange = viewModel::onUsernameChanged,
                         label = stringResource(Res.string.username),
+                        isError = uiState.usernameError,
                     )
                     ConfigurationTextBox(
                         value = uiState.password,
                         onValueChange = viewModel::onPasswordChanged,
                         label = stringResource(Res.string.password),
+                        isError = uiState.passwordError,
                         visualTransformation =
                             if (uiState.passwordVisible) VisualTransformation.None
                             else PasswordVisualTransformation(),

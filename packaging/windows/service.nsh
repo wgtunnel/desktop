@@ -116,6 +116,9 @@
       DetailPrint "Removing WG Tunnel kill switch rules"
       nsExec::ExecToLog '"$INSTDIR\wgtunnel-daemon.exe" --purge-firewall'
       Pop $0
+    ; Launch at login entry, named after the app by Nucleus AutoLaunch
+    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${PRODUCT_NAME}"
+    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" "${PRODUCT_NAME}"
   ${endIf}
   !insertmacro UninstallDaemonService
 !macroend

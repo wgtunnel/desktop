@@ -32,16 +32,12 @@ class MonitoringViewModel(private val monitoringSettingsRepository: MonitoringSe
         }
 
     fun onLiveTunnelStatisticsChanged(enabled: Boolean) = intent {
-        val current = monitoringSettingsRepository.get()
-        monitoringSettingsRepository.upsert(current.copy(tunnelStatisticsEnabled = enabled))
+        monitoringSettingsRepository.updateStatisticsEnabled(enabled)
         reduce { state.copy(tunnelStatisticsEnabled = enabled) }
     }
 
     fun onStatisticsIntervalChanged(refresh: StatisticRefresh) = intent {
-        val current = monitoringSettingsRepository.get()
-        monitoringSettingsRepository.upsert(
-            current.copy(tunnelStatisticsPollInterval = refresh.value),
-        )
+        monitoringSettingsRepository.updateStatisticsInterval(refresh.value)
         reduce { state.copy(statisticRefresh = refresh) }
         postSideEffect(
             AppSideEffect.Toast(getString(Res.string.refresh_rate_updated), ToastType.Success),

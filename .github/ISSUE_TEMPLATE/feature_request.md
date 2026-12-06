@@ -7,6 +7,11 @@ assignees: zaneschepke
 
 ---
 
+<!--
+Want this feature sooner? Once this issue is open, you can put a one-time donation toward it.
+See https://wgtunnel.com/sponsors/#fund-a-feature
+-->
+
 **Platform (please complete the following information):**
 
 - OS: [Debian, Arch, Fedora, Windows 11, Windows 10]

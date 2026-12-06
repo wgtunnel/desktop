@@ -7,6 +7,7 @@ import com.zaneschepke.wireguardautotunnel.client.service.DaemonService
 import com.zaneschepke.wireguardautotunnel.core.ipc.Routes
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.BackendStatus
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.KillSwitchConfigDto
+import com.zaneschepke.wireguardautotunnel.core.ipc.dto.TunnelEventDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.request.BootstrapDnsModeRequest
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.request.KillSwitchRequest
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.request.LocalNetworksRequest
@@ -74,6 +75,30 @@ class UdsBackendService(
     }
 
     override fun statusFlow(): Flow<BackendStatus> = status
+
+    override fun events(): Flow<TunnelEventDto> = callbackFlow {
+        var failureCount = 0
+        while (isActive) {
+            var connected = false
+            try {
+                client.webSocket(path = Routes.BACKEND_EVENTS_WS) {
+                    connected = true
+                    for (frame in incoming) {
+                        if (frame is Frame.Text) {
+                            trySend(json.decodeFromString<TunnelEventDto>(frame.readText()))
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                if (failureCount == 0) Logger.w(e) { "Tunnel event stream failed, retrying" }
+            }
+            failureCount = if (connected) 0 else failureCount + 1
+            if (isActive) UdsDaemonService.reconnectDelay(failureCount)
+        }
+        awaitClose {}
+    }
+        .flowOn(Dispatchers.IO)
 
     private val status: Flow<BackendStatus> = callbackFlow {
         var failureCount = 0

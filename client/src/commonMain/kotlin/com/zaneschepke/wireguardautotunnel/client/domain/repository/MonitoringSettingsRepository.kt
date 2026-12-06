@@ -8,5 +8,13 @@ interface MonitoringSettingsRepository {
 
     suspend fun get(): MonitoringSettings
 
-    suspend fun upsert(settings: MonitoringSettings)
+    suspend fun updateLocalLogs(enabled: Boolean)
+
+    suspend fun updateStatisticsEnabled(enabled: Boolean)
+
+    suspend fun updateStatisticsInterval(seconds: Int)
+
+    suspend fun updateSeamlessRecovery(enabled: Boolean)
+
+    suspend fun updateSeamlessRecoveryBounceDelay(seconds: Int)
 }

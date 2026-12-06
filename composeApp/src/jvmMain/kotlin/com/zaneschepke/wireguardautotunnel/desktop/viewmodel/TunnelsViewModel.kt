@@ -1,24 +1,41 @@
 package com.zaneschepke.wireguardautotunnel.desktop.viewmodel
 
 import androidx.lifecycle.ViewModel
+import co.touchlab.kermit.Logger
 import com.dokar.sonner.ToastType
+import com.wgtunnel.parser.Config
+import com.wgtunnel.parser.InterfaceSection
+import com.wgtunnel.parser.PeerSection
 import com.wgtunnel.parser.archive.ConfigArchive
+import com.wgtunnel.parser.crypto.Key
 import com.zaneschepke.wireguardautotunnel.client.domain.error.ClientException
 import com.zaneschepke.wireguardautotunnel.client.domain.model.TunnelConfig
 import com.zaneschepke.wireguardautotunnel.client.domain.model.TunnelGroup
+import com.zaneschepke.wireguardautotunnel.client.domain.repository.DisplaySettingsRepository
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.TunnelGroupRepository
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.TunnelRepository
 import com.zaneschepke.wireguardautotunnel.client.orchestration.TunnelCoordinator
 import com.zaneschepke.wireguardautotunnel.client.service.BackendService
 import com.zaneschepke.wireguardautotunnel.client.service.TunnelImportService
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.Res
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.copy_public_key
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.export_cancelled
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.export_failed
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.exported_to_template
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.import_failed_more
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.import_failed_summary
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.import_problem_empty
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.import_problem_unreadable
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.import_problem_unsupported
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.new_tunnel_created
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.new_tunnel_name
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.no_tunnels_in_group
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.no_tunnels_selected
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_name_empty
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_name_taken
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_not_found
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.unknown_error
+import com.zaneschepke.wireguardautotunnel.desktop.ui.navigation.Route
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.DeleteIntent
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.ExportIntent
 import com.zaneschepke.wireguardautotunnel.desktop.ui.sideeffects.AppSideEffect
@@ -31,16 +48,22 @@ import com.zaneschepke.wireguardautotunnel.desktop.ui.state.ungroupKeepingOrder
 import com.zaneschepke.wireguardautotunnel.desktop.ui.state.uniqueDisplayName
 import com.zaneschepke.wireguardautotunnel.desktop.util.FileDialogs
 import com.zaneschepke.wireguardautotunnel.desktop.util.FileUtils
+import com.zaneschepke.wireguardautotunnel.desktop.util.ImportEntry
+import com.zaneschepke.wireguardautotunnel.desktop.util.ImportProblem
+import com.zaneschepke.wireguardautotunnel.desktop.util.RenameResult
 import com.zaneschepke.wireguardautotunnel.desktop.util.asUserMessage
+import com.zaneschepke.wireguardautotunnel.desktop.util.rename
 import com.zaneschepke.wireguardautotunnel.desktop.util.toConfigErrorMessage
 import io.github.vinceglb.filekit.name
 import io.github.vinceglb.filekit.write
+import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.viewmodel.orbitContainer
 
 class TunnelsViewModel(
     private val tunnelRepository: TunnelRepository,
+    private val displayRepository: DisplaySettingsRepository,
     private val tunnelGroupRepository: TunnelGroupRepository,
     private val tunnelCoordinator: TunnelCoordinator,
     private val tunnelImportService: TunnelImportService,
@@ -49,6 +72,7 @@ class TunnelsViewModel(
 
     override val container =
         orbitContainer<TunnelsUiState, AppSideEffect>(TunnelsUiState()) {
+            intent { displayRepository.flow.collect { reduce { state.copy(display = it) } } }
             intent {
                 tunnelRepository.userTunnelsFlow.collect { configs ->
                     reduce {
@@ -160,17 +184,94 @@ class TunnelsViewModel(
         reduce { state.copy(selectedTunnels = emptyList(), isSelectionMode = false) }
     }
 
-    fun onMultiConfImport(configMap: Map<String, String>) = intent {
-        tunnelImportService.import(configMap).onFailure {
-            postSideEffect(AppSideEffect.Toast(it.toConfigErrorMessage(), ToastType.Error))
+    // Each config is checked on its own so one bad file doesn't stop the rest
+    fun onImport(entries: List<ImportEntry>) = intent {
+        val configs = mutableMapOf<String, String?>()
+        val failures = mutableListOf<String>()
+        for (entry in entries) {
+            when (entry) {
+                is ImportEntry.Failed -> failures += "${entry.label}: ${entry.problem.message()}"
+                is ImportEntry.Config ->
+                    runCatching { TunnelConfig.fromQuickString(entry.content, entry.name) }
+                        .onSuccess { configs[entry.content] = entry.name }
+                        .onFailure {
+                            Logger.w(it) { "Not importing ${entry.label}: invalid config" }
+                            failures += "${entry.label}: ${it.toConfigErrorMessage()}"
+                        }
+            }
         }
+        if (configs.isNotEmpty()) {
+            tunnelImportService.import(configs).onFailure {
+                postSideEffect(AppSideEffect.Toast(it.toConfigErrorMessage(), ToastType.Error))
+                return@intent
+            }
+        }
+        if (failures.isEmpty()) return@intent
+        val shown = failures.take(MAX_LISTED_FAILURES)
+        val more = failures.size - shown.size
+        val message = buildString {
+            append(getPluralString(Res.plurals.import_failed_summary, failures.size, failures.size))
+            shown.forEach { append("\n").append(it) }
+            if (more > 0) append("\n").append(getString(Res.string.import_failed_more, more))
+        }
+        val type = if (configs.isEmpty()) ToastType.Error else ToastType.Warning
+        // Kept up until dismissed, as it's a list to read
+        postSideEffect(AppSideEffect.Toast(message, type, id = IMPORT_FAILURES_TOAST_ID))
     }
 
-    fun onConfImport(quickString: String, name: String?) = intent {
-        tunnelImportService.import(quickString, name).onFailure {
+    // Real keys, placeholder server details on a documentation address that can't connect
+    fun onCreateFromScratch() = intent {
+        val privateKey = Key.generatePrivateKey().toBase64()
+        val publicKey = Config.generatePublicKeyFromPrivateKey(privateKey)
+        val config =
+            Config(
+                `interface` =
+                    InterfaceSection(
+                        privateKey = privateKey,
+                        address = "10.0.0.2/32",
+                        dns = "1.1.1.1",
+                    ),
+                peers =
+                    listOf(
+                        PeerSection(
+                            publicKey = Key.generatePrivateKey().toBase64(),
+                            endpoint = "192.0.2.1:51820",
+                            allowedIPs = "0.0.0.0/0, ::/0",
+                        ),
+                    ),
+            )
+        val name =
+            uniqueDisplayName(
+                getString(Res.string.new_tunnel_name),
+                tunnelRepository.getAll().map { it.name },
+                TunnelConfig.DEFAULT_TUNNEL_NAME,
+            )
+        tunnelImportService.import(config.asQuickString(), name).onFailure {
             postSideEffect(AppSideEffect.Toast(it.toConfigErrorMessage(), ToastType.Error))
+            return@intent
         }
+        val tunnel = tunnelRepository.getTunnelByName(name) ?: return@intent
+        postSideEffect(AppSideEffect.Navigate(Route.Tunnel(tunnel.id)))
+        postSideEffect(AppSideEffect.Navigate(Route.Config(tunnel.id)))
+        postSideEffect(
+            AppSideEffect.ActionableToast(
+                id = "new-tunnel-${tunnel.id}",
+                message = getString(Res.string.new_tunnel_created),
+                copyText = publicKey,
+                copyLabel = getString(Res.string.copy_public_key),
+                type = ToastType.Info,
+            ),
+        )
     }
+
+    private suspend fun ImportProblem.message(): String =
+        getString(
+            when (this) {
+                ImportProblem.UNREADABLE -> Res.string.import_problem_unreadable
+                ImportProblem.UNSUPPORTED_TYPE -> Res.string.import_problem_unsupported
+                ImportProblem.EMPTY -> Res.string.import_problem_empty
+            },
+        )
 
     fun onExportIntent(intent: ExportIntent) = intent {
         val (fileResult, bytes) =
@@ -188,14 +289,17 @@ class TunnelsViewModel(
                     val zipBytes =
                         FileUtils.createZipArchive(
                             state.selectedTunnels.map {
-                                ConfigArchive.Entry(it.name, it.quickConfig)
+                                ConfigArchive.Entry(it.name, it.exportQuickConfig())
                             },
                         )
                     FileDialogs.saveFile("tunnels", FileUtils.ZIP_FILE_EXTENSION) to zipBytes
                 }
                 is ExportIntent.Tunnel -> {
                     FileDialogs.saveFile(intent.tunnel.name, FileUtils.CONF_FILE_EXTENSION) to
-                        ConfigArchive.withNameComment(intent.tunnel.quickConfig, intent.tunnel.name)
+                        ConfigArchive.withNameComment(
+                                intent.tunnel.exportQuickConfig(),
+                                intent.tunnel.name,
+                            )
                             .toByteArray()
                 }
                 is ExportIntent.Group -> {
@@ -212,7 +316,7 @@ class TunnelsViewModel(
                     }
                     FileDialogs.saveFile(intent.group.name, FileUtils.ZIP_FILE_EXTENSION) to
                         FileUtils.createZipArchive(
-                            children.map { ConfigArchive.Entry(it.name, it.quickConfig) },
+                            children.map { ConfigArchive.Entry(it.name, it.exportQuickConfig()) },
                         )
                 }
             }
@@ -300,6 +404,16 @@ class TunnelsViewModel(
         }
     }
 
+    fun onRenameTunnel(id: Long, name: String) = intent {
+        val message =
+            when (val result = tunnelRepository.rename(id, name)) {
+                is RenameResult.Renamed -> return@intent
+                RenameResult.Empty -> getString(Res.string.tunnel_name_empty)
+                is RenameResult.Taken -> getString(Res.string.tunnel_name_taken, result.name)
+            }
+        postSideEffect(AppSideEffect.Toast(message, ToastType.Error))
+    }
+
     fun onRenameGroup(group: TunnelGroup, name: String) = intent {
         val unique =
             uniqueDisplayName(
@@ -353,5 +467,10 @@ class TunnelsViewModel(
             all.filter { it.id in ids }.map { it.copy(groupId = null, position = next++) },
         )
         reduce { state.copy(selectedTunnels = emptyList(), isSelectionMode = false) }
+    }
+
+    private companion object {
+        const val MAX_LISTED_FAILURES = 5
+        const val IMPORT_FAILURES_TOAST_ID = "import-failures"
     }
 }

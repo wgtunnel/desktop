@@ -21,4 +21,6 @@ data class StartTunnelRequest(
     val outerQuickConfig: String? = null,
     // Global peer resolution DNS. Null leaves the daemon's current mode unchanged.
     val bootstrapDns: BootstrapDnsModeRequest? = null,
+    // Applies to this and later starts. Null is the system default.
+    val packetTtl: Int? = null,
 )

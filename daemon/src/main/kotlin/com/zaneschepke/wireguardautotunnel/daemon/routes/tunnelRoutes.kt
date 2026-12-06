@@ -9,7 +9,7 @@ import com.zaneschepke.wireguardautotunnel.core.ipc.dto.request.StartTunnelReque
 import com.zaneschepke.wireguardautotunnel.daemon.autotunnel.AutoTunnelSupervisor
 import com.zaneschepke.wireguardautotunnel.daemon.data.DaemonCacheRepository
 import com.zaneschepke.wireguardautotunnel.daemon.data.DaemonSessionStore
-import com.zaneschepke.wireguardautotunnel.daemon.dto.applyForBootstrap
+import com.zaneschepke.wireguardautotunnel.daemon.dto.applyStartSettings
 import com.zaneschepke.wireguardautotunnel.daemon.dto.outerConfigOrNull
 import com.zaneschepke.wireguardautotunnel.daemon.dto.toBackendMode
 import com.zaneschepke.wireguardautotunnel.daemon.dto.toCore
@@ -63,8 +63,7 @@ fun Route.tunnelRoutes(
                     )
                 }
 
-            // Peer resolution reads the live mode. Apply this request's mode before start.
-            request.bootstrapDns?.applyForBootstrap(backend, cacheRepository)
+            request.applyStartSettings(backend, cacheRepository)
 
             backend
                 .start(

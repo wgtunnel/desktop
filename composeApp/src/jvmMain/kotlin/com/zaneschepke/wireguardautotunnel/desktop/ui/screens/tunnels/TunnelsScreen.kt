@@ -9,8 +9,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.DriveFileMove
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.SelectAll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -21,13 +24,15 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalClipboard
 import com.dokar.sonner.Toast
 import com.dokar.sonner.ToastType
 import com.zaneschepke.wireguardautotunnel.client.domain.model.TunnelConfig
-import com.zaneschepke.wireguardautotunnel.client.domain.model.TunnelGroup
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.Res
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.add_a_tunnel
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.add_group
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.clipboard
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.create_from_scratch
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.delete_group
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.delete_group_and_tunnels
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.delete_group_and_tunnels_message
@@ -37,28 +42,31 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.delete
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.delete_tunnel
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.delete_tunnel_message
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.export_selected
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.import_from_clipboard
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.import_from_file
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.move_to_group
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.multi_import_errors_title
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.rename_group
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.select_all
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnels
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.yes
+import com.zaneschepke.wireguardautotunnel.desktop.ui.common.LocalNavController
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.LocalToaster
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.dialog.InfoDialog
+import com.zaneschepke.wireguardautotunnel.desktop.ui.common.menu.OptionPickerMenu
+import com.zaneschepke.wireguardautotunnel.desktop.ui.common.menu.PickerOption
+import com.zaneschepke.wireguardautotunnel.desktop.ui.common.toast.showToast
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.tooltip.CustomTooltip
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.components.GroupNameDialog
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.components.MoveToGroupDialog
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.components.TunnelList
 import com.zaneschepke.wireguardautotunnel.desktop.ui.sideeffects.AppSideEffect
+import com.zaneschepke.wireguardautotunnel.desktop.util.ConfigImport
 import com.zaneschepke.wireguardautotunnel.desktop.util.FileDialogs
-import com.zaneschepke.wireguardautotunnel.desktop.util.FileUtils
+import com.zaneschepke.wireguardautotunnel.desktop.util.text
+import com.zaneschepke.wireguardautotunnel.desktop.util.toClipEntry
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.TunnelsViewModel
-import io.github.vinceglb.filekit.extension
-import io.github.vinceglb.filekit.nameWithoutExtension
-import io.github.vinceglb.filekit.readBytes
-import io.github.vinceglb.filekit.readString
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.orbitmvi.orbit.compose.collectAsState
@@ -71,17 +79,22 @@ fun TunnelsScreen(viewModel: TunnelsViewModel = koinViewModel()) {
     val uiState by viewModel.collectAsState()
 
     var pendingDeleteIntent by remember { mutableStateOf<DeleteIntent?>(null) }
-    var renameGroup by remember { mutableStateOf<TunnelGroup?>(null) }
     var moveTargets by remember { mutableStateOf<List<TunnelConfig>?>(null) }
     var newGroupTargets by remember { mutableStateOf<List<TunnelConfig>?>(null) }
 
     val toaster = LocalToaster.current
+    val navController = LocalNavController.current
+    val scope = rememberCoroutineScope()
+    val clipboard = LocalClipboard.current
 
     viewModel.collectSideEffect { sideEffect ->
         when (sideEffect) {
-            is AppSideEffect.Toast -> {
-                toaster.show(Toast(message = sideEffect.message, type = sideEffect.type))
-            }
+            is AppSideEffect.Toast -> toaster.showToast(sideEffect)
+            is AppSideEffect.Navigate -> navController.push(sideEffect.route)
+            is AppSideEffect.ActionableToast ->
+                toaster.showToast(sideEffect) {
+                    scope.launch { clipboard.setClipEntry(it.toClipEntry()) }
+                }
             else -> Unit
         }
     }
@@ -122,9 +135,9 @@ fun TunnelsScreen(viewModel: TunnelsViewModel = koinViewModel()) {
 
     if (!uiState.isLoaded) return
 
-    val scope = rememberCoroutineScope()
-    val multiImportErrorsTitle = stringResource(Res.string.multi_import_errors_title)
-    val importTunnels: () -> Unit = {
+    val clipboardLabel = stringResource(Res.string.clipboard)
+    var showAddMenu by remember { mutableStateOf(false) }
+    val importFromFiles: () -> Unit = {
         scope.launch(Dispatchers.Main.immediate) {
             val selectedFiles =
                 FileDialogs.pickFiles().getOrElse {
@@ -133,49 +146,13 @@ fun TunnelsScreen(viewModel: TunnelsViewModel = koinViewModel()) {
                     )
                     return@launch
                 } ?: return@launch
-            val configMap = mutableMapOf<String, String>()
-            var badFiles = 0
-
-            for (file in selectedFiles) {
-                when (file.extension.lowercase()) {
-                    FileUtils.CONF_FILE_EXTENSION -> {
-                        runCatching {
-                            file.readString()
-                        }
-                            .onSuccess { content ->
-                                if (content.isNotBlank()) {
-                                    configMap[content] = file.nameWithoutExtension
-                                }
-                            }
-                            .onFailure { badFiles++ }
-                    }
-
-                    FileUtils.ZIP_FILE_EXTENSION -> {
-                        runCatching {
-                            FileUtils.readConfigsFromZip(file.readBytes())
-                        }
-                            .onSuccess { zipConfigs -> configMap.putAll(zipConfigs) }
-                            .onFailure { badFiles++ }
-                    }
-
-                    else -> {
-                        badFiles++
-                    }
-                }
-            }
-
-            if (configMap.isNotEmpty()) {
-                viewModel.onMultiConfImport(configMap)
-            }
-
-            if (badFiles > 0) {
-                toaster.show(
-                    Toast(
-                        type = ToastType.Warning,
-                        message = multiImportErrorsTitle.format(badFiles),
-                    ),
-                )
-            }
+            viewModel.onImport(withContext(Dispatchers.IO) { ConfigImport.read(selectedFiles) })
+        }
+    }
+    val importFromClipboard: () -> Unit = {
+        scope.launch {
+            val text = clipboard.getClipEntry()?.text()
+            viewModel.onImport(listOf(ConfigImport.fromText(clipboardLabel, text)))
         }
     }
 
@@ -186,13 +163,47 @@ fun TunnelsScreen(viewModel: TunnelsViewModel = koinViewModel()) {
                 title = { Text(stringResource(Res.string.tunnels)) },
                 actions = {
                     if (!uiState.isSelectionMode) {
-                        CustomTooltip(text = stringResource(Res.string.add_a_tunnel)) {
-                            IconButton(onClick = importTunnels) {
-                                Icon(
-                                    Icons.Outlined.Add,
-                                    contentDescription = stringResource(Res.string.add_a_tunnel),
-                                )
+                        Box {
+                            CustomTooltip(text = stringResource(Res.string.add_a_tunnel)) {
+                                IconButton(onClick = { showAddMenu = true }) {
+                                    Icon(
+                                        Icons.Outlined.Add,
+                                        contentDescription =
+                                            stringResource(Res.string.add_a_tunnel),
+                                    )
+                                }
                             }
+                            OptionPickerMenu(
+                                expanded = showAddMenu,
+                                onDismiss = { showAddMenu = false },
+                                options =
+                                    listOf(
+                                        PickerOption(
+                                            Icons.Outlined.FileOpen,
+                                            stringResource(Res.string.import_from_file),
+                                            {
+                                                showAddMenu = false
+                                                importFromFiles()
+                                            },
+                                        ),
+                                        PickerOption(
+                                            Icons.Outlined.ContentPaste,
+                                            stringResource(Res.string.import_from_clipboard),
+                                            {
+                                                showAddMenu = false
+                                                importFromClipboard()
+                                            },
+                                        ),
+                                        PickerOption(
+                                            Icons.Outlined.Edit,
+                                            stringResource(Res.string.create_from_scratch),
+                                            {
+                                                showAddMenu = false
+                                                viewModel.onCreateFromScratch()
+                                            },
+                                        ),
+                                    ),
+                            )
                         }
                         return@TopAppBar
                     }
@@ -260,23 +271,12 @@ fun TunnelsScreen(viewModel: TunnelsViewModel = koinViewModel()) {
                 { intent -> pendingDeleteIntent = intent },
                 viewModel::onExportIntent,
                 onToggleGroup = viewModel::onToggleGroupExpanded,
-                onRenameGroup = { renameGroup = it },
+                onRenameGroup = viewModel::onRenameGroup,
+                onRenameTunnel = viewModel::onRenameTunnel,
                 onMoveToGroup = { moveTargets = it },
                 onUngroup = viewModel::onUngroupTunnels,
             )
         }
-    }
-
-    renameGroup?.let { group ->
-        GroupNameDialog(
-            title = stringResource(Res.string.rename_group),
-            initialName = group.name,
-            onDismiss = { renameGroup = null },
-            onConfirm = { name ->
-                viewModel.onRenameGroup(group, name)
-                renameGroup = null
-            },
-        )
     }
 
     moveTargets?.let { targets ->

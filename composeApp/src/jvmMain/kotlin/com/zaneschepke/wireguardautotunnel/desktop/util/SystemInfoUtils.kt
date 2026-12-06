@@ -3,6 +3,12 @@ package com.zaneschepke.wireguardautotunnel.desktop.util
 import dev.nucleusframework.core.runtime.Platform
 import dev.nucleusframework.systeminfo.SystemInfo
 
+// Probing loads the GPU driver, so it runs once and off the UI thread first (see Main)
+val gpuSummary: String by lazy {
+    val gpus = SystemInfo.gpus().joinToString(", ") { it.name }.ifBlank { "Unknown" }
+    "GPU: $gpus\nRender tier: ${SystemInfo.renderTier()}"
+}
+
 fun buildSystemInfoReport(): String {
     val lines = mutableListOf<String>()
 
@@ -31,6 +37,8 @@ fun buildSystemInfoReport(): String {
         lines += "Display server: $displayServer"
         detectLinuxDesktopEnvironment()?.let { lines += "Desktop: $it" }
     }
+
+    lines += gpuSummary
 
     return lines.joinToString("\n")
 }

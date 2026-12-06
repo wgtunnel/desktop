@@ -77,6 +77,24 @@ jobs:
             echo "EOF_RELEASE_NOTES"
           } >> "$GITHUB_OUTPUT"
 
+      # Thanks the Sponsor and Top Sponsor tiers, as promised on GitHub Sponsors. A failed fetch
+      # only skips the section; it never blocks a release.
+      - name: Thank sponsors
+        run: |
+          THANKS="$(curl -fsSL https://raw.githubusercontent.com/wgtunnel/sponsors/master/output/sponsors.json \
+            | jq -r '[.sponsors[] | select(.tier == "Top Sponsor" or .tier == "Sponsor")
+                | "[\(.name | gsub("[\\[\\]]"; ""))](\(.url))"] | join(" · ")' || true)"
+          {
+            echo "SPONSOR_THANKS<<EOF_SPONSOR_THANKS"
+            if [ -n "$THANKS" ]; then
+              echo "### ❤️ Thank you to our sponsors"
+              echo "$THANKS"
+              echo
+              echo "WG Tunnel is made possible by its sponsors. [Become a sponsor](https://wgtunnel.com/sponsors/)"
+            fi
+            echo "EOF_SPONSOR_THANKS"
+          } >> "$GITHUB_ENV"
+
       - uses: actions/download-artifact@v8.0.2
         with:
           path: artifacts
@@ -117,6 +135,10 @@ jobs:
           {
             printf '%s\n' "$RELEASE_NOTES"
             echo
+            if [ -n "$SPONSOR_THANKS" ]; then
+              printf '%s\n' "$SPONSOR_THANKS"
+              echo
+            fi
             echo "### Changelog"
             printf '%s\n' "$CHANGELOG"
           } > "$BODY_FILE"

@@ -1,0 +1,14 @@
+What's new:
+- DisallowedIPs: keep ranges like your LAN out of a tunnel, showing the effective AllowedIPs. Full tunnels keep their kill switch, and exports still work in other WireGuard apps
+- Local network sharing: reach local devices while the kill switch or a full tunnel is on
+- DoH authentication for DNS endpoints (user:pass@)
+- App menu entry fix for tarball installs on Linux
+- Linux desktops without a tray support now close instead of hiding the app
+- A clear message when saved tunnels can't be unlocked due to keychain issues
+- Faster recovery when moving to a network without IPv6
+- Recovery keeps retrying after long outages
+- IPv4 tunnels return from IPv6 fallback
+- Multihop exit hops follow the entry tunnel's IPv6 support
+- More reliable DNS resolution for endpoints
+- Signed executables on Windows
+- Translation updates and various other fixes

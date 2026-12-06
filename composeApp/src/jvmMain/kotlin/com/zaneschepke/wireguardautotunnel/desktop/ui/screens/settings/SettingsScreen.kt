@@ -7,15 +7,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ViewQuilt
-import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Lan
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.MonitorHeart
 import androidx.compose.material.icons.outlined.PowerSettingsNew
-import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.RestartAlt
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.ViewHeadline
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -34,6 +33,8 @@ import androidx.compose.ui.unit.dp
 import com.dokar.sonner.Toast
 import com.zaneschepke.wireguardautotunnel.client.domain.enums.TunnelMode
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.Res
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.advanced
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.advanced_desc
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.appearance
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.backend_mode
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.dns_settings
@@ -44,6 +45,8 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.local_
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.local_logging_desc
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.local_network_sharing
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.local_network_sharing_desc
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.monitoring_and_recovery
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.monitoring_and_recovery_desc
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.protect_on_startup
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.protect_on_startup_desc
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.sdk
@@ -52,10 +55,6 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.settin
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.startup
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.startup_desc
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_globals
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_globals_desc
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_monitoring
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_recovery
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.LocalNavController
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.LocalToaster
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.button.PreferenceTrailing
@@ -172,12 +171,18 @@ fun SettingsScreen(viewModel: SettingsViewModel = koinViewModel()) {
                     onClick = { navController.push(Route.Dns) },
                 )
                 SurfaceRow(
-                    leading = { Icon(Icons.Outlined.Public, contentDescription = null) },
-                    title = stringResource(Res.string.tunnel_globals),
+                    leading = { Icon(Icons.Outlined.MonitorHeart, contentDescription = null) },
+                    title = stringResource(Res.string.monitoring_and_recovery),
                     description = {
-                        DescriptionText(stringResource(Res.string.tunnel_globals_desc))
+                        DescriptionText(stringResource(Res.string.monitoring_and_recovery_desc))
                     },
-                    onClick = { navController.push(Route.TunnelGlobals) },
+                    onClick = { navController.push(Route.MonitoringAndRecovery) },
+                )
+                SurfaceRow(
+                    leading = { Icon(Icons.Outlined.Tune, contentDescription = null) },
+                    title = stringResource(Res.string.advanced),
+                    description = { DescriptionText(stringResource(Res.string.advanced_desc)) },
+                    onClick = { navController.push(Route.Advanced) },
                 )
                 SurfaceRow(
                     leading = { Icon(Icons.Outlined.Lan, contentDescription = null) },
@@ -196,16 +201,6 @@ fun SettingsScreen(viewModel: SettingsViewModel = koinViewModel()) {
                         }
                     },
                     onClick = { viewModel.onBypassLan(!uiState.lockdown.bypassLan) },
-                )
-                SurfaceRow(
-                    leading = { Icon(Icons.Outlined.Autorenew, contentDescription = null) },
-                    title = stringResource(Res.string.tunnel_recovery),
-                    onClick = { navController.push(Route.TunnelRecovery) },
-                )
-                SurfaceRow(
-                    leading = { Icon(Icons.Outlined.MonitorHeart, contentDescription = null) },
-                    title = stringResource(Res.string.tunnel_monitoring),
-                    onClick = { navController.push(Route.TunnelMonitoring) },
                 )
             }
             Column {

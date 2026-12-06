@@ -1,6 +1,6 @@
 #!/bin/bash
-# Installs this extracted tarball to /opt/__APP_FSNAME__ and sets up the wgtunnel-daemon systemd
-# service.
+# Installs this extracted tarball to /opt/__APP_FSNAME__, adds an app menu entry and sets up the
+# wgtunnel-daemon systemd service.
 set -euo pipefail
 
 if [ "$(id -u)" -ne 0 ]; then
@@ -21,6 +21,26 @@ if [ "$SCRIPT_DIR" != "$APP_ROOT" ]; then
 fi
 
 ln -sf "$APP_ROOT/$APP_FSNAME" "/usr/local/bin/$APP_FSNAME"
+
+ICON_SRC="$APP_ROOT/icon.png"
+[ -f "$ICON_SRC" ] || ICON_SRC="$APP_ROOT/lib/icon.png"
+if [ -f "$ICON_SRC" ]; then
+  install -Dm644 "$ICON_SRC" "/usr/local/share/icons/hicolor/512x512/apps/$APP_FSNAME.png"
+fi
+install -d /usr/local/share/applications
+cat >"/usr/local/share/applications/$APP_FSNAME.desktop" <<EOF
+[Desktop Entry]
+Name=__APP_DISPLAY__
+Exec=$APP_ROOT/$APP_FSNAME %U
+Terminal=false
+Type=Application
+Icon=$APP_FSNAME
+StartupWMClass=com-zaneschepke-wireguardautotunnel-desktop-MainKt
+Categories=Network;
+Comment=An advanced, open-source client for WireGuard and AmneziaWG.
+EOF
+command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database -q /usr/local/share/applications || true
+command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -qtf /usr/local/share/icons/hicolor || true
 
 UNIT_SRC="$APP_ROOT/$UNIT_NAME"
 [ -f "$UNIT_SRC" ] || UNIT_SRC="$APP_ROOT/lib/$UNIT_NAME"
@@ -44,14 +64,14 @@ if [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
   cat <<EOF
 
 Installed to $APP_ROOT.
-Launch the app with '$APP_FSNAME', or find it in your app menu after logging out and back in.
+Launch the app with '$APP_FSNAME', or find __APP_DISPLAY__ in your app menu.
 Uninstall any time with: sudo $APP_ROOT/uninstall.sh
 EOF
 else
   cat <<EOF
 
 Installed to $APP_ROOT.
-Launch the app with '$APP_FSNAME', or find it in your app menu after logging out and back in.
+Launch the app with '$APP_FSNAME', or find __APP_DISPLAY__ in your app menu.
 Uninstall any time with: sudo $APP_ROOT/uninstall.sh
 
 systemd was not detected, so the daemon's service unit was installed but not enabled.

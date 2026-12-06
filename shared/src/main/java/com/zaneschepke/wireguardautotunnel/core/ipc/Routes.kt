@@ -25,6 +25,7 @@ object Routes {
     const val BACKEND_BASE = "/backend"
     const val BACKEND_STATUS = "$BACKEND_BASE/status"
     const val BACKEND_STATUS_WS = "$BACKEND_BASE/status/ws"
+    const val BACKEND_EVENTS_WS = "$BACKEND_BASE/events/ws"
     const val BACKEND_KILL_SWITCH = "$BACKEND_BASE/kill-switch"
     const val BACKEND_LOCAL_NETWORKS = "$BACKEND_BASE/local-networks"
     const val BACKEND_BOOTSTRAP_DNS = "$BACKEND_BASE/bootstrap-dns"

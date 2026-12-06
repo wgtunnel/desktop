@@ -9,6 +9,7 @@ class DatabaseCallback(private val databaseProvider: Lazy<AppDatabase>) : RoomDa
         super.onCreate(connection)
         connection.execSQL("INSERT INTO lockdown_settings DEFAULT VALUES")
         connection.execSQL("INSERT INTO general_settings DEFAULT VALUES")
+        connection.execSQL("INSERT INTO display_settings DEFAULT VALUES")
         connection.execSQL("INSERT INTO dns_settings DEFAULT VALUES")
         connection.execSQL("INSERT INTO monitoring_settings DEFAULT VALUES")
         connection.execSQL("INSERT INTO proxy_settings DEFAULT VALUES")

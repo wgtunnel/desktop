@@ -6,9 +6,12 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.zaneschepke.wireguardautotunnel.client.data.AppDatabase
 import com.zaneschepke.wireguardautotunnel.client.data.AppDatabaseConstructor
 import com.zaneschepke.wireguardautotunnel.client.data.DatabaseCallback
+import com.zaneschepke.wireguardautotunnel.client.data.EncryptedDataReset
+import com.zaneschepke.wireguardautotunnel.client.data.MIGRATION_7_8
 import com.zaneschepke.wireguardautotunnel.client.data.ResilientSecretStore
 import com.zaneschepke.wireguardautotunnel.client.data.converter.AppKeyringConverter
 import com.zaneschepke.wireguardautotunnel.client.data.dao.AutoTunnelSettingsDao
+import com.zaneschepke.wireguardautotunnel.client.data.dao.DisplaySettingsDao
 import com.zaneschepke.wireguardautotunnel.client.data.dao.DnsSettingsDao
 import com.zaneschepke.wireguardautotunnel.client.data.dao.GeneralSettingsDao
 import com.zaneschepke.wireguardautotunnel.client.data.dao.LockdownSettingsDao
@@ -19,20 +22,24 @@ import com.zaneschepke.wireguardautotunnel.client.data.dao.TunnelGroupDao
 import com.zaneschepke.wireguardautotunnel.client.data.databaseHasEncryptedData
 import com.zaneschepke.wireguardautotunnel.client.data.repository.PropertiesClientCacheRepository
 import com.zaneschepke.wireguardautotunnel.client.data.repository.RoomAutoTunnelSettingsRepository
+import com.zaneschepke.wireguardautotunnel.client.data.repository.RoomDisplaySettingsRepository
 import com.zaneschepke.wireguardautotunnel.client.data.repository.RoomDnsSettingsRepository
 import com.zaneschepke.wireguardautotunnel.client.data.repository.RoomLockdownSettingsRepository
 import com.zaneschepke.wireguardautotunnel.client.data.repository.RoomMonitoringSettingsRepository
 import com.zaneschepke.wireguardautotunnel.client.data.repository.RoomProxySettingsRepository
 import com.zaneschepke.wireguardautotunnel.client.data.repository.RoomSettingsRepository
+import com.zaneschepke.wireguardautotunnel.client.data.repository.RoomSettingsStore
 import com.zaneschepke.wireguardautotunnel.client.data.repository.RoomTunnelGroupRepository
 import com.zaneschepke.wireguardautotunnel.client.data.repository.RoomTunnelRepository
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.AutoTunnelSettingsRepository
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.ClientCacheRepository
+import com.zaneschepke.wireguardautotunnel.client.domain.repository.DisplaySettingsRepository
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.DnsSettingsRepository
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.GeneralSettingRepository
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.LockdownSettingsRepository
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.MonitoringSettingsRepository
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.ProxySettingsRepository
+import com.zaneschepke.wireguardautotunnel.client.domain.repository.SettingsStore
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.TunnelGroupRepository
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.TunnelRepository
 import com.zaneschepke.wireguardautotunnel.core.crypto.Crypto
@@ -78,16 +85,19 @@ val databaseModule = module {
             )
             .setDriver(BundledSQLiteDriver())
             .addCallback(get())
+            .addMigrations(MIGRATION_7_8)
             .fallbackToDestructiveMigration(true)
             .addColumnTypeConverter(AppKeyringConverter())
             .setQueryCoroutineContext(Dispatchers.IO)
             .build()
     }
 
+    single { EncryptedDataReset(get()) }
     single<TunnelConfigDao> { get<AppDatabase>().tunnelConfigDao() }
     single<TunnelGroupDao> { get<AppDatabase>().tunnelGroupDao() }
     single<LockdownSettingsDao> { get<AppDatabase>().lockdownSettingsDao() }
     single<GeneralSettingsDao> { get<AppDatabase>().generalSettingsDao() }
+    single<DisplaySettingsDao> { get<AppDatabase>().displaySettingsDao() }
     single<DnsSettingsDao> { get<AppDatabase>().dnsSettingsDao() }
     single<MonitoringSettingsDao> { get<AppDatabase>().monitoringSettingsDao() }
     single<ProxySettingsDao> { get<AppDatabase>().proxySettingsDao() }
@@ -97,9 +107,22 @@ val databaseModule = module {
     single<TunnelGroupRepository> { RoomTunnelGroupRepository(get()) }
     single<LockdownSettingsRepository> { RoomLockdownSettingsRepository(get()) }
     single<GeneralSettingRepository> { RoomSettingsRepository(get()) }
+    single<DisplaySettingsRepository> { RoomDisplaySettingsRepository(get()) }
     single<DnsSettingsRepository> { RoomDnsSettingsRepository(get()) }
     single<MonitoringSettingsRepository> { RoomMonitoringSettingsRepository(get()) }
     single<ProxySettingsRepository> { RoomProxySettingsRepository(get()) }
     single<AutoTunnelSettingsRepository> { RoomAutoTunnelSettingsRepository(get()) }
     single<ClientCacheRepository> { PropertiesClientCacheRepository() }
+    single<SettingsStore> {
+        RoomSettingsStore(
+            general = get(),
+            display = get(),
+            monitoring = get(),
+            dns = get(),
+            lockdown = get(),
+            autoTunnel = get(),
+            proxy = get(),
+            scope = get(),
+        )
+    }
 }

@@ -14,7 +14,6 @@ object GraalvmUberJarDrops {
     private val properties =
         setOf(
             "META-INF/native-image/okhttp/okhttp/native-image.properties",
-            "META-INF/native-image/dev.nucleusframework/composenativetray/native-image.properties",
         )
 
     fun shouldDrop(path: String): Boolean {

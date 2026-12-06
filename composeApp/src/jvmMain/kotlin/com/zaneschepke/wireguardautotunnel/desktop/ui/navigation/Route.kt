@@ -32,6 +32,8 @@ sealed class Route : NavKey {
 
     @Keep @Serializable data object Display : Route()
 
+    @Keep @Serializable data object TunnelDetails : Route()
+
     @Keep @Serializable data object Language : Route()
 
     @Keep @Serializable data object Tunnels : Route()
@@ -46,19 +48,17 @@ sealed class Route : NavKey {
 
     @Keep @Serializable data object Settings : Route()
 
-    @Keep @Serializable data object TunnelMonitoring : Route()
+    @Keep @Serializable data object MonitoringAndRecovery : Route()
 
     @Keep @Serializable data object Dns : Route()
 
-    @Keep @Serializable data object TunnelGlobals : Route()
+    @Keep @Serializable data object Advanced : Route()
 
-    @Keep @Serializable data class ConfigGlobal(val id: Long) : Route()
+    @Keep @Serializable data object GlobalAmnezia : Route()
 
     @Keep @Serializable data object ProxySettings : Route()
 
     @Keep @Serializable data object Startup : Route()
-
-    @Keep @Serializable data object TunnelRecovery : Route()
 
     @Keep @Serializable data object AutoTunnel : Route()
 
@@ -113,14 +113,14 @@ enum class Tab(
                 Route.WifiPreferences,
                 is Route.PreferredTunnel -> AUTOTUNNEL
                 is Route.Settings,
-                Route.TunnelMonitoring,
+                Route.MonitoringAndRecovery,
                 Route.Dns,
-                Route.TunnelGlobals,
-                is Route.ConfigGlobal,
+                Route.Advanced,
+                Route.GlobalAmnezia,
                 Route.ProxySettings,
-                Route.TunnelRecovery,
                 Route.Appearance,
                 Route.Display,
+                Route.TunnelDetails,
                 Route.Language,
                 Route.Logs,
                 Route.Startup -> SETTINGS
@@ -139,6 +139,7 @@ fun routeSerializersModule(): SerializersModule = SerializersModule {
         subclass(Route.Logs::class, Route.Logs.serializer())
         subclass(Route.Appearance::class, Route.Appearance.serializer())
         subclass(Route.Display::class, Route.Display.serializer())
+        subclass(Route.TunnelDetails::class, Route.TunnelDetails.serializer())
         subclass(Route.Language::class, Route.Language.serializer())
         subclass(Route.Tunnels::class, Route.Tunnels.serializer())
         subclass(Route.Tunnel::class, Route.Tunnel.serializer())
@@ -146,13 +147,12 @@ fun routeSerializersModule(): SerializersModule = SerializersModule {
         subclass(Route.LiveConfig::class, Route.LiveConfig.serializer())
         subclass(Route.EntryTunnel::class, Route.EntryTunnel.serializer())
         subclass(Route.Settings::class, Route.Settings.serializer())
-        subclass(Route.TunnelMonitoring::class, Route.TunnelMonitoring.serializer())
+        subclass(Route.MonitoringAndRecovery::class, Route.MonitoringAndRecovery.serializer())
         subclass(Route.Dns::class, Route.Dns.serializer())
-        subclass(Route.TunnelGlobals::class, Route.TunnelGlobals.serializer())
-        subclass(Route.ConfigGlobal::class, Route.ConfigGlobal.serializer())
+        subclass(Route.Advanced::class, Route.Advanced.serializer())
+        subclass(Route.GlobalAmnezia::class, Route.GlobalAmnezia.serializer())
         subclass(Route.ProxySettings::class, Route.ProxySettings.serializer())
         subclass(Route.Startup::class, Route.Startup.serializer())
-        subclass(Route.TunnelRecovery::class, Route.TunnelRecovery.serializer())
         subclass(Route.AutoTunnel::class, Route.AutoTunnel.serializer())
         subclass(Route.WifiPreferences::class, Route.WifiPreferences.serializer())
         subclass(Route.Donate::class, Route.Donate.serializer())

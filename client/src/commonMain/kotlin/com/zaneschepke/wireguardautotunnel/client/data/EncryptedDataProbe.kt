@@ -11,11 +11,9 @@ internal fun databaseHasEncryptedData(dbFile: File): Boolean {
     return runCatching {
             BundledSQLiteDriver().open(dbFile.absolutePath, SQLITE_OPEN_READONLY).use { connection
                 ->
-                connection.hasRows("tunnel_config") ||
-                    connection.hasRows(
-                        "proxy_settings",
-                        "proxy_username IS NOT NULL OR proxy_password IS NOT NULL",
-                    )
+                encryptedTables.any { (table, columns) ->
+                    connection.hasRows(table, columns.anySetCondition())
+                }
             }
         }
         // Can't tell, so assume there is and keep the protection

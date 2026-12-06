@@ -9,8 +9,7 @@
     <string name="expand_rail">展开</string>
     <string name="failed_to_read_conf_file">读取 .conf 文件失败</string>
     <string name="failed_to_read_zip_archive">读取 .zip 文件失败</string>
-    <string name="only_conf_or_zip_supported">只支持 \'.conf\' 或 \'.zip\' 文件</string>
-    <string name="multi_import_errors_title">无法处理 %1$d 文件。确保文件是有效的 .conf 或 .zip 文件。</string>
+    <string name="only_conf_or_zip_supported">只支持 '.conf' 或 '.zip' 文件</string>
     <string name="tunnel_state_starting">正在启动</string>
     <string name="tunnel_state_stopping">正在停止</string>
     <string name="tunnel_state_healthy">健康的</string>

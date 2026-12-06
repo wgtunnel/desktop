@@ -39,6 +39,7 @@ class RunningTunnel(
                         dynamicDnsRecovery = request.features.dynamicDnsRecovery,
                         ipv4Fallback = request.preferIpv6,
                         ipv6Recovery = request.ipv6RestoreEnabled,
+                        bounceDelaySeconds = request.features.seamlessRecoveryBounceDelaySec,
                     ),
                 )
             }

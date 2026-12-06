@@ -2,6 +2,7 @@ package com.zaneschepke.wireguardautotunnel.daemon.dto
 
 import com.wgtunnel.backend.Backend
 import com.wgtunnel.backend.Tunnel
+import com.wgtunnel.backend.event.TunnelEvent
 import com.wgtunnel.backend.model.BackendMode as CoreBackendMode
 import com.wgtunnel.backend.model.KillSwitchConfig
 import com.wgtunnel.backend.model.ProxyConfig
@@ -19,6 +20,7 @@ import com.zaneschepke.wireguardautotunnel.core.ipc.dto.BackendStatus
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.KillSwitchConfigDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.ProxyConfigDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.TunnelDnsConfigDto
+import com.zaneschepke.wireguardautotunnel.core.ipc.dto.TunnelEventDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.TunnelModeDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.TunnelState
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.TunnelStatus
@@ -49,6 +51,12 @@ fun KillSwitchConfigDto.toCore(): KillSwitchConfig =
     KillSwitchConfig(allowedIps = allowedIps, metered = false, dualStack = dualStack)
 
 // Applies the global peer resolution mode and caches it before tunnel bootstrap reads it
+/** Applies the backend-wide settings this start carries. They are read when the tunnel starts. */
+suspend fun StartTunnelRequest.applyStartSettings(backend: Backend, cache: DaemonCacheRepository) {
+    bootstrapDns?.applyForBootstrap(backend, cache)
+    backend.setPacketTtl(packetTtl)
+}
+
 suspend fun BootstrapDnsModeRequest.applyForBootstrap(
     backend: Backend,
     cache: DaemonCacheRepository,
@@ -200,3 +208,17 @@ fun CoreBackendStatus.toDto(): BackendStatus {
     val activeList = activeTunnels.map { (id, tunnel) -> tunnel.toDto(id) }
     return BackendStatus(killSwitchEnabled = killSwitch.enabled, activeTunnels = activeList)
 }
+
+// NoRootShellAccess is only raised by Android tunnel scripting
+fun TunnelEvent.toDto(): TunnelEventDto? =
+    when (this) {
+        is TunnelEvent.SeamlessRecoveryAttempted ->
+            TunnelEventDto(tunnelId.toLong(), TunnelEventDto.Type.SEAMLESS_RECOVERY)
+        is TunnelEvent.FallbackToIpv4 ->
+            TunnelEventDto(tunnelId.toLong(), TunnelEventDto.Type.FALLBACK_TO_IPV4)
+        is TunnelEvent.RecoveredToIpv6 ->
+            TunnelEventDto(tunnelId.toLong(), TunnelEventDto.Type.RECOVERED_TO_IPV6)
+        is TunnelEvent.DynamicDnsUpdate ->
+            TunnelEventDto(tunnelId.toLong(), TunnelEventDto.Type.DYNAMIC_DNS_UPDATE)
+        is TunnelEvent.NoRootShellAccess -> null
+    }

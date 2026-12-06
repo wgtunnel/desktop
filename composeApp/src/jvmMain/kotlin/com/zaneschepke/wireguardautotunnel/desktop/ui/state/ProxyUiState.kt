@@ -12,6 +12,10 @@ data class ProxyUiState(
     val password: String = "",
     val passwordVisible: Boolean = false,
     val hasActiveTunnel: Boolean = false,
+    val socksBindError: Boolean = false,
+    val httpBindError: Boolean = false,
+    val usernameError: Boolean = false,
+    val passwordError: Boolean = false,
 ) {
     val isDirty: Boolean
         get() = draft != saved

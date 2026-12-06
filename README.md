@@ -1,56 +1,36 @@
-<h1 align="center">
-WG Tunnel - Desktop
-</h1>
-
 <div align="center">
 
-An FOSS desktop client for [WireGuard](https://www.wireguard.com/)
-and [AmneziaWG](https://docs.amnezia.org/documentation/amnezia-wg/)
-<br />
-<br />
-<a href="https://github.com/wgtunnel/desktop/issues/new?assignees=zaneschepke&labels=bug&title=%5BBUG%5D+-+Problem+with+app">Report a Bug</a>
-·
-<a href="https://github.com/wgtunnel/desktop/issues/new?assignees=zaneschepke&labels=enhancement&title=%5BFEATURE%5D+-+New+feature+request">Request a Feature</a>
-·
-<a href="https://github.com/wgtunnel/desktop/discussions">Ask a Question</a>
+<img src="assets/logo.svg" alt="WG Tunnel logo" width="96" height="96" />
+
+# WG Tunnel Desktop
+
+**An advanced, open-source client for [WireGuard](https://www.wireguard.com/) and [AmneziaWG](https://docs.amnezia.org/documentation/amnezia-wg/) on Windows, macOS and Linux.**
+
+The [Android app's](https://github.com/wgtunnel/android) feature set on desktop: auto-tunneling, a system-wide kill switch, split and encrypted DNS, local SOCKS5/HTTP proxying and more, as a fast native app backed by a system service.
+
+[![Windows](https://img.shields.io/badge/Windows-555?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmZiI%2BPHBhdGggZD0iTTAgMGgxMS40djExLjRIMHpNMTIuNiAwSDI0djExLjRIMTIuNnpNMCAxMi42aDExLjRWMjRIMHpNMTIuNiAxMi42SDI0VjI0SDEyLjZ6Ii8%2BPC9zdmc%2B)](#windows)
+[![macOS](https://img.shields.io/badge/macOS-555?style=for-the-badge&logo=apple&logoColor=white)](#macos)
+[![Linux](https://img.shields.io/badge/Linux-555?style=for-the-badge&logo=linux&logoColor=white)](#linux)
+[![GitHub](https://img.shields.io/badge/GitHub-555?style=for-the-badge&logo=github&logoColor=white)](https://github.com/wgtunnel/desktop/releases/latest)
+
+[![Latest release](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2Fwgtunnel%2Fdesktop%2Freleases%2Flatest&query=%24.tag_name&label=release&style=for-the-badge&labelColor=555&color=79C0FF)](https://github.com/wgtunnel/desktop/releases/latest)
+[![License](https://img.shields.io/github/license/wgtunnel/desktop?style=for-the-badge&labelColor=555&color=F2C94C)](LICENSE)
+
+[Website](https://wgtunnel.com) · [Docs](https://wgtunnel.com/docs/getting-started/) · [Telegram](https://t.me/wgtunnel) · [Matrix](https://matrix.to/#/#wg-tunnel-space:matrix.org) · [Sponsor](https://github.com/sponsors/zaneschepke)
+
+<!-- TOP-SPONSORS-START -->
+**Sponsored by**
+
+<a href="https://getblancvpn.com"><img src="https://raw.githubusercontent.com/wgtunnel/sponsors/master/output/top/blancvpn.svg" alt="BlancVPN" height="64" /></a>
+<!-- TOP-SPONSORS-END -->
 
 </div>
 
-<br/>
+## Screenshots
 
-<div align="center">
-
-[<img  src="https://img.shields.io/badge/Telegram-26A5E4.svg?style=for-the-badge&logo=Telegram&logoColor=white">](https://t.me/wgtunnel)
-[<img src="https://img.shields.io/badge/Matrix-000000.svg?style=for-the-badge&logo=Matrix&logoColor=white">](https://matrix.to/#/#wg-tunnel-space:matrix.org)
-</div>
-
-<details open="open">
-<summary>Table of Contents</summary>
-
-- [About](#about)
-- [Supported Platforms](#supported-platforms)
-- [Features](#features)
-- [Deferred Endpoint Bootstrapping](#deferred-endpoint-bootstrapping)
-- [Installation](#installation)
-- [Development](#development)
-- [Contributing](#contributing)
-
-</details>
-
-<div style="text-align: left;">
-
-## About
-
-WG Tunnel is an alternative desktop client for WireGuard and AmneziaWG that brings the
-[Android app's](https://github.com/wgtunnel/android) feature set to the desktop.
-
-</div>
-
-<div style="text-align: left;">
-  <img src="assets/screenshots/main_screen.png"
-       alt="Main Screen Screenshot"
-       style="max-width: 100%; width: 800px; height: auto;" />
-</div>
+<p>
+<img src="assets/screenshots/main_screen.png" width="800" alt="Main">
+</p>
 
 ## Supported Platforms
 
@@ -362,6 +342,18 @@ Then, in another terminal, run the GUI:
 ./gradlew :composeApp:run
 ```
 
+## Sponsors
+
+WG Tunnel would not be possible without the sponsors that keep it going. Thank you so much to everyone below, and to everyone who supports the project privately. ❤️
+
+If WG Tunnel is useful to you, please consider [sponsoring the project](https://github.com/sponsors/zaneschepke).
+
+<p align="center">
+  <a href="https://github.com/wgtunnel/sponsors">
+    <img src="https://raw.githubusercontent.com/wgtunnel/sponsors/master/output/sponsors.svg" alt="WG Tunnel sponsors" />
+  </a>
+</p>
+
 ## Contributing
 
 Any contributions in the form of feedback, issues, code, or translations are welcome and much
@@ -376,7 +368,7 @@ If your PR requires [core](https://github.com/wgtunnel/core) changes, please lin
   <tbody>
     <tr>
       <td align="center" valign="top">
-        <a href="https://crowdin.com/profile/zaneschepke"><img alt="logo" style="width: 100px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/16294570/medium/965e75d46c8e69124d9ad93b6648d70a.jpg" />
+        <a href="https://crowdin.com/profile/zaneschepke"><img alt="logo" width="32" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/16294570/medium/965e75d46c8e69124d9ad93b6648d70a.jpg" />
           <br />
           <sub><b>Zane Schepke</b></sub>
           <br />
@@ -385,16 +377,32 @@ If your PR requires [core](https://github.com/wgtunnel/core) changes, please lin
         <sub><b>249913 words</b></sub>
       </td>
       <td align="center" valign="top">
-        <a href="https://crowdin.com/profile/martinellimarco"><img alt="logo" style="width: 100px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17936585/medium/3e4a64d969fa19dca9cda5134eb75ace.png" />
+        <a href="https://crowdin.com/profile/gustvroch"><img alt="logo" width="32" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/18012629/medium/3d1956df7495a5738f711d82b2e4f374.jpeg" />
+          <br />
+          <sub><b>Gustavo Rocha</b></sub>
+          <br />
+          <sub><b>(gustvroch)</b></sub></a>
+        <br />
+        <sub><b>5408 words</b></sub>
+      </td>
+      <td align="center" valign="top">
+        <a href="https://crowdin.com/profile/martinellimarco"><img alt="logo" width="32" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17936585/medium/3e4a64d969fa19dca9cda5134eb75ace.png" />
           <br />
           <sub><b>Marco Martinelli</b></sub>
           <br />
           <sub><b>(martinellimarco)</b></sub></a>
         <br />
-        <sub><b>4805 words</b></sub>
+        <sub><b>4911 words</b></sub>
       </td>
       <td align="center" valign="top">
-        <a href="https://crowdin.com/profile/Pida88"><img alt="logo" style="width: 100px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17799913/medium/ac2cec66927300857724bef7bd432cd3.jpg" />
+        <a href="https://crowdin.com/profile/Matthaiks"><img alt="logo" width="32" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/13139078/medium/27126ff13e6785d239e4cf1d47016adc.png" />
+          <br />
+          <sub><b>Matthaiks</b></sub></a>
+        <br />
+        <sub><b>2241 words</b></sub>
+      </td>
+      <td align="center" valign="top">
+        <a href="https://crowdin.com/profile/Pida88"><img alt="logo" width="32" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17799913/medium/ac2cec66927300857724bef7bd432cd3.jpg" />
           <br />
           <sub><b>Petr Sedl</b></sub>
           <br />
@@ -403,28 +411,41 @@ If your PR requires [core](https://github.com/wgtunnel/core) changes, please lin
         <sub><b>2211 words</b></sub>
       </td>
       <td align="center" valign="top">
-        <a href="https://crowdin.com/profile/Matthaiks"><img alt="logo" style="width: 100px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/13139078/medium/27126ff13e6785d239e4cf1d47016adc.png" />
+        <a href="https://crowdin.com/profile/sosboy-san"><img alt="logo" width="32" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/18007463/medium/097318a3b23c3de1eb32ef09893be3a5.png" />
           <br />
-          <sub><b>Matthaiks</b></sub></a>
+          <sub><b>HIDE</b></sub>
+          <br />
+          <sub><b>(sosboy-san)</b></sub></a>
         <br />
-        <sub><b>2005 words</b></sub>
+        <sub><b>2168 words</b></sub>
       </td>
       <td align="center" valign="top">
-        <a href="https://crowdin.com/profile/Surfoo"><img alt="logo" style="width: 100px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/12385147/medium/2d69c468ab233ce1d371a4323309190e_default.png" />
+        <a href="https://crowdin.com/profile/Surfoo"><img alt="logo" width="32" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/12385147/medium/2d69c468ab233ce1d371a4323309190e_default.png" />
           <br />
           <sub><b>Surfoo</b></sub></a>
         <br />
         <sub><b>1984 words</b></sub>
       </td>
+    </tr>
+    <tr>
       <td align="center" valign="top">
-        <a href="https://crowdin.com/profile/solokot"><img alt="logo" style="width: 100px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/12939368/medium/23417b511371f5884018368baa1de8f3.jpg" />
+        <a href="https://crowdin.com/profile/cyanwolfg"><img alt="logo" width="32" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/15465504/medium/c294e2b66970ece817e0639c12319b48.png" />
+          <br />
+          <sub><b>CyanWolf</b></sub>
+          <br />
+          <sub><b>(cyanwolfg)</b></sub></a>
+        <br />
+        <sub><b>1306 words</b></sub>
+      </td>
+      <td align="center" valign="top">
+        <a href="https://crowdin.com/profile/solokot"><img alt="logo" width="32" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/12939368/medium/23417b511371f5884018368baa1de8f3.jpg" />
           <br />
           <sub><b>solokot</b></sub></a>
         <br />
         <sub><b>1254 words</b></sub>
       </td>
       <td align="center" valign="top">
-        <a href="https://crowdin.com/profile/EvanTechDev"><img alt="logo" style="width: 100px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17786633/medium/75db2d8a253d39f149683c270378d8c0.jpeg" />
+        <a href="https://crowdin.com/profile/EvanTechDev"><img alt="logo" width="32" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17786633/medium/75db2d8a253d39f149683c270378d8c0.jpeg" />
           <br />
           <sub><b>Evan Huang</b></sub>
           <br />
@@ -432,10 +453,15 @@ If your PR requires [core](https://github.com/wgtunnel/core) changes, please lin
         <br />
         <sub><b>1120 words</b></sub>
       </td>
-    </tr>
-    <tr>
       <td align="center" valign="top">
-        <a href="https://crowdin.com/profile/alis36"><img alt="logo" style="width: 100px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17816977/medium/be84bd9763853d31c10c09f3708fb72b.jpeg" />
+        <a href="https://crowdin.com/profile/Kachelkaiser"><img alt="logo" width="32" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/14763406/medium/41a6a5b4c31c125385ed16dc64bcdc3e.jpg" />
+          <br />
+          <sub><b>Kachelkaiser</b></sub></a>
+        <br />
+        <sub><b>1058 words</b></sub>
+      </td>
+      <td align="center" valign="top">
+        <a href="https://crowdin.com/profile/alis36"><img alt="logo" width="32" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17816977/medium/be84bd9763853d31c10c09f3708fb72b.jpeg" />
           <br />
           <sub><b>Ali Saeedi</b></sub>
           <br />
@@ -444,7 +470,7 @@ If your PR requires [core](https://github.com/wgtunnel/core) changes, please lin
         <sub><b>1050 words</b></sub>
       </td>
       <td align="center" valign="top">
-        <a href="https://crowdin.com/profile/justcontributor"><img alt="logo" style="width: 100px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/13442389/medium/a6e71d4e535abf3b6d5c954658a93c70.jpg" />
+        <a href="https://crowdin.com/profile/justcontributor"><img alt="logo" width="32" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/13442389/medium/a6e71d4e535abf3b6d5c954658a93c70.jpg" />
           <br />
           <sub><b>그냥기여자</b></sub>
           <br />
@@ -453,23 +479,16 @@ If your PR requires [core](https://github.com/wgtunnel/core) changes, please lin
         <sub><b>965 words</b></sub>
       </td>
       <td align="center" valign="top">
-        <a href="https://crowdin.com/profile/LEDPixel"><img alt="logo" style="width: 100px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17784119/medium/fb3350aedffaf9c73b3f9de283b92b3e_default.png" />
+        <a href="https://crowdin.com/profile/LEDPixel"><img alt="logo" width="32" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17784119/medium/fb3350aedffaf9c73b3f9de283b92b3e_default.png" />
           <br />
           <sub><b>LEDPixel</b></sub></a>
         <br />
         <sub><b>950 words</b></sub>
       </td>
+    </tr>
+    <tr>
       <td align="center" valign="top">
-        <a href="https://crowdin.com/profile/cyanwolfg"><img alt="logo" style="width: 100px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/15465504/medium/c294e2b66970ece817e0639c12319b48.png" />
-          <br />
-          <sub><b>CyanWolf</b></sub>
-          <br />
-          <sub><b>(cyanwolfg)</b></sub></a>
-        <br />
-        <sub><b>891 words</b></sub>
-      </td>
-      <td align="center" valign="top">
-        <a href="https://crowdin.com/profile/tehb29"><img alt="logo" style="width: 100px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17950253/medium/73287160ada318e24dae684912e5f3d5.png" />
+        <a href="https://crowdin.com/profile/tehb29"><img alt="logo" width="32" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17950253/medium/73287160ada318e24dae684912e5f3d5.png" />
           <br />
           <sub><b>Den</b></sub>
           <br />
@@ -478,14 +497,14 @@ If your PR requires [core](https://github.com/wgtunnel/core) changes, please lin
         <sub><b>460 words</b></sub>
       </td>
       <td align="center" valign="top">
-        <a href="https://crowdin.com/profile/pixnet"><img alt="logo" style="width: 100px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17785035/medium/ba0625fb3822f186f2a2892f443d5af9_default.png" />
+        <a href="https://crowdin.com/profile/pixnet"><img alt="logo" width="32" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17785035/medium/ba0625fb3822f186f2a2892f443d5af9_default.png" />
           <br />
           <sub><b>pixnet</b></sub></a>
         <br />
         <sub><b>378 words</b></sub>
       </td>
       <td align="center" valign="top">
-        <a href="https://crowdin.com/profile/zlronron159"><img alt="logo" style="width: 100px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/13014680/medium/54f9e03c69b4f779ba7ef0f6e2ea70c7.jpg" />
+        <a href="https://crowdin.com/profile/zlronron159"><img alt="logo" width="32" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/13014680/medium/54f9e03c69b4f779ba7ef0f6e2ea70c7.jpg" />
           <br />
           <sub><b>ron</b></sub>
           <br />
@@ -493,10 +512,8 @@ If your PR requires [core](https://github.com/wgtunnel/core) changes, please lin
         <br />
         <sub><b>320 words</b></sub>
       </td>
-    </tr>
-    <tr>
       <td align="center" valign="top">
-        <a href="https://crowdin.com/profile/ppac"><img alt="logo" style="width: 100px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/14481388/medium/a640e3856ebc6794ff424b663627bf6f.png" />
+        <a href="https://crowdin.com/profile/ppac"><img alt="logo" width="32" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/14481388/medium/a640e3856ebc6794ff424b663627bf6f.png" />
           <br />
           <sub><b>Philip</b></sub>
           <br />
@@ -505,28 +522,46 @@ If your PR requires [core](https://github.com/wgtunnel/core) changes, please lin
         <sub><b>273 words</b></sub>
       </td>
       <td align="center" valign="top">
-        <a href="https://crowdin.com/profile/YuryKomar"><img alt="logo" style="width: 100px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17782179/medium/687a5b3ebd16654bef045ab89c24d237_default.png" />
+        <a href="https://crowdin.com/profile/YuryKomar"><img alt="logo" width="32" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17782179/medium/687a5b3ebd16654bef045ab89c24d237_default.png" />
           <br />
           <sub><b>YuryKomar</b></sub></a>
         <br />
         <sub><b>271 words</b></sub>
       </td>
       <td align="center" valign="top">
-        <a href="https://crowdin.com/profile/TrainsLater"><img alt="logo" style="width: 100px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17735369/medium/fb369833f9b67141e2823873bfbacde2_default.png" />
+        <a href="https://crowdin.com/profile/TrainsLater"><img alt="logo" width="32" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17735369/medium/fb369833f9b67141e2823873bfbacde2_default.png" />
           <br />
           <sub><b>TrainsLater</b></sub></a>
         <br />
         <sub><b>265 words</b></sub>
       </td>
       <td align="center" valign="top">
-        <a href="https://crowdin.com/profile/georgybog"><img alt="logo" style="width: 100px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/14779108/medium/da357a1603284460ec743f3c8cb51ba5.png" />
+        <a href="https://crowdin.com/profile/georgybog"><img alt="logo" width="32" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/14779108/medium/da357a1603284460ec743f3c8cb51ba5.png" />
           <br />
           <sub><b>georgybog</b></sub></a>
         <br />
         <sub><b>257 words</b></sub>
       </td>
+    </tr>
+    <tr>
       <td align="center" valign="top">
-        <a href="https://crowdin.com/profile/darbrzozo"><img alt="logo" style="width: 100px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17844297/medium/80791831ba4d2a563c6044832cd1a9e7.png" />
+        <a href="https://crowdin.com/profile/ufukart"><img alt="logo" width="32" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/12724106/medium/158aab39c13c4ee751d500c8fdc7b751.png" />
+          <br />
+          <sub><b>Ufuk Baser</b></sub>
+          <br />
+          <sub><b>(ufukart)</b></sub></a>
+        <br />
+        <sub><b>187 words</b></sub>
+      </td>
+      <td align="center" valign="top">
+        <a href="https://crowdin.com/profile/noname000"><img alt="logo" width="32" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/18006399/medium/d6ef0eced0af368dcb3ce35e3a07b696_default.png" />
+          <br />
+          <sub><b>noname000</b></sub></a>
+        <br />
+        <sub><b>131 words</b></sub>
+      </td>
+      <td align="center" valign="top">
+        <a href="https://crowdin.com/profile/darbrzozo"><img alt="logo" width="32" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17844297/medium/80791831ba4d2a563c6044832cd1a9e7.png" />
           <br />
           <sub><b>Dariusz</b></sub>
           <br />
@@ -536,5 +571,5 @@ If your PR requires [core](https://github.com/wgtunnel/core) changes, please lin
       </td>
     </tr>
   </tbody>
-</table>
+</table><a href="https://translate.wgtunnel.com/project/wgtunnel/invite?h=11b5b7bf2099293095775d4477320c772818907" target="_blank">Translate in Crowdin 🚀</a>
 <!-- CROWDIN-CONTRIBUTORS-END -->

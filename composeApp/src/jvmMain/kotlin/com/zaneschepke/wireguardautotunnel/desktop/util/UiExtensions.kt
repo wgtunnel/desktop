@@ -15,13 +15,23 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.error_
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.error_proxy_both_disabled
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.invalid_config_template
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.unknown_error
+import java.awt.datatransfer.DataFlavor
 import java.awt.datatransfer.StringSelection
+import java.awt.datatransfer.Transferable
 import org.jetbrains.compose.resources.getString
 
 @OptIn(ExperimentalComposeUiApi::class)
 fun String.toClipEntry(): ClipEntry {
     return ClipEntry(StringSelection(this))
 }
+
+@OptIn(ExperimentalComposeUiApi::class)
+fun ClipEntry.text(): String? = runCatching {
+    val transferable = nativeClipEntry as? Transferable ?: return null
+    if (!transferable.isDataFlavorSupported(DataFlavor.stringFlavor)) return null
+    transferable.getTransferData(DataFlavor.stringFlavor) as? String
+}
+    .getOrNull()
 
 suspend fun ClientException?.asUserMessage(): String {
     return when (this) {
