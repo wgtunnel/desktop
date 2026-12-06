@@ -1,30 +1,37 @@
 package com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.components
 
-import androidx.compose.foundation.*
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.VerticalScrollbar
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.scroll.ScrollbarThickness
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.scroll.appScrollbarStyle
-import kotlin.time.Duration.Companion.milliseconds
-import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.drop
 
 private val ContentPadding = 16.dp
 
-@OptIn(ExperimentalFoundationApi::class, FlowPreview::class)
 @Composable
 fun ConfigEditor(
     rawConfig: String,
@@ -33,31 +40,41 @@ fun ConfigEditor(
     modifier: Modifier = Modifier,
     showKeys: Boolean = false,
 ) {
-    var textFieldValue by remember { mutableStateOf(TextFieldValue(rawConfig)) }
-    var lastSentConfig by remember { mutableStateOf(rawConfig) }
+    val state = rememberTextFieldState(rawConfig)
+    // Texts sent up that rawConfig may still echo back, so a late echo can't replace newer typing
+    val pendingEchoes = remember { ArrayDeque<String>() }
+    val currentOnConfigChange by rememberUpdatedState(onConfigChange)
 
-    val verticalScrollState = rememberScrollState()
-    val horizontalScrollState = rememberScrollState()
+    LaunchedEffect(state) {
+        snapshotFlow { state.text.toString() }
+            .drop(1)
+            .collect {
+                pendingEchoes.addLast(it)
+                currentOnConfigChange(it)
+            }
+    }
 
     LaunchedEffect(rawConfig) {
-        if (rawConfig != lastSentConfig) {
-            textFieldValue = TextFieldValue(rawConfig)
-            lastSentConfig = rawConfig
+        val echoIndex = pendingEchoes.indexOf(rawConfig)
+        if (echoIndex >= 0) {
+            repeat(echoIndex + 1) { pendingEchoes.removeFirst() }
+            return@LaunchedEffect
         }
+        if (rawConfig == state.text.toString()) return@LaunchedEffect
+        // Loaded, reformatted on save, or a live update: keep the cursor where it was
+        val selection = state.selection
+        state.edit {
+            replace(0, length, rawConfig)
+            this.selection =
+                TextRange(
+                    selection.start.coerceAtMost(rawConfig.length),
+                    selection.end.coerceAtMost(rawConfig.length),
+                )
+        }
+        pendingEchoes.clear()
     }
 
-    // Debounce changes; keyed on Unit so this observes for the composition's lifetime instead of
-    // restarting the flow collection on every keystroke.
-    LaunchedEffect(Unit) {
-        snapshotFlow { textFieldValue.text }
-            .debounce(100.milliseconds)
-            .onEach {
-                lastSentConfig = it
-                onConfigChange(it)
-            }
-            .launchIn(this)
-    }
-
+    val scrollState = rememberScrollState()
     val scrollbarStyle = appScrollbarStyle()
 
     Box(
@@ -65,18 +82,10 @@ fun ConfigEditor(
             modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).clipToBounds(),
     ) {
         BasicTextField(
-            value = textFieldValue,
-            onValueChange = { newValue ->
-                if (isEditable) {
-                    textFieldValue = newValue
-                }
-            },
+            state = state,
             modifier =
-                Modifier.fillMaxSize()
-                    .verticalScroll(verticalScrollState)
-                    .horizontalScroll(horizontalScrollState)
-                    .padding(ContentPadding)
-                    .padding(end = ScrollbarThickness, bottom = ScrollbarThickness),
+                Modifier.fillMaxSize().padding(ContentPadding).padding(end = ScrollbarThickness),
+            readOnly = !isEditable,
             textStyle =
                 TextStyle(
                     fontSize = 14.sp,
@@ -84,26 +93,14 @@ fun ConfigEditor(
                     color = MaterialTheme.colorScheme.onSurface,
                     fontFamily = FontFamily.Monospace,
                 ),
-            readOnly = !isEditable,
             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-            visualTransformation = remember(showKeys) { ConfigVisualTransformation(showKeys) },
+            outputTransformation = remember(showKeys) { ConfigOutputTransformation(showKeys) },
+            scrollState = scrollState,
         )
 
         VerticalScrollbar(
-            adapter = rememberScrollbarAdapter(verticalScrollState),
-            modifier =
-                Modifier.align(Alignment.CenterEnd)
-                    .fillMaxHeight()
-                    .padding(bottom = ScrollbarThickness),
-            style = scrollbarStyle,
-        )
-
-        HorizontalScrollbar(
-            adapter = rememberScrollbarAdapter(horizontalScrollState),
-            modifier =
-                Modifier.align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .padding(end = ScrollbarThickness),
+            adapter = rememberScrollbarAdapter(scrollState),
+            modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
             style = scrollbarStyle,
         )
     }

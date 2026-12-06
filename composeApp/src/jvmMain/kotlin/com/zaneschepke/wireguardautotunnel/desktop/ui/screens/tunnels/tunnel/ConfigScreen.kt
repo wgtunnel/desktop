@@ -19,7 +19,7 @@ import com.zaneschepke.wireguardautotunnel.desktop.ui.common.dialog.rememberRest
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.scaffold.NestedSettingsScaffold
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.components.AllowedIpsHint
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.components.ConfigEditor
-import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.components.ConfigVisualTransformation
+import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.components.ConfigOutputTransformation
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.components.ShowKeysAction
 import com.zaneschepke.wireguardautotunnel.desktop.ui.sideeffects.AppSideEffect
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.TunnelViewModel
@@ -64,7 +64,7 @@ fun ConfigScreen(viewModel: TunnelViewModel, live: Boolean) {
         showSave = !live && uiState.isDirty,
         onSave = requestApply,
         actions = {
-            if (ConfigVisualTransformation.hasSecrets(raw)) {
+            if (ConfigOutputTransformation.hasSecrets(raw)) {
                 ShowKeysAction(showKeys) { showKeys = !showKeys }
             }
         },
