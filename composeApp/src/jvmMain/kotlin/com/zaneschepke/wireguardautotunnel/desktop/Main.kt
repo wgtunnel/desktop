@@ -423,7 +423,7 @@ fun main(args: Array<String>) {
                     state = windowState,
                     minimumSize = DpSize(640.dp, 480.dp),
                     nativePopupLayers = false,
-                    nativeContextMenu = true,
+                    nativeContextMenu = false,
                 ) {
                     DisposableEffect(nucleusWindow) {
                         nucleusWindowRef = nucleusWindow
