@@ -5,7 +5,10 @@ import dev.nucleusframework.systeminfo.SystemInfo
 
 // Probing loads the GPU driver, so it runs once and off the UI thread first (see Main)
 val gpuSummary: String by lazy {
-    val gpus = SystemInfo.gpus().joinToString(", ") { it.name }.ifBlank { "Unknown" }
+    // Nucleus 3.0.3's macOS GPU probe double-releases an IOKit object, which kills the process
+    val gpus =
+        if (Platform.Current == Platform.MacOS) "Unknown"
+        else SystemInfo.gpus().joinToString(", ") { it.name }.ifBlank { "Unknown" }
     "GPU: $gpus\nRender tier: ${SystemInfo.renderTier()}"
 }
 
