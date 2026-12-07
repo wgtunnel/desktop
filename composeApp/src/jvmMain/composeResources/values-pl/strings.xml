@@ -77,6 +77,7 @@
     <string name="trusted_wifi_desc">Sieci Wi-Fi, które wyłączają tunel</string>
     <string name="primary_tunnel">Tunel domyślny</string>
     <string name="entry_tunnel">Tunel wejściowy</string>
+    <string name="exit_tunnel">Wyjdź z tunelu</string>
     <string name="entry_tunnel_desc">Wyślij ten tunel przez inny tunel.</string>
     <string name="entry_tunnel_none">Brak</string>
     <string name="entry_tunnel_none_desc">Użyj tego tunelu samodzielnie.</string>
