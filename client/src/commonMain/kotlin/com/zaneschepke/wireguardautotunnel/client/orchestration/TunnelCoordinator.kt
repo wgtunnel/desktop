@@ -25,6 +25,7 @@ import com.zaneschepke.wireguardautotunnel.client.service.TunnelService
 import com.zaneschepke.wireguardautotunnel.client.util.toBootstrapDnsModeRequest
 import com.zaneschepke.wireguardautotunnel.client.util.toDto
 import com.zaneschepke.wireguardautotunnel.client.util.toTunnelDnsConfigOrNull
+import com.zaneschepke.wireguardautotunnel.core.ipc.dto.EntryHopDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.KillSwitchConfigDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.TunnelFeaturesDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.TunnelModeDto
@@ -175,6 +176,7 @@ class TunnelCoordinator(
                 else -> TunnelModeDto.VPN
             }
 
+        val outerQuickConfig = resolveOuterQuickConfig(tunnelConfig, globalConfig, policy)
         return StartTunnelRequest(
             name = tunnelConfig.name,
             quickConfig = config.asQuickString(),
@@ -194,7 +196,19 @@ class TunnelCoordinator(
                 ),
             preferIpv6 = tunnelConfig.preferIpv6,
             ipv6RestoreEnabled = tunnelConfig.ipv6RestoreEnabled,
-            outerQuickConfig = resolveOuterQuickConfig(tunnelConfig, globalConfig, policy),
+            outerQuickConfig = outerQuickConfig,
+            entryHop =
+                outerQuickConfig
+                    ?.let {
+                        tunnelConfig.entryTunnelId?.let { id -> tunnelRepository.getById(id) }
+                    }
+                    ?.let { entry ->
+                        EntryHopDto(
+                            preferIpv6 = entry.preferIpv6,
+                            ipv6RestoreEnabled = entry.ipv6RestoreEnabled,
+                            dynamicDnsRecovery = entry.isDdnsTunnel,
+                        )
+                    },
             bootstrapDns = dnsSettings.toBootstrapDnsModeRequest(),
             // Read directly, so a restart right after saving gets the new value
             packetTtl = settingsRepository.get().packetTtl,

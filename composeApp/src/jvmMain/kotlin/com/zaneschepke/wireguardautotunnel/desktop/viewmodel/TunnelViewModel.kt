@@ -62,6 +62,9 @@ class TunnelViewModel(
                         reduce {
                             state.copy(
                                 activeConfig = it?.activeConfig ?: state.activeConfig,
+                                outerActiveConfig =
+                                    if (it != null) it.outerActiveConfig
+                                    else state.outerActiveConfig,
                                 lastStatsAtMs =
                                     it?.let { status -> state.lastStatsAtMs }
                                         ?: state.lastStatsAtMs,

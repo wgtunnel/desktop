@@ -25,6 +25,8 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.Res
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.config_actions
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.enable_amnezia_compatibility
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.enable_amnezia_compatibility_desc
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.entry_tunnel
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.exit_tunnel
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.live_configuration
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.no_active_tunnel_data
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.remove_amnezia_compatibility
@@ -95,10 +97,28 @@ fun ConfigScreen(viewModel: TunnelViewModel, live: Boolean) {
             confirmText = stringResource(Res.string.rotate_keys),
         )
     }
+    val entryRaw = if (live) uiState.outerActiveConfig?.asQuickString() else null
+    val entryName =
+        uiState.currentConfig.entryTunnelId?.let { id ->
+            uiState.userTunnels.firstOrNull { it.id == id }?.name
+        }
+    val exitHeading =
+        listOfNotNull(stringResource(Res.string.exit_tunnel), uiState.currentConfig.name)
+            .joinToString(" · ")
+    val entryHeading =
+        listOfNotNull(stringResource(Res.string.entry_tunnel), entryName).joinToString(" · ")
     val raw =
         if (live) {
-            uiState.activeConfig?.asQuickString()
-                ?: stringResource(Res.string.no_active_tunnel_data)
+            val exit =
+                uiState.activeConfig?.asQuickString()
+                    ?: stringResource(Res.string.no_active_tunnel_data)
+            if (entryRaw == null) exit
+            else
+                commentHeading(exitHeading) +
+                    exit.trimEnd() +
+                    "\n\n" +
+                    commentHeading(entryHeading) +
+                    entryRaw
         } else {
             uiState.editedConfig.quickConfig
         }
@@ -178,4 +198,9 @@ fun ConfigScreen(viewModel: TunnelViewModel, live: Boolean) {
             if (!live) AllowedIpsHint(rawConfig = raw)
         }
     }
+}
+
+private fun commentHeading(title: String): String {
+    val rule = "# " + "-".repeat(40)
+    return "$rule\n# $title\n$rule\n"
 }

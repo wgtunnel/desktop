@@ -2,6 +2,7 @@ package com.zaneschepke.wireguardautotunnel.daemon.tunnel
 
 import co.touchlab.kermit.Logger
 import com.wgtunnel.backend.Tunnel
+import com.zaneschepke.wireguardautotunnel.core.ipc.dto.EntryHopDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.TunnelFeaturesDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.request.StartTunnelRequest
 
@@ -14,7 +15,14 @@ class RunningTunnel(
     override val scriptsEnabled: Boolean,
     override val ipStrategy: Tunnel.IpStrategy,
     override val features: Set<Tunnel.Feature>,
+    private val entryHop: EntryHopDto? = null,
 ) : Tunnel {
+
+    override val entryIpStrategy: Tunnel.IpStrategy
+        get() = entryHop?.let { ipStrategyOf(it.preferIpv6, it.ipv6RestoreEnabled) } ?: ipStrategy
+
+    override val entryDynamicDnsRecovery: Boolean
+        get() = entryHop?.dynamicDnsRecovery == true
 
     override val id: Int
         get() = tunnelId
@@ -43,12 +51,7 @@ class RunningTunnel(
                     ),
                 )
             }
-            val strategy =
-                if (request.preferIpv6) {
-                    Tunnel.IpStrategy.PreferIpv6(recoveryEnabled = request.ipv6RestoreEnabled)
-                } else {
-                    Tunnel.IpStrategy.Ipv4Only
-                }
+            val strategy = ipStrategyOf(request.preferIpv6, request.ipv6RestoreEnabled)
             return RunningTunnel(
                 tunnelId = id,
                 name = request.name,
@@ -58,8 +61,13 @@ class RunningTunnel(
                 scriptsEnabled = true,
                 ipStrategy = strategy,
                 features = features,
+                entryHop = request.entryHop,
             )
         }
+
+        private fun ipStrategyOf(preferIpv6: Boolean, restore: Boolean): Tunnel.IpStrategy =
+            if (preferIpv6) Tunnel.IpStrategy.PreferIpv6(recoveryEnabled = restore)
+            else Tunnel.IpStrategy.Ipv4Only
 
         fun fromFeatures(
             id: Int,
