@@ -108,7 +108,7 @@ jobs:
           gh release delete "$TAG" --yes --cleanup-tag || true
 
       - name: Generate update YML
-        uses: NucleusFramework/Nucleus/.github/actions/generate-update-yml@v2.5.18
+        uses: NucleusFramework/Nucleus/.github/actions/generate-update-yml@v3.0.3
         with:
           artifacts-path: artifacts
           version: ${{ inputs.version }}
@@ -117,7 +117,7 @@ jobs:
       # The PAT creates the release, so its published event starts the chocolatey, winget and
       # notifications workflows. A release made with the job token would not.
       - name: Publish GitHub Release
-        uses: NucleusFramework/Nucleus/.github/actions/publish-release@v2.5.18
+        uses: NucleusFramework/Nucleus/.github/actions/publish-release@v3.0.3
         env:
           GH_TOKEN: ${{ secrets.PAT || github.token }}
         with:
