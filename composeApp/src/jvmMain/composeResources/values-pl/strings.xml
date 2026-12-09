@@ -35,6 +35,11 @@
     <string name="enable_amnezia_compatibility">Włącz zgodność z protokołem Amnezia</string>
     <string name="enable_amnezia_compatibility_desc">Dodaje pakiety śmieciowe akceptowane przez standardowe serwery WireGuard</string>
     <string name="remove_amnezia_compatibility">Usuń zgodność z protokołem Amnezia</string>
+    <string name="mimic_quic">Imituj QUIC</string>
+    <string name="mimic_dns">Imituj DNS</string>
+    <string name="mimic_sip">Imituj SIP</string>
+    <string name="mimic_stun">Imituj STUN</string>
+    <string name="mimic_desc">Wysyła pakiety, które wyglądają jak ten protokół przed każdą wymianą potwierdzeń</string>
     <string name="tunnel_state_disconnected">Rozłączono</string>
     <string name="tunnel_state_starting">Uruchamianie</string>
     <string name="tunnel_state_stopping">Zatrzymywanie</string>
@@ -260,7 +265,7 @@
     <string name="detail_recovery_attempts">Próby odzyskania</string>
     <string name="detail_recovery_attempts_desc">Ile razy bezproblemowe odzyskiwanie ponownie uruchomiło tunel. Wyświetlane po pierwszym</string>
     <string name="detail_peer">Szczegóły peera</string>
-    <string name="detail_peer_desc">Każdy peer skracał klucz publiczny, dane przesyłane i ostatnie uzgadnianie</string>
+    <string name="detail_peer_desc">Każdego z peerów skrócony klucz publiczny, przesłane dane oraz ostatnia wymiana potwierdzeń</string>
     <string name="detail_endpoint_desc">Adres serwera, z którym łączy się dany peer. Ukryty do momentu kliknięcia.</string>
     <string name="detail_proxy">Adresy serwera proxy</string>
     <string name="detail_proxy_desc">Lokalne adresy proxy SOCKS5 i HTTP w trybie proxy</string>
@@ -276,7 +281,7 @@
     <string name="seamless_recovery">Odzyskanie bezproblemowe tunelu</string>
     <string name="seamless_recovery_desc">Zachowuje ochronę podczas odzyskiwania po zmianach DDNS, przełącznikach sieci i problemach z NAT</string>
     <string name="recovery_bounce_delay">Opóźnienie odzyskania bezproblemowego</string>
-    <string name="recovery_bounce_delay_desc">Próg niepowodzenia uzgadniania przed wyzwalaniem odzyskania bezproblemowego</string>
+    <string name="recovery_bounce_delay_desc">Próg niepowodzenia wymiany potwierdzeń przed wyzwalaniem odzyskania bezproblemowego</string>
     <string name="encrypted_dns">Zaszyfrowany DNS</string>
     <string name="split_dns">Podzielony DNS</string>
     <string name="system_dns_only">Tylko systemowy DNS</string>
@@ -296,6 +301,7 @@
     <string name="split_suffix_target_tunnel">Tunelowy DNS</string>
     <string name="split_suffix_target_desc_system">Sufiksy domen kierowane są do systemowego DNS. Wszystkie inne zapytania korzystają z tunelowego DNS.</string>
     <string name="split_suffix_target_desc_tunnel">Sufiksy domen kierowane są do tunelowego DNS. Wszystkie inne zapytania korzystają z systemowego DNS.</string>
+    <string name="split_suffix_target_with_search_domains">%1$s, plus domeny wyszukiwania tunelu</string>
     <string name="transit_dns_policy">Żądania tranzytowe DNS</string>
     <string name="transit_dns_policy_desc">Jak obsługiwać zwykłe zapytania DNS wysyłane do serwera innego niż serwery DNS tunelu</string>
     <string name="transit_dns_redirect">Przekieruj</string>
@@ -395,7 +401,7 @@
     <string name="http_proxy_protected_lowercase_template">serwer proxy http: %1$s (zabezpieczony hasłami)</string>
     <string name="unknown">nieznane</string>
     <string name="peer_template">peer: %1$s</string>
-    <string name="last_handshake_template">ostatnie uzgadnianie: %1$s</string>
+    <string name="last_handshake_template">ostatnia wymiana potwierdzeń: %1$s</string>
     <string name="endpoint_lowercase_template">punkt końcowy: %1$s</string>
     <string name="statistics">Statystyka</string>
     <string name="live_tunnel_statistics">Statystyka aktywnego tunelu</string>
