@@ -33,6 +33,11 @@
     <string name="enable_amnezia_compatibility">Enable Amnezia compatibility</string>
     <string name="enable_amnezia_compatibility_desc">Adds junk packets that standard WireGuard servers accept</string>
     <string name="remove_amnezia_compatibility">Remove Amnezia compatibility</string>
+    <string name="mimic_quic">Mimic QUIC</string>
+    <string name="mimic_dns">Mimic DNS</string>
+    <string name="mimic_sip">Mimic SIP</string>
+    <string name="mimic_stun">Mimic STUN</string>
+    <string name="mimic_desc">Sends packets that look like this protocol before each handshake</string>
     <string name="tunnel_state_disconnected">Disconnected</string>
     <string name="tunnel_state_starting">Starting</string>
     <string name="tunnel_state_stopping">Stopping</string>
@@ -332,6 +337,7 @@
     <string name="split_suffix_target_tunnel">Tunnel DNS</string>
     <string name="split_suffix_target_desc_system">Domain suffixes routed to system DNS. All other queries use tunnel DNS.</string>
     <string name="split_suffix_target_desc_tunnel">Domain suffixes routed to tunnel DNS. All other queries use system DNS.</string>
+    <string name="split_suffix_target_with_search_domains">%1$s, plus the tunnel's search domains</string>
     <string name="transit_dns_policy">Transit DNS requests</string>
     <string name="transit_dns_policy_desc">How to handle plain DNS request sent to a server different from the tunnel DNS servers</string>
     <string name="transit_dns_redirect">Redirect</string>

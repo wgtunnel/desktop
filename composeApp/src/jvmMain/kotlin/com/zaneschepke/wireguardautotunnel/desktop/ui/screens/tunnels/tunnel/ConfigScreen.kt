@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -23,13 +22,10 @@ import androidx.compose.ui.platform.LocalClipboard
 import com.dokar.sonner.Toast
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.Res
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.config_actions
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.enable_amnezia_compatibility
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.enable_amnezia_compatibility_desc
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.entry_tunnel
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.exit_tunnel
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.live_configuration
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.no_active_tunnel_data
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.remove_amnezia_compatibility
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.rotate_keys
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.rotate_keys_confirm
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.rotate_keys_desc
@@ -46,6 +42,7 @@ import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.com
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.components.ConfigOutputTransformation
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.components.EditableTunnelTitle
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.components.ShowKeysAction
+import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.components.amneziaToolOptions
 import com.zaneschepke.wireguardautotunnel.desktop.ui.sideeffects.AppSideEffect
 import com.zaneschepke.wireguardautotunnel.desktop.util.ConfigActions
 import com.zaneschepke.wireguardautotunnel.desktop.util.toClipEntry
@@ -136,7 +133,7 @@ fun ConfigScreen(viewModel: TunnelViewModel, live: Boolean) {
             if (ConfigOutputTransformation.hasSecrets(raw)) {
                 ShowKeysAction(showKeys) { showKeys = !showKeys }
             }
-            // Hidden while the text doesn't parse, since both actions rewrite it
+            // Hidden while the text doesn't parse, since every action rewrites it
             val compatibilitySet =
                 if (live) null else remember(raw) { ConfigActions.isAmneziaCompatibilitySet(raw) }
             if (compatibilitySet != null) {
@@ -163,25 +160,18 @@ fun ConfigScreen(viewModel: TunnelViewModel, live: Boolean) {
                                     },
                                     description = stringResource(Res.string.rotate_keys_desc),
                                 ),
-                                PickerOption(
-                                    Icons.Outlined.Shield,
-                                    stringResource(
-                                        if (compatibilitySet)
-                                            Res.string.remove_amnezia_compatibility
-                                        else Res.string.enable_amnezia_compatibility,
-                                    ),
-                                    {
+                            ) +
+                                amneziaToolOptions(
+                                    compatibilitySet = compatibilitySet,
+                                    onToggleCompatibility = {
                                         showActions = false
                                         viewModel.onToggleAmneziaCompatibility()
                                     },
-                                    description =
-                                        if (compatibilitySet) null
-                                        else
-                                            stringResource(
-                                                Res.string.enable_amnezia_compatibility_desc,
-                                            ),
+                                    onMimic = {
+                                        showActions = false
+                                        viewModel.onMimic(it)
+                                    },
                                 ),
-                            ),
                     )
                 }
             }

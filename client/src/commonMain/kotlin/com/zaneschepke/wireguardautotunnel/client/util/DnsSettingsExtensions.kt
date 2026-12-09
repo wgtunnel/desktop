@@ -1,9 +1,11 @@
 package com.zaneschepke.wireguardautotunnel.client.util
 
 import com.wgtunnel.backend.exception.BackendException
+import com.wgtunnel.backend.model.dns.DnsSplitMode
 import com.wgtunnel.backend.model.dns.TunnelDnsConfig
 import com.wgtunnel.backend.util.DnsHostUtils
 import com.wgtunnel.backend.util.parseDnsServersOnly
+import com.wgtunnel.backend.util.searchDomainSuffixes
 import com.wgtunnel.parser.Config
 import com.zaneschepke.wireguardautotunnel.client.domain.enums.BootstrapDnsProtocol
 import com.zaneschepke.wireguardautotunnel.client.domain.enums.TunnelDnsMode
@@ -80,13 +82,26 @@ fun DnsSettings.toTunnelDnsConfigOrNull(config: Config): TunnelDnsConfig? {
         }
         TunnelDnsMode.Split -> {
             val (transport, host, endpoints) = splitUpstream()
+            val splitMode = splitSuffixTarget.toCore()
+            // Names under the tunnel's search domains belong to the far network, so they go to
+            // its DNS servers when the suffixes are routed there.
+            val usesTunnelServers =
+                tunnelDnsProtocol == TunnelDnsProtocol.Plain && useTunnelDnsServersInSplit
+            val suffixes =
+                if (usesTunnelServers && splitMode == DnsSplitMode.TUNNEL) {
+                    (parseSuffixes() + config.searchDomainSuffixes()).distinctBy {
+                        it.lowercase().trim('.')
+                    }
+                } else {
+                    parseSuffixes()
+                }
             TunnelDnsConfig(
                 defaultTransport = transport,
-                localSuffixes = parseSuffixes(),
+                localSuffixes = suffixes,
                 upstream = endpoints,
                 serverName = host,
                 foreignDnsPolicy = transitDnsPolicy.toCore(),
-                splitMode = splitSuffixTarget.toCore(),
+                splitMode = splitMode,
             )
         }
     }
