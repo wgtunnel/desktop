@@ -1,12 +1,8 @@
 package com.zaneschepke.wireguardautotunnel.desktop.ui.theme
 
-import androidx.compose.foundation.DefaultContextMenuRepresentation
-import androidx.compose.foundation.LocalContextMenuRepresentation
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import com.materialkolor.PaletteStyle
 import com.materialkolor.ktx.animateColorScheme
@@ -71,22 +67,8 @@ fun WGTunnelTheme(
     MaterialTheme(
         colorScheme = animateColorScheme(colorScheme),
         typography = InterTypography(),
-    ) {
-        // Themes Compose's context menus to match the app
-        val colors = MaterialTheme.colorScheme
-        val contextMenu =
-            remember(colors.surfaceContainer, colors.onSurface) {
-                DefaultContextMenuRepresentation(
-                    backgroundColor = colors.surfaceContainer,
-                    textColor = colors.onSurface,
-                    itemHoverColor = colors.onSurface.copy(alpha = 0.08f),
-                )
-            }
-        CompositionLocalProvider(
-            LocalContextMenuRepresentation provides contextMenu,
-            content = content,
-        )
-    }
+        content = content,
+    )
 }
 
 private fun AccentStyle.toPaletteStyle(): PaletteStyle =
