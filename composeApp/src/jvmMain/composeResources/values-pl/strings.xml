@@ -380,7 +380,6 @@
     <string name="dns_error_invalid_host">Host nie może być pusty</string>
     <string name="dns_error_invalid_port">Port musi być pomiędzy 1 a 65535</string>
     <string name="dns_error_invalid_ip_or_host">Nieprawidłowy adres IP lub nazwa hosta</string>
-    <string name="no_tunnels_click_add">Nie dodano jeszcze tuneli! Kliknij symbol +, aby dodać tunel.</string>
     <string name="delete_selected_tunnels">Czy na pewno chcesz usunąć wybrane tunele?</string>
     <string name="export">Eksportuj</string>
     <string name="select_tunnels">Wybierz</string>

@@ -449,7 +449,9 @@
     <string name="dns_error_invalid_host">Host cannot be empty</string>
     <string name="dns_error_invalid_port">Port must be between 1 and 65535</string>
     <string name="dns_error_invalid_ip_or_host">Invalid IP address or hostname</string>
-    <string name="no_tunnels_click_add">No tunnels added yet! Click the + symbol to add a tunnel.</string>
+    <string name="no_tunnels_title">No tunnels yet</string>
+    <string name="getting_started_client_hint">WG Tunnel doesn't provide VPN servers. Add a WireGuard config from your VPN provider or your own server.</string>
+    <string name="getting_started_guide">Getting started guide</string>
     <string name="delete_selected_tunnels">Are you sure you want to delete the selected tunnels?</string>
     <string name="export">Export</string>
     <string name="select_tunnels">Select</string>

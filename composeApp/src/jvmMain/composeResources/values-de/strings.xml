@@ -323,7 +323,6 @@
     <string name="dns_error_invalid_host">Host darf nicht leer sein</string>
     <string name="dns_error_invalid_port">Port muss zwischen 1 und 65535 liegen</string>
     <string name="dns_error_invalid_ip_or_host">Ungültige IP-Adresse oder Hostname</string>
-    <string name="no_tunnels_click_add">Noch keine Tunnel hinzugefügt! Klicke auf das + Symbol, um einen Tunnel hinzuzufügen.</string>
     <string name="delete_selected_tunnels">Bist du sicher, dass du die ausgewählten Tunnel löschen möchtest?</string>
     <string name="export">Exportieren</string>
     <string name="select_tunnels">Auswählen</string>

@@ -341,7 +341,6 @@ Wi-Fi</string>
     <string name="dns_error_invalid_host">主机不能为空</string>
     <string name="dns_error_invalid_port">端口必须在 1 到 65535 之间</string>
     <string name="dns_error_invalid_ip_or_host">IP 地址或主机名无效</string>
-    <string name="no_tunnels_click_add">尚未添加隧道！点击 + 符号来添加隧道。</string>
     <string name="delete_selected_tunnels">您确定要删除所选的隧道吗？</string>
     <string name="export">导出</string>
     <string name="select_tunnels">选择</string>

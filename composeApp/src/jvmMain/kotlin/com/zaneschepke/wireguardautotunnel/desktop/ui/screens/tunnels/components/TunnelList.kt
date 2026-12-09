@@ -1,7 +1,9 @@
 package com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.components
 
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.*
+import androidx.compose.foundation.ContextMenuArea
+import androidx.compose.foundation.VerticalScrollbar
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.FolderOpen
@@ -23,20 +26,25 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.isCtrlPressed
-import androidx.compose.ui.input.key.isMetaPressed
-import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.input.pointer.*
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.isCtrlPressed
+import androidx.compose.ui.input.pointer.isMetaPressed
+import androidx.compose.ui.input.pointer.isShiftPressed
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -57,7 +65,6 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.export
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.group_active_count
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.group_tunnel_count
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.move_to_group
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.no_tunnels_click_add
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.rename
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.rename_group
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.select_tunnels
@@ -66,6 +73,7 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.via_en
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.LocalNavController
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.button.SurfaceRow
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.button.SwitchWithDivider
+import com.zaneschepke.wireguardautotunnel.desktop.ui.common.menu.PickerOption
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.scroll.ScrollbarThickness
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.scroll.appScrollbarStyle
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.textbox.InlineRenameField
@@ -83,8 +91,6 @@ import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
 @OptIn(
-    ExperimentalFoundationApi::class,
-    ExperimentalComposeUiApi::class,
     ExperimentalMaterial3Api::class,
 )
 @Composable
@@ -105,6 +111,7 @@ fun TunnelList(
     onRenameTunnel: (Long, String) -> Unit,
     onMoveToGroup: (List<TunnelConfig>) -> Unit,
     onUngroup: (List<TunnelConfig>) -> Unit,
+    addOptions: List<PickerOption>,
     modifier: Modifier = Modifier,
 ) {
     val navController = LocalNavController.current
@@ -175,12 +182,7 @@ fun TunnelList(
         ) {
             if (uiState.tunnelItems.isEmpty() && uiState.groups.isEmpty()) {
                 item {
-                    Box(
-                        modifier = Modifier.fillMaxSize().padding(top = 80.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(stringResource(Res.string.no_tunnels_click_add))
-                    }
+                    GettingStartedSection(addOptions, modifier = Modifier.fillParentMaxSize())
                 }
                 return@LazyColumn
             }
