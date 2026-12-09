@@ -382,6 +382,7 @@
     <string name="show_password">Pokaż hasło</string>
     <string name="hide_password">Ukryj hasło</string>
     <string name="no_logs_yet">Brak dzienników</string>
+    <string name="logs_empty_hint">Dzienniki pojawiają się tutaj podczas lokalnego logowania.</string>
     <string name="add_a_tunnel">Dodaj tunel</string>
     <string name="select_all">Wybierz wszystkie</string>
     <string name="colors">Kolory</string>
@@ -413,7 +414,9 @@
     <string name="dns_error_invalid_host">Host nie może być pusty</string>
     <string name="dns_error_invalid_port">Port musi być pomiędzy 1 a 65535</string>
     <string name="dns_error_invalid_ip_or_host">Nieprawidłowy adres IP lub nazwa hosta</string>
-    <string name="no_tunnels_click_add">Nie dodano jeszcze tuneli! Kliknij symbol +, aby dodać tunel.</string>
+    <string name="no_tunnels_title">Nie ma jeszcze tuneli</string>
+    <string name="getting_started_client_hint">Tunel WG nie zapewnia serwerów VPN. Dodaj konfigurację WireGuard od dostawcy VPN lub własnego serwera.</string>
+    <string name="getting_started_guide">Przewodnik wprowadzający</string>
     <string name="delete_selected_tunnels">Czy na pewno chcesz usunąć wybrane tunele?</string>
     <string name="export">Eksportuj</string>
     <string name="select_tunnels">Wybierz</string>
