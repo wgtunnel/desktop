@@ -156,6 +156,34 @@ fun TunnelsScreen(viewModel: TunnelsViewModel = koinViewModel()) {
         }
     }
 
+    val addOptions =
+        listOf(
+            PickerOption(
+                Icons.Outlined.FileOpen,
+                stringResource(Res.string.import_from_file),
+                {
+                    showAddMenu = false
+                    importFromFiles()
+                },
+            ),
+            PickerOption(
+                Icons.Outlined.ContentPaste,
+                stringResource(Res.string.import_from_clipboard),
+                {
+                    showAddMenu = false
+                    importFromClipboard()
+                },
+            ),
+            PickerOption(
+                Icons.Outlined.Edit,
+                stringResource(Res.string.create_from_scratch),
+                {
+                    showAddMenu = false
+                    viewModel.onCreateFromScratch()
+                },
+            ),
+        )
+
     Scaffold(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
         topBar = {
@@ -176,33 +204,7 @@ fun TunnelsScreen(viewModel: TunnelsViewModel = koinViewModel()) {
                             OptionPickerMenu(
                                 expanded = showAddMenu,
                                 onDismiss = { showAddMenu = false },
-                                options =
-                                    listOf(
-                                        PickerOption(
-                                            Icons.Outlined.FileOpen,
-                                            stringResource(Res.string.import_from_file),
-                                            {
-                                                showAddMenu = false
-                                                importFromFiles()
-                                            },
-                                        ),
-                                        PickerOption(
-                                            Icons.Outlined.ContentPaste,
-                                            stringResource(Res.string.import_from_clipboard),
-                                            {
-                                                showAddMenu = false
-                                                importFromClipboard()
-                                            },
-                                        ),
-                                        PickerOption(
-                                            Icons.Outlined.Edit,
-                                            stringResource(Res.string.create_from_scratch),
-                                            {
-                                                showAddMenu = false
-                                                viewModel.onCreateFromScratch()
-                                            },
-                                        ),
-                                    ),
+                                options = addOptions,
                             )
                         }
                         return@TopAppBar
@@ -275,6 +277,7 @@ fun TunnelsScreen(viewModel: TunnelsViewModel = koinViewModel()) {
                 onRenameTunnel = viewModel::onRenameTunnel,
                 onMoveToGroup = { moveTargets = it },
                 onUngroup = viewModel::onUngroupTunnels,
+                addOptions = addOptions,
             )
         }
     }

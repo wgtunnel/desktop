@@ -76,7 +76,7 @@ jobs:
           mkdir -p /home/runner
           ln -sfn /__w /home/runner/work
 
-      - uses: NucleusFramework/Nucleus/.github/actions/setup-nucleus@v3.0.3
+      - uses: NucleusFramework/Nucleus/.github/actions/setup-nucleus@v3.0.4
         with:
           java-version: "25"
           packaging-tools: "true"

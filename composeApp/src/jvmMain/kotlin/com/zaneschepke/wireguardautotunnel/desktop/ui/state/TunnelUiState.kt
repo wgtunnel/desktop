@@ -9,6 +9,7 @@ data class TunnelUiState(
     val currentConfig: TunnelConfig = TunnelConfig.Empty,
     val userTunnels: List<TunnelConfig> = emptyList(),
     val activeConfig: ActiveConfig? = null,
+    val outerActiveConfig: ActiveConfig? = null,
     val lastStatsAtMs: Long = 0L,
     val isDirty: Boolean = false,
 ) {

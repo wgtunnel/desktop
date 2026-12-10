@@ -1,5 +1,6 @@
 package com.zaneschepke.wireguardautotunnel.core.ipc.dto.request
 
+import com.zaneschepke.wireguardautotunnel.core.ipc.dto.EntryHopDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.KillSwitchConfigDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.ProxyConfigDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.TunnelDnsConfigDto
@@ -19,6 +20,8 @@ data class StartTunnelRequest(
     val preferIpv6: Boolean = false,
     val ipv6RestoreEnabled: Boolean = false,
     val outerQuickConfig: String? = null,
+    // Settings of the tunnel in outerQuickConfig. Null follows this tunnel's.
+    val entryHop: EntryHopDto? = null,
     // Global peer resolution DNS. Null leaves the daemon's current mode unchanged.
     val bootstrapDns: BootstrapDnsModeRequest? = null,
     // Applies to this and later starts. Null is the system default.

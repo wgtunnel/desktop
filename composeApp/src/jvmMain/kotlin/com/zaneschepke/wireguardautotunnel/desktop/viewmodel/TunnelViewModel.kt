@@ -2,6 +2,7 @@ package com.zaneschepke.wireguardautotunnel.desktop.viewmodel
 
 import androidx.lifecycle.ViewModel
 import com.dokar.sonner.ToastType
+import com.wgtunnel.parser.AmneziaPresets.Mimic
 import com.wgtunnel.parser.Config
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.TunnelRepository
 import com.zaneschepke.wireguardautotunnel.client.orchestration.TunnelCoordinator
@@ -62,6 +63,9 @@ class TunnelViewModel(
                         reduce {
                             state.copy(
                                 activeConfig = it?.activeConfig ?: state.activeConfig,
+                                outerActiveConfig =
+                                    if (it != null) it.outerActiveConfig
+                                    else state.outerActiveConfig,
                                 lastStatsAtMs =
                                     it?.let { status -> state.lastStatsAtMs }
                                         ?: state.lastStatsAtMs,
@@ -97,6 +101,14 @@ class TunnelViewModel(
 
     fun onToggleAmneziaCompatibility() = intent {
         runCatching { ConfigActions.toggleAmneziaCompatibility(state.editedConfig.quickConfig) }
+            .onSuccess { onConfigUpdate(it) }
+            .onFailure {
+                postSideEffect(AppSideEffect.Toast(it.toConfigErrorMessage(), ToastType.Error))
+            }
+    }
+
+    fun onMimic(mimic: Mimic) = intent {
+        runCatching { ConfigActions.applyMimic(state.editedConfig.quickConfig, mimic) }
             .onSuccess { onConfigUpdate(it) }
             .onFailure {
                 postSideEffect(AppSideEffect.Toast(it.toConfigErrorMessage(), ToastType.Error))

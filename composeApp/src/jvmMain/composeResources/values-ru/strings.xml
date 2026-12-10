@@ -323,7 +323,6 @@
     <string name="dns_error_invalid_host">Хост не может быть пустым</string>
     <string name="dns_error_invalid_port">Номер порта должен быть в диапазоне от 1 до 65535</string>
     <string name="dns_error_invalid_ip_or_host">Неправильный IP-адрес или имя хоста</string>
-    <string name="no_tunnels_click_add">Туннели ещё не добавлены! Нажмите символ +, чтобы добавить туннель.</string>
     <string name="delete_selected_tunnels">Вы уверены, что хотите удалить выбранные туннели?</string>
     <string name="export">Экспортировать</string>
     <string name="select_tunnels">Выбор</string>

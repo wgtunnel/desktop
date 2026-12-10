@@ -335,7 +335,6 @@
     <string name="dns_error_invalid_host">L'host non può essere vuoto</string>
     <string name="dns_error_invalid_port">La porta deve essere compresa tra 1 e 65535</string>
     <string name="dns_error_invalid_ip_or_host">Indirizzo IP o nome host non valido</string>
-    <string name="no_tunnels_click_add">Non hai ancora aggiunto nessun tunnel! Fai clic sul simbolo + per aggiungerne uno.</string>
     <string name="delete_selected_tunnels">Vuoi davvero eliminare i tunnel selezionati?</string>
     <string name="export">Esporta</string>
     <string name="select_tunnels">Seleziona</string>

@@ -1,0 +1,7 @@
+What's new:
+- Bugfix for the app crashing on launch on macOS
+- Bugfix for right-click menu actions not working on Windows
+- Multihop: the entry tunnel's live config is now shown, and it recovers with its own settings
+- Encrypted tunnel DNS now works on slow, high-latency links like satellite
+- macOS: IPv6 hostnames now resolve with an IPv6-only full tunnel on networks without IPv6
+- Various fixes and dependency updates

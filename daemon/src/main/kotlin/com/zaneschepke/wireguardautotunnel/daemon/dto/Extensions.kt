@@ -173,6 +173,7 @@ fun ActiveTunnel.toDto(id: Int): TunnelStatus {
         state = transportState.toDto(bootstrapState),
         mode = mode.toDto(),
         activeConfig = activeConfig?.withoutSecrets(),
+        outerActiveConfig = outerActiveConfig?.withoutSecrets(),
         activeProxyConfig = activeProxyConfig?.withoutSecrets(),
         recoveryAttempts = recoveryAttempts,
         uptime = uptime,

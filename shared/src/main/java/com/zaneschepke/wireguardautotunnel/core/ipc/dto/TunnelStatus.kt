@@ -10,6 +10,8 @@ data class TunnelStatus(
     val state: TunnelState,
     val mode: BackendMode = BackendMode.UNKNOWN,
     val activeConfig: ActiveConfig? = null,
+    // A multihop entry's live config and stats
+    val outerActiveConfig: ActiveConfig? = null,
     val recoveryAttempts: Int = 0,
     val uptime: Long? = null,
     val activeProxyConfig: ProxyConfigDto? = null,

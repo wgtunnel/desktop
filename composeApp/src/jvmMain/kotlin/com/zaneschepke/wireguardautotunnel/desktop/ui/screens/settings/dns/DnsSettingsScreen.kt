@@ -51,6 +51,7 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.sdk
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.select
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.split_suffix_target
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.split_suffix_target_sheet_desc
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.split_suffix_target_with_search_domains
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.transit_dns_policy
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.transit_dns_policy_desc
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_dns
@@ -399,8 +400,24 @@ fun DnsSettingsScreen(viewModel: DnsViewModel = koinViewModel()) {
                                         },
                                         title = stringResource(Res.string.split_suffix_target),
                                         description = {
+                                            val dns = uiState.draft
+                                            val target = dns.splitSuffixTarget.asLabel()
                                             DescriptionText(
-                                                uiState.draft.splitSuffixTarget.asLabel(),
+                                                if (
+                                                    dns.splitSuffixTarget ==
+                                                        SplitDnsSuffixTarget.Tunnel &&
+                                                        dns.tunnelDnsProtocol ==
+                                                            TunnelDnsProtocol.Plain &&
+                                                        dns.useTunnelDnsServersInSplit
+                                                ) {
+                                                    stringResource(
+                                                        Res.string
+                                                            .split_suffix_target_with_search_domains,
+                                                        target,
+                                                    )
+                                                } else {
+                                                    target
+                                                },
                                             )
                                         },
                                         onClick = { showSplitSuffixMenu = true },

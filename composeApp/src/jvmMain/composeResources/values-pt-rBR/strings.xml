@@ -335,7 +335,6 @@
     <string name="dns_error_invalid_host">O host não pode estar vazio</string>
     <string name="dns_error_invalid_port">A porta deve estar entre 1 e 65535</string>
     <string name="dns_error_invalid_ip_or_host">Endereço IP ou nome de host inválido</string>
-    <string name="no_tunnels_click_add">Nenhum túnel adicionado ainda! Clique no símbolo + para adicionar um túnel.</string>
     <string name="delete_selected_tunnels">Tem certeza de que deseja excluir os túneis selecionados?</string>
     <string name="export">Exportar</string>
     <string name="select_tunnels">Selecionar</string>

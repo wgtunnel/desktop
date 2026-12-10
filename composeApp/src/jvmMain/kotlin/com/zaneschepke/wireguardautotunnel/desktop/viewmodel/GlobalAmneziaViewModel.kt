@@ -2,6 +2,7 @@ package com.zaneschepke.wireguardautotunnel.desktop.viewmodel
 
 import androidx.lifecycle.ViewModel
 import com.dokar.sonner.ToastType
+import com.wgtunnel.parser.AmneziaPresets.Mimic
 import com.wgtunnel.parser.Config
 import com.wgtunnel.parser.ConfigQuickInclude
 import com.wgtunnel.parser.ConfigReconciler
@@ -12,6 +13,7 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.Res
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.config_changes_saved
 import com.zaneschepke.wireguardautotunnel.desktop.ui.sideeffects.AppSideEffect
 import com.zaneschepke.wireguardautotunnel.desktop.ui.state.GlobalAmneziaUiState
+import com.zaneschepke.wireguardautotunnel.desktop.util.ConfigActions
 import com.zaneschepke.wireguardautotunnel.desktop.util.toConfigErrorMessage
 import kotlinx.coroutines.flow.combine
 import org.jetbrains.compose.resources.getString
@@ -68,6 +70,20 @@ class GlobalAmneziaViewModel(
     }
 
     fun onEditorChange(text: String) = intent { reduce { state.copy(editorText = text) } }
+
+    fun onToggleAmneziaCompatibility() = editText {
+        ConfigActions.toggleAmneziaCompatibility(it, amneziaOnly = true)
+    }
+
+    fun onMimic(mimic: Mimic) = editText { ConfigActions.applyMimic(it, mimic, amneziaOnly = true) }
+
+    private fun editText(transform: (String) -> String) = intent {
+        runCatching { transform(state.editorText) }
+            .onSuccess { reduce { state.copy(editorText = it) } }
+            .onFailure {
+                postSideEffect(AppSideEffect.Toast(it.toConfigErrorMessage(), ToastType.Error))
+            }
+    }
 
     fun saveChanges() = intent {
         val reconciled = runCatching {
