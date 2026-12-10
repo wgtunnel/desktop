@@ -20,6 +20,8 @@ object EarlyKillSwitch {
      * @return the config now enforced, or null when the kill switch should stay off.
      */
     suspend fun apply(cache: DaemonCacheRepository): KillSwitchConfigDto? {
+        // Before any rule is added, so on Windows each one is kept through a reboot from the start
+        DesktopFirewall.setAcrossReboot(cache.getKillSwitchRestore())
         val leftover = DesktopFirewall.hasLeftoverRules()
         val enabled = cache.getKillSwitchEnabled()
         val config = cache.getKillSwitchConfig()

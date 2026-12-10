@@ -77,6 +77,9 @@ fun Route.daemonRoutes(
         val request = call.receive<FlagRequest>()
         log.d { "Updating restore kill switch to ${request.value}" }
         daemonCacheRepository.updateKillSwitchRestore(request.value)
+        if (!DesktopFirewall.setAcrossReboot(request.value)) {
+            log.w { "Couldn't update kill switch rules for restore on boot" }
+        }
         log.d { "Successfully updated restore kill switch to ${request.value}" }
         call.respond(HttpStatusCode.OK, "Kill switch restore updated to ${request.value}")
     }

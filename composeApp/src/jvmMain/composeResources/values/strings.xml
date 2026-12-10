@@ -69,7 +69,7 @@
     <string name="cancel">Cancel</string>
     <string name="unknown_error">Unknown error occurred</string>
     <string name="tunnel_on_wifi">Tunnel on Wi-Fi</string>
-    <string name="my_email" translatable="false">support@zaneschepke.com</string>
+    <string name="my_email" translatable="false">support@wgtunnel.com</string>
     <string name="email_subject">WG Tunnel Support</string>
     <string name="docs_description">Read the docs</string>
     <string name="email_description">Send me an email</string>
