@@ -1,0 +1,10 @@
+What's new:
+- Protocol mimic options for Amnezia tunnels in the config editor actions
+- Tunnels without an MTU now size it from the network, and single-hop tunnels follow it as it changes
+- Multihop sizes the entry tunnel to what the network carries on tunnel start and shrinks the exit to fit
+- New empty tunnels and logs screens, with a quick add button and a getting started guide link
+- Bugfix for tunnels never starting when the DNS line included a search domain
+- Windows: Bugfix for adapter routes after an MTU change
+- macOS: AAAA lookups now resolve through tunnels that route IPv6
+- macOS: the Wi-Fi name is detected again after automatically rejoining a network
+- Translation updates and various other fixes and improvements
