@@ -9,7 +9,7 @@
     <string name="expand_rail">Rozwiń szynę</string>
     <string name="failed_to_read_conf_file">Nie udało się odczytać pliku .conf</string>
     <string name="failed_to_read_zip_archive">Nie udało się odczytać archiwum .zip</string>
-    <string name="only_conf_or_zip_supported">Tylko pliki '.conf' lub '.zip' obsługiwane</string>
+    <string name="only_conf_or_zip_supported">Tylko pliki \'.conf\' lub \'.zip\' obsługiwane</string>
     <plurals name="import_failed_summary">
         <item quantity="one">%1$d konfiguracja nie została zaimportowana</item>
         <item quantity="few">%1$d konfiguracje nie zostały zaimportowane</item>
@@ -24,14 +24,15 @@
     <string name="clipboard">Schowek</string>
     <string name="create_from_scratch">Utwórz od nowa</string>
     <string name="new_tunnel_name">Nowy tunel</string>
-    <string name="new_tunnel_created">Tunel utworzony. Podaj szczegóły swojego serwera i dodaj ten klucz publiczny do serwera.</string>
+    <string name="new_tunnel_created">Tunel utworzony. Wypełnij dane swojego serwera i dodaj klucz publiczny wyświetlony pod konfiguracją swojego serwera.</string>
     <string name="copy_public_key">Skopiuj klucz publiczny</string>
     <string name="config_actions">Czynności konfiguracji</string>
     <string name="rename">Zmień nazwę</string>
     <string name="rotate_keys">Rotuj klucze</string>
     <string name="rotate_keys_desc">Generuje nową parę kluczy dla tego tunelu</string>
     <string name="rotate_keys_confirm">Wygenerować nowy klucz prywatny? Tunel przestaje się łączyć, dopóki serwer nie ma nowego klucza publicznego.</string>
-    <string name="keys_rotated">Wygenerowano nowe klucze. Dodaj ten klucz publiczny do swojego serwera, a następnie zapisz go.</string>
+    <string name="public_key_hint">Klucz publiczny: %1$s</string>
+    <string name="public_key_copied">Klucz publiczny skopiowany</string>
     <string name="enable_amnezia_compatibility">Włącz zgodność z protokołem Amnezia</string>
     <string name="enable_amnezia_compatibility_desc">Dodaje pakiety śmieciowe akceptowane przez standardowe serwery WireGuard</string>
     <string name="remove_amnezia_compatibility">Usuń zgodność z protokołem Amnezia</string>
@@ -95,7 +96,7 @@
     <string name="donate_action">Wspomóż</string>
     <string name="donation_prompt_message">Dziękujemy za korzystanie z Tunnela WG! Jeśli jesteś w stanie pomóc, rozważ wsparcie projektu, aby utrzymać go za darmo i ulepszyć.</string>
     <string name="local_logging">Monitor dzienników lokalnych</string>
-    <string name="stop_on_no_internet">Zatrzymaj bez Internetu</string>
+    <string name="stop_on_no_internet">Zatrzymaj, gdy nie ma Internetu</string>
     <string name="stop">Zatrzymaj</string>
     <string name="auto_tunnel">Autotunel</string>
     <string name="save">Zapisz</string>
