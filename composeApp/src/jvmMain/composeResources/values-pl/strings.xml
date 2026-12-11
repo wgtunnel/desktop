@@ -95,7 +95,7 @@
     <string name="donate_action">Wspomóż</string>
     <string name="donation_prompt_message">Dziękujemy za korzystanie z Tunnela WG! Jeśli jesteś w stanie pomóc, rozważ wsparcie projektu, aby utrzymać go za darmo i ulepszyć.</string>
     <string name="local_logging">Monitor dzienników lokalnych</string>
-    <string name="stop_on_no_internet">Zatrzymaj bez Internetu</string>
+    <string name="stop_on_no_internet">Zatrzymaj, gdy nie ma Internetu</string>
     <string name="stop">Zatrzymaj</string>
     <string name="auto_tunnel">Autotunel</string>
     <string name="save">Zapisz</string>
