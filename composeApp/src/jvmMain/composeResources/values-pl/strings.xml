@@ -24,14 +24,15 @@
     <string name="clipboard">Schowek</string>
     <string name="create_from_scratch">Utwórz od nowa</string>
     <string name="new_tunnel_name">Nowy tunel</string>
-    <string name="new_tunnel_created">Tunel utworzony. Podaj szczegóły swojego serwera i dodaj ten klucz publiczny do serwera.</string>
+    <string name="new_tunnel_created">Tunel utworzony. Wypełnij dane swojego serwera i dodaj klucz publiczny wyświetlony pod konfiguracją swojego serwera.</string>
     <string name="copy_public_key">Skopiuj klucz publiczny</string>
     <string name="config_actions">Czynności konfiguracji</string>
     <string name="rename">Zmień nazwę</string>
     <string name="rotate_keys">Rotuj klucze</string>
     <string name="rotate_keys_desc">Generuje nową parę kluczy dla tego tunelu</string>
     <string name="rotate_keys_confirm">Wygenerować nowy klucz prywatny? Tunel przestaje się łączyć, dopóki serwer nie ma nowego klucza publicznego.</string>
-    <string name="keys_rotated">Wygenerowano nowe klucze. Dodaj ten klucz publiczny do swojego serwera, a następnie zapisz go.</string>
+    <string name="public_key_hint">Klucz publiczny: %1$s</string>
+    <string name="public_key_copied">Klucz publiczny skopiowany</string>
     <string name="enable_amnezia_compatibility">Włącz zgodność z protokołem Amnezia</string>
     <string name="enable_amnezia_compatibility_desc">Dodaje pakiety śmieciowe akceptowane przez standardowe serwery WireGuard</string>
     <string name="remove_amnezia_compatibility">Usuń zgodność z protokołem Amnezia</string>
