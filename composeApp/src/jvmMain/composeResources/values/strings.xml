@@ -104,7 +104,7 @@
     <string name="donate_action">Donate</string>
     <string name="donation_prompt_message">Thanks for using WG Tunnel! If you are able, please consider supporting the project to keep it free and improving.</string>
     <string name="local_logging">Local logs monitor</string>
-    <string name="stop_on_no_internet">Stop on no internet</string>
+    <string name="stop_on_no_internet">Stop on no network</string>
     <string name="stop">Stop</string>
     <string name="auto_tunnel">Auto-tunnel</string>
     <string name="save">Save</string>
