@@ -18,7 +18,6 @@ import com.zaneschepke.wireguardautotunnel.client.orchestration.TunnelCoordinato
 import com.zaneschepke.wireguardautotunnel.client.service.BackendService
 import com.zaneschepke.wireguardautotunnel.client.service.TunnelImportService
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.Res
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.copy_public_key
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.export_cancelled
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.export_failed
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.exported_to_template
@@ -222,7 +221,6 @@ class TunnelsViewModel(
     // Real keys, placeholder server details on a documentation address that can't connect
     fun onCreateFromScratch() = intent {
         val privateKey = Key.generatePrivateKey().toBase64()
-        val publicKey = Config.generatePublicKeyFromPrivateKey(privateKey)
         val config =
             Config(
                 `interface` =
@@ -254,12 +252,10 @@ class TunnelsViewModel(
         postSideEffect(AppSideEffect.Navigate(Route.Tunnel(tunnel.id)))
         postSideEffect(AppSideEffect.Navigate(Route.Config(tunnel.id)))
         postSideEffect(
-            AppSideEffect.ActionableToast(
+            AppSideEffect.Toast(
+                getString(Res.string.new_tunnel_created),
+                ToastType.Info,
                 id = "new-tunnel-${tunnel.id}",
-                message = getString(Res.string.new_tunnel_created),
-                copyText = publicKey,
-                copyLabel = getString(Res.string.copy_public_key),
-                type = ToastType.Info,
             ),
         )
     }

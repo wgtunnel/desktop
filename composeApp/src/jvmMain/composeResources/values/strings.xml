@@ -22,14 +22,15 @@
     <string name="clipboard">Clipboard</string>
     <string name="create_from_scratch">Create from scratch</string>
     <string name="new_tunnel_name">New tunnel</string>
-    <string name="new_tunnel_created">Tunnel created. Fill in your server details, and add this public key to the server.</string>
+    <string name="new_tunnel_created">Tunnel created. Fill in your server details, and add the public key shown below the config to your server.</string>
     <string name="copy_public_key">Copy public key</string>
     <string name="config_actions">Config actions</string>
     <string name="rename">Rename</string>
     <string name="rotate_keys">Rotate keys</string>
     <string name="rotate_keys_desc">Generates a new key pair for this tunnel</string>
     <string name="rotate_keys_confirm">Generate a new private key? The tunnel stops connecting until the server has the new public key.</string>
-    <string name="keys_rotated">New keys generated. Add this public key to your server, then save.</string>
+    <string name="public_key_hint">Public key: %1$s</string>
+    <string name="public_key_copied">Public key copied</string>
     <string name="enable_amnezia_compatibility">Enable Amnezia compatibility</string>
     <string name="enable_amnezia_compatibility_desc">Adds junk packets that standard WireGuard servers accept</string>
     <string name="remove_amnezia_compatibility">Remove Amnezia compatibility</string>

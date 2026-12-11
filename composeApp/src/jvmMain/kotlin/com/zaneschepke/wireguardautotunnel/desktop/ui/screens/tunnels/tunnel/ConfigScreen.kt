@@ -20,12 +20,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
 import com.dokar.sonner.Toast
+import com.dokar.sonner.ToastType
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.Res
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.config_actions
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.entry_tunnel
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.exit_tunnel
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.live_configuration
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.no_active_tunnel_data
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.public_key_copied
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.rotate_keys
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.rotate_keys_confirm
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.rotate_keys_desc
@@ -41,6 +43,7 @@ import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.com
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.components.ConfigEditor
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.components.ConfigOutputTransformation
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.components.EditableTunnelTitle
+import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.components.PublicKeyHint
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.components.ShowKeysAction
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.components.amneziaToolOptions
 import com.zaneschepke.wireguardautotunnel.desktop.ui.sideeffects.AppSideEffect
@@ -81,6 +84,7 @@ fun ConfigScreen(viewModel: TunnelViewModel, live: Boolean) {
     var showKeys by rememberSaveable { mutableStateOf(false) }
     var showActions by remember { mutableStateOf(false) }
     var confirmRotate by remember { mutableStateOf(false) }
+    val copiedMessage = stringResource(Res.string.public_key_copied)
 
     if (confirmRotate) {
         InfoDialog(
@@ -185,7 +189,16 @@ fun ConfigScreen(viewModel: TunnelViewModel, live: Boolean) {
                 modifier = Modifier.weight(1f),
                 showKeys = showKeys,
             )
-            if (!live) AllowedIpsHint(rawConfig = raw)
+            if (!live) {
+                PublicKeyHint(
+                    rawConfig = raw,
+                    onCopy = { key ->
+                        scope.launch { clipboard.setClipEntry(key.toClipEntry()) }
+                        toaster.show(Toast(copiedMessage, ToastType.Success))
+                    },
+                )
+                AllowedIpsHint(rawConfig = raw)
+            }
         }
     }
 }

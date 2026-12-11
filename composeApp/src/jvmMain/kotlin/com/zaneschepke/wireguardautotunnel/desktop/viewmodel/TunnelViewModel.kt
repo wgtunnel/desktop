@@ -9,8 +9,6 @@ import com.zaneschepke.wireguardautotunnel.client.orchestration.TunnelCoordinato
 import com.zaneschepke.wireguardautotunnel.client.service.BackendService
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.Res
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.config_changes_saved
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.copy_public_key
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.keys_rotated
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_name_empty
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_name_taken
 import com.zaneschepke.wireguardautotunnel.desktop.ui.sideeffects.AppSideEffect
@@ -82,18 +80,7 @@ class TunnelViewModel(
 
     fun onRotateKeys() = intent {
         runCatching { ConfigActions.rotateKeys(state.editedConfig.quickConfig) }
-            .onSuccess { rotated ->
-                onConfigUpdate(rotated.config)
-                postSideEffect(
-                    AppSideEffect.ActionableToast(
-                        id = "rotated-keys",
-                        message = getString(Res.string.keys_rotated),
-                        copyText = rotated.publicKey,
-                        copyLabel = getString(Res.string.copy_public_key),
-                        type = ToastType.Info,
-                    ),
-                )
-            }
+            .onSuccess { onConfigUpdate(it) }
             .onFailure {
                 postSideEffect(AppSideEffect.Toast(it.toConfigErrorMessage(), ToastType.Error))
             }

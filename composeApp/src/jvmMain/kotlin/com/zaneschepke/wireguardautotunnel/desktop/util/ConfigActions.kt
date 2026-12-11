@@ -12,17 +12,10 @@ import com.wgtunnel.parser.withoutAmnezia
 
 object ConfigActions {
 
-    data class RotatedKeys(val config: String, val publicKey: String)
-
-    fun rotateKeys(text: String): RotatedKeys {
-        val config = Config.parseQuickString(text)
-        val privateKey = Key.generatePrivateKey().toBase64()
-        val updated = config.copy(`interface` = config.`interface`.copy(privateKey = privateKey))
-        return RotatedKeys(
-            updated.asQuickString(),
-            Config.generatePublicKeyFromPrivateKey(privateKey),
-        )
-    }
+    fun rotateKeys(text: String): String =
+        editInterface(text, amneziaOnly = false) {
+            it.copy(privateKey = Key.generatePrivateKey().toBase64())
+        }
 
     /** [amneziaOnly] is for text holding only Amnezia lines, as the global Amnezia editor does. */
     fun isAmneziaCompatibilitySet(text: String, amneziaOnly: Boolean = false): Boolean? =
