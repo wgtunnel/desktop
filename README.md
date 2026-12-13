@@ -6,7 +6,7 @@
 
 **An advanced, open-source client for [WireGuard](https://www.wireguard.com/) and [AmneziaWG](https://docs.amnezia.org/documentation/amnezia-wg/) on Windows, macOS and Linux.**
 
-Auto-tunneling, multihop, a kill switch that works even with no tunnel running, encrypted and split DNS, local proxying, and AmneziaWG obfuscation.
+Auto-tunneling, multihop, a tunnel-independent kill switch, encrypted and split DNS, local proxying, and AmneziaWG obfuscation.
 
 [![Windows](https://img.shields.io/badge/Windows-555?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmZiI%2BPHBhdGggZD0iTTAgMGgxMS40djExLjRIMHpNMTIuNiAwSDI0djExLjRIMTIuNnpNMCAxMi42aDExLjRWMjRIMHpNMTIuNiAxMi42SDI0VjI0SDEyLjZ6Ii8%2BPC9zdmc%2B)](#windows)
 [![macOS](https://img.shields.io/badge/macOS-555?style=for-the-badge&logo=apple&logoColor=white)](#macos)

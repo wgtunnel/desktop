@@ -9,7 +9,7 @@
     <owners>Zane Schepke</owners>
     <description>An advanced, open-source VPN client for your WireGuard &amp; AmneziaWG servers.
 
-    Auto-tunneling, multihop, a kill switch that works even with no tunnel running, encrypted and split DNS, local proxying, and AmneziaWG obfuscation. See every feature at https://wgtunnel.com/docs/features
+    Auto-tunneling, multihop, a tunnel-independent kill switch, encrypted and split DNS, local proxying, and AmneziaWG obfuscation. See every feature at https://wgtunnel.com/docs/features
 
     WG Tunnel doesn't include any VPN servers. You'll need a WireGuard or AmneziaWG config from your VPN provider or your own server.
 
