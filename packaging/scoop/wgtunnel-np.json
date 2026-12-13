@@ -1,6 +1,6 @@
 {
     "version": "2.1.0",
-    "description": "WireGuard and AmneziaWG VPN client with auto-tunneling, a kill switch, and proxying",
+    "description": "An advanced, open-source VPN client for your WireGuard & AmneziaWG servers.",
     "homepage": "https://wgtunnel.com",
     "license": "MIT",
     "architecture": {

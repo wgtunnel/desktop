@@ -7,7 +7,7 @@
     <title>WG Tunnel</title>
     <authors>Zane Schepke</authors>
     <owners>Zane Schepke</owners>
-    <description>WireGuard and AmneziaWG client with a kill switch. **Requires Windows 10 version 1803 (build 17134) or later** for Unix domain socket support.
+    <description>An advanced, open-source VPN client for your WireGuard &amp; AmneziaWG servers. **Requires Windows 10 version 1803 (build 17134) or later** for Unix domain socket support.
 
     Sponsor / Donate: https://wgtunnel.com/donate</description>
     <projectUrl>https://wgtunnel.com</projectUrl>

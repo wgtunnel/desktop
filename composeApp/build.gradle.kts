@@ -355,7 +355,7 @@ nucleus.application {
         packageName = appFsName
         packageVersion = packageSemver
         vendor = "WG Tunnel"
-        description = "WG Tunnel: An advanced, open-source client for WireGuard and AmneziaWG."
+        description = "WG Tunnel: An advanced, open-source VPN client for your WireGuard & AmneziaWG servers."
         homepage = "https://wgtunnel.com"
         copyright = "MIT"
 
