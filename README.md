@@ -6,7 +6,7 @@
 
 **An advanced, open-source client for [WireGuard](https://www.wireguard.com/) and [AmneziaWG](https://docs.amnezia.org/documentation/amnezia-wg/) on Windows, macOS and Linux.**
 
-The [Android app's](https://github.com/wgtunnel/android) feature set on desktop: auto-tunneling, a system-wide kill switch, split and encrypted DNS, local SOCKS5/HTTP proxying and more, as a fast native app backed by a system service.
+Auto-tunneling, multihop, a kill switch that works even with no tunnel running, encrypted and split DNS, local proxying, and AmneziaWG obfuscation.
 
 [![Windows](https://img.shields.io/badge/Windows-555?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmZiI%2BPHBhdGggZD0iTTAgMGgxMS40djExLjRIMHpNMTIuNiAwSDI0djExLjRIMTIuNnpNMCAxMi42aDExLjRWMjRIMHpNMTIuNiAxMi42SDI0VjI0SDEyLjZ6Ii8%2BPC9zdmc%2B)](#windows)
 [![macOS](https://img.shields.io/badge/macOS-555?style=for-the-badge&logo=apple&logoColor=white)](#macos)
@@ -40,48 +40,17 @@ The [Android app's](https://github.com/wgtunnel/android) feature set on desktop:
 
 ## Features
 
-This app shares its tunnel/DNS/recovery engine with the
-[Android app](https://github.com/wgtunnel/android#features), so most android feature apply here too:
+- **Auto-tunneling:** Turn tunnels on, off, or switch them based on network conditions.
+- **Kill switch:** Block all traffic outside the tunnel, even when no tunnel is running.
+- **AmneziaWG obfuscation:** Resist DPI-based blocking, with obfuscation that works on AmneziaWG and standard WireGuard servers.
+- **Multihop:** Send a tunnel through another tunnel, on your device.
+- **Encrypted and split DNS:** Use DoH or DoT for DNS and for looking up your server, split DNS by domain, and control stray DNS requests.
+- **Reliable connections:** Traffic is protected from the moment a tunnel starts. Tunnels recover from network changes, server address changes, and IPv6 failures without dropping protection.
+- **Local proxy:** Use a tunnel as a local SOCKS5 or HTTP proxy, so only the apps you choose use it.
 
-- **Auto-Tunneling:** Automatically activate tunnels based on the machine's active network details.
-- **Deferred Endpoint Bootstrapping:** Safely resolves endpoints and updates peers after the tunnel is up for better reliability and leak protection on startup.
-- **Handshake Monitoring:** Real-time handshake monitoring for instant tunnel health feedback.
-- **AmneziaWG Support:** Full support for AmneziaWG 2.0 through 3.1, providing robust censorship protection.
-- **Split & Encrypted DNS:** Resolve DNS through the tunnel using plain DNS, DoT, or DoH, and optionally split by domain suffix (tunnel or system).
-- **Local Proxy Mode:** Expose WireGuard tunnels over a local SOCKS5 or HTTP proxy to browsers or other apps.
-- **Kill switch:** A system-wide, tunnel-independent, kill switch that blocks all traffic and is layerable on top of either mode.
-- **Dynamic DNS Handling:** Automatically detect and update endpoints on server IP changes without requiring a restart.
-- **IPv6 Endpoints:** Automatically upgrade to IPv6 endpoints or fall back to IPv4 based on network conditions without requiring a restart.
+Also includes a background service that keeps tunnels and the kill switch running when the app is closed, PreUp and PostDown scripts, encrypted config storage, a system tray icon, an in-app updater, and more. See the [full feature list](https://wgtunnel.com/docs/features) on the website.
 
-Desktop-specific:
-
-- **Native Application:** Ships as a GraalVM native image (not a JVM/Electron style app) for fast startup and a low memory footprint.
-- **System Service Daemon:** The tunnel runs as an independent system service, so it keeps running (and enables restore on boot features) even when the GUI is not.
-- **Kill switch & Tunnel Restoration on Boot:** Reapplies the kill switch and reconnects the last active tunnel automatically after a reboot.
-- **Encrypted At Rest:** Tunnel configs and other sensitive data are stored encrypted (AES-256-GCM) in the local database while the encryption key lives in the OS keychain/credential store.
-- **Tunnel Management:** Import, export, editing, live statistics (including uptime and, in Local Proxy mode, the active proxy address/auth status), and sorting.
-- **System Tray Integration:** Minimize to tray with a live status badge.
-- **App Updater:** In-app updater and update notifications (only for `.deb`/`.rpm` and Windows installs).
-
-## Deferred Endpoint Bootstrapping
-
-Most WireGuard clients resolve peer endpoints before bringing the tunnel up. This has several drawbacks:
-1. If resolution fails or is slow (a flaky network, a DNS hiccup, a blocked resolver) the tunnel
-simply doesn't come up, and there's no protection until it does.
-2. During that resolution window, you're leaking until resolution completes successfully.
-
-WG Tunnel splits these apart and removes peer resolution from the critical path. The TUN interface, 
-routes, and firewall rules come up first, prioritizing user protection. Peer endpoint resolution then 
-happens separately, in the background, retrying indefinitely until it succeeds.
-
-This has significant benefits:
-
-- **Immediate protection:** The user is protected the moment the tunnel is toggled on, regardless of
-  whether or when endpoint resolution succeeds. This dramatically reduces a leak window that other clients
-  suffer from.
-- **Reliability:** The tunnel never fails to come up because of a flaky network or
-  resolution failures. The tunnel is already up and blocking traffic while DNS keeps retrying in the
-  background until it connects.
+WG Tunnel doesn't include any VPN servers. You'll need a WireGuard or AmneziaWG config from your VPN provider or your own server. See [Getting Started](https://wgtunnel.com/docs/getting-started) to set up your first tunnel.
 
 ## Installation
 

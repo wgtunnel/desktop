@@ -7,7 +7,13 @@
     <title>WG Tunnel</title>
     <authors>Zane Schepke</authors>
     <owners>Zane Schepke</owners>
-    <description>An advanced, open-source VPN client for your WireGuard &amp; AmneziaWG servers. **Requires Windows 10 version 1803 (build 17134) or later** for Unix domain socket support.
+    <description>An advanced, open-source VPN client for your WireGuard &amp; AmneziaWG servers.
+
+    Auto-tunneling, multihop, a kill switch that works even with no tunnel running, encrypted and split DNS, local proxying, and AmneziaWG obfuscation. See every feature at https://wgtunnel.com/docs/features
+
+    WG Tunnel doesn't include any VPN servers. You'll need a WireGuard or AmneziaWG config from your VPN provider or your own server.
+
+    **Requires Windows 10 version 1803 (build 17134) or later** for Unix domain socket support.
 
     Sponsor / Donate: https://wgtunnel.com/donate</description>
     <projectUrl>https://wgtunnel.com</projectUrl>
