@@ -323,6 +323,19 @@ If WG Tunnel is useful to you, please consider [sponsoring the project](https://
   </a>
 </p>
 
+## Acknowledgements
+
+Thank you to the following:
+
+- All of the users that have helped contribute to the project with ideas, translations, feedback, bug reports, testing, and donations.
+- [WireGuard](https://www.wireguard.com/) - Jason A. Donenfeld (https://git.zx2c4.com/wireguard-go)
+- [AmneziaWG](https://docs.amnezia.org/documentation/amnezia-wg/) - Amnezia Team (https://github.com/amnezia-vpn/amneziawg-go)
+- [Tailscale](https://tailscale.com) - Parts of the router and firewall code on Windows, macOS, and Linux are derived from Tailscale's, and the Windows firewall uses its [wf](https://github.com/tailscale/wf) library.
+- [Mullvad](https://mullvad.net) - Their open-source work on the macOS firewall and routing, including [pfctl-rs](https://github.com/mullvad/pfctl-rs), informed WG Tunnel's macOS kill switch.
+- [JetBrains](https://jetbrains.com) - For supporting open-source developers with free software licenses.
+
+WG Tunnel is an independent project and isn't affiliated with WireGuard, Amnezia, or Tailscale. "WireGuard" is a registered trademark of Jason A. Donenfeld.
+
 ## Contributing
 
 Any contributions in the form of feedback, issues, code, or translations are welcome and much

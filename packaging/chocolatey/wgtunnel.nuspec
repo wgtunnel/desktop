@@ -15,6 +15,8 @@
 
     **Requires Windows 10 version 1803 (build 17134) or later** for Unix domain socket support.
 
+    WG Tunnel is an independent project and isn't affiliated with WireGuard or Amnezia. "WireGuard" is a registered trademark of Jason A. Donenfeld.
+
     Sponsor / Donate: https://wgtunnel.com/donate</description>
     <projectUrl>https://wgtunnel.com</projectUrl>
     <packageSourceUrl>https://github.com/wgtunnel/desktop</packageSourceUrl>
