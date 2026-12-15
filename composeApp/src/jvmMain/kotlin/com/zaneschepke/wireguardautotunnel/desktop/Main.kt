@@ -76,6 +76,7 @@ import com.zaneschepke.wireguardautotunnel.client.di.serviceModule
 import com.zaneschepke.wireguardautotunnel.client.domain.model.WindowBounds
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.AutoTunnelSettingsRepository
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.ClientCacheRepository
+import com.zaneschepke.wireguardautotunnel.client.domain.repository.DisplaySettingsRepository
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.GeneralSettingRepository
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.TunnelRepository
 import com.zaneschepke.wireguardautotunnel.client.orchestration.TunnelCoordinator
@@ -136,6 +137,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -231,7 +233,6 @@ fun main(args: Array<String>) {
             var useSystemColors by remember { mutableStateOf(false) }
             var customSeedColor by remember { mutableStateOf<Color?>(null) }
             var accentStyle by remember { mutableStateOf(AccentStyle.TONAL_SPOT) }
-            var trayIconAppearance by remember { mutableStateOf(TrayIconAppearance.AUTOMATIC) }
 
             val initialWindowState = remember { loadInitialWindowState() }
             val windowState =
@@ -337,6 +338,13 @@ fun main(args: Array<String>) {
                     }
                 }
             }
+
+            // Read at app level as the window content doesn't run while the app starts in the tray
+            val displaySettingsRepository = koinInject<DisplaySettingsRepository>()
+            val trayIconAppearance by remember {
+                displaySettingsRepository.flow.map { it.trayIconAppearance }
+            }
+                .collectAsState(TrayIconAppearance.AUTOMATIC)
 
             val daemonService = koinInject<DaemonService>()
             val backendService = koinInject<BackendService>()
@@ -521,13 +529,11 @@ fun main(args: Array<String>) {
                         uiState.useSystemColors,
                         uiState.customSeedColor,
                         uiState.accentStyle,
-                        uiState.trayIconAppearance,
                     ) {
                         theme = uiState.theme
                         useSystemColors = uiState.useSystemColors
                         customSeedColor = uiState.customSeedColor?.let { Color(it) }
                         accentStyle = uiState.accentStyle
-                        trayIconAppearance = uiState.trayIconAppearance
                     }
 
                     // Keeps the OS registration in sync with the saved preference - not just at
