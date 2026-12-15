@@ -200,7 +200,7 @@ jobs:
             echo 'sha256sum --check --ignore-missing SHA256SUMS'
             echo '```'
             echo
-            echo "\`gpg --verify\` should report a **Good signature** made with key \`${FINGERPRINT}\`. If it names a different key, don't trust the download. The same fingerprint is listed in the [docs](https://wgtunnel.com/docs/desktop/platform-notes#verifying-your-download), so you can check it against a second source."
+            echo "\`gpg --verify\` should report a **Good signature** made with key \`${FINGERPRINT}\`. If it names a different key, don't trust the download. gpg also warns that the key isn't certified, which is expected. The same fingerprint is listed in the [docs](https://wgtunnel.com/docs/desktop/platform-notes#verifying-your-download), so you can check it against a second source."
           } > "$BODY_FILE"
           gh release edit "${{ inputs.tag }}" --notes-file "$BODY_FILE"
 
