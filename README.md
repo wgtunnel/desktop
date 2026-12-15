@@ -286,12 +286,14 @@ yourself via Keychain Access if desired.
 ### Requirements
 
 - Toolchains pinned in `.mise.toml` (JDK, Node, Go, .NET) - installed for you by `mise install` below.
-- A C toolchain for the host platform.
-- **MinGW-w64** (`x86_64-w64-mingw32-gcc`)
+- A C toolchain for the host platform, and `make`.
 
 ### Run locally
 
 ```bash
+git clone --recurse-submodules https://github.com/wgtunnel/desktop
+cd desktop
+
 # once per machine
 curl https://mise.run | sh
 mise trust
@@ -305,11 +307,53 @@ script.
 ./scripts/dev-run-daemon-linux.sh
 ```
 
+On macOS, use `./scripts/dev-run-daemon-macos.sh`. On Windows, run
+`.\scripts\dev-run-daemon-windows.ps1` from PowerShell as Administrator.
+
 Then, in another terminal, run the GUI:
 
 ```bash
 ./gradlew :composeApp:run
 ```
+
+### Full build (app + core)
+
+To build against a local core (backend and parser, including the native libraries), clone **core
+next to this repo**:
+
+```
+parent/
+  desktop/    # this repository
+  core/       # https://github.com/wgtunnel/core
+```
+
+```bash
+cd /path/to/parent
+git clone --recurse-submodules https://github.com/wgtunnel/desktop
+git clone --recurse-submodules https://github.com/wgtunnel/core
+cd desktop
+```
+
+You also need the [core build requirements](https://github.com/wgtunnel/core#requirements). Core
+downloads and patches its own Go toolchain on Linux and macOS.
+
+Then switch Gradle from Maven Central to the composite build:
+
+1. In `settings.gradle.kts`, uncomment the local-dev `includeBuild`:
+
+```kotlin
+// Local dev
+includeBuild("../core") {
+  dependencySubstitution {
+    substitute(module("com.wgtunnel:backend")).using(project(":backend"))
+    substitute(module("com.wgtunnel:parser")).using(project(":parser"))
+  }
+}
+```
+
+2. Run the daemon and GUI as above. Gradle builds core's native libraries first.
+
+Please restore the commented `includeBuild` before opening a PR.
 
 ## Sponsors
 

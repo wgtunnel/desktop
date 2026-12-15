@@ -97,10 +97,6 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Install keyring cross-compile toolchain
-        if: matrix.arch == 'amd64'
-        run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-x86-64
-
       - name: Package Linux (GraalVM)
         working-directory: desktop
         env:
