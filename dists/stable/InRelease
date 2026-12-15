@@ -2,42 +2,42 @@
 Hash: SHA512
 
 Codename: stable
-Date: Thu, 10 Dec 2026 05:26:23 UTC
+Date: Tue, 15 Dec 2026 07:26:53 UTC
 Architectures: amd64 arm64
 Components: main
 Description: WG Tunnel for Debian/Ubuntu (wgtunnel and wgtunnel-beta packages)
 MD5Sum:
- cc36aab3023a7e6661ab968d05aea7dc 720 main/binary-amd64/Packages
- e5e73339611d6c389f95d6f6198a770c 486 main/binary-amd64/Packages.gz
+ f83757d979c3fcf1526949d81b79a7ee 735 main/binary-amd64/Packages
+ 68893cd181e12ece5acc0854277e4549 499 main/binary-amd64/Packages.gz
  954648fd10d41eb17ed81a6bc258b721 115 main/binary-amd64/Release
- 55df306d49fc94472be7ab9100f0b068 720 main/binary-arm64/Packages
- 162e22d4a26c093943d58bbee6153bf9 485 main/binary-arm64/Packages.gz
+ 96ad4fdc1fa979667aba8defa82c48d9 735 main/binary-arm64/Packages
+ 848e3ca693e0655f2ad3b0ceaf3a1177 496 main/binary-arm64/Packages.gz
  a6ef331719fa67e086662b0eb329e392 115 main/binary-arm64/Release
 SHA1:
- e5d225de1e0df80d883fe63f8eeccbd692851b30 720 main/binary-amd64/Packages
- 5ba701573c787dde7138985874f318a42140f279 486 main/binary-amd64/Packages.gz
+ 489066188f2bda59a77f9c0e5dc4d1de00aed0b1 735 main/binary-amd64/Packages
+ 17cf1eb10c77f787dbcc8e1aff1dcdfae32210ac 499 main/binary-amd64/Packages.gz
  a56a3584af10543e5e8747a28cc6a3a51779d7dc 115 main/binary-amd64/Release
- 69ea74976fd82a6378edf43b0f38740457f8e309 720 main/binary-arm64/Packages
- 7bb80efc1aae714dbb1c69d512c8ff5d43692413 485 main/binary-arm64/Packages.gz
+ 3dfcc7f2c8c48ddb41f1440bf76836bd577a4cb5 735 main/binary-arm64/Packages
+ 47623fc23076e9a118d5d95d3c3952229ff94178 496 main/binary-arm64/Packages.gz
  bb637ceede147a5a1a5827eda49fe6c9f571a54d 115 main/binary-arm64/Release
 SHA256:
- 0cda634216e538dfe98757eee397083bf0d3d27688434d09f2a6ec81f5e7976f 720 main/binary-amd64/Packages
- 3dfcc4eb2b416d405490a7d7c04c5291b091d37ee0cb16e19c58e6c75264c563 486 main/binary-amd64/Packages.gz
+ 3c8026f2c1ba54f18ca70b1b84fc8c8ec9ccc8e78fd294d1f15efa1f17581766 735 main/binary-amd64/Packages
+ 571ef4bf5ebb7812ed1fe3e316b09d534678b6438032f234fff96a225286919a 499 main/binary-amd64/Packages.gz
  57d0ccb9f53ee3679001f420b078d6eea8a15914f54b43593698bcc2629b653e 115 main/binary-amd64/Release
- 5800d6746658a6f8df9fcaf67b45585af58e1e1112b5d3d256a5ad8c11cfcfd0 720 main/binary-arm64/Packages
- 90314e49c075cb33e4a35896844bcd37e2e0f7d3babcabcd3cc9280de95e402e 485 main/binary-arm64/Packages.gz
+ 3bb8e824b8782c0c9e7050283188d6e50f89bd814da233983366a8663c4032ee 735 main/binary-arm64/Packages
+ 4ca5f85cf397815d664a31b6f791bd6fbfa7d70cbfefe99e7c8392cf35e8c0e8 496 main/binary-arm64/Packages.gz
  75321569896b87a333e1201f1e9ff90a7308b62a468e6b9b4721426b05744a4c 115 main/binary-arm64/Release
 -----BEGIN PGP SIGNATURE-----
 
-iQGzBAEBCgAdFiEEIadVdb+vkcMEpy2lgiF/BWb5tKUFAmsaOAAACgkQgiF/BWb5
-tKXU/wwA221bEtUaKiONfmkwYoGdH+BrxrMY4MNcBibK3V6Of3E0MrdI8gkMzFCn
-WVeRKw/ZkYWy4eQry2RKGUnlDzR20APxtlhpJUFE6GdmszhFmvSqdWkiZuNPOKjl
-AeXUqQoX2efy1/lYKoO4pmCJaitpvPX7/3LKLkCIt47mwPHSqyvH+F+ZfPHDn623
-MTdFcKVPOcYMpkLMQszPVvylmFS7wpDqZrCBtde3XhngsKVPyLqeqSg2TdURiguz
-KYCKKnHtyduGWZKXQNKIa3HUeWqiLagb23dz3U6FWioIiZHyza7Arjf0nd+hLRW5
-sOiVpOl7uZz0RqOM3VtcYGToRhxxsLm8hg6rvEcGyZnkjAqfKUiZ/hyCyokFOFn7
-P6oIdf/4jCkwsCT/kfEQaIbRMXEXzGxT3miAXFzCaFLK3iwdWo0Pr3qSNR0qdDVf
-Jlf+BaYN9iv0IFgbhPQjHVCkiZNfvuaskiluRGUt1tZ4C0PLZIptuWmSpjh3rYNU
-N98LPpJm
-=y3L/
+iQGzBAEBCgAdFiEEIadVdb+vkcMEpy2lgiF/BWb5tKUFAmsg670ACgkQgiF/BWb5
+tKU+1Av9Hu6tV5PsA4tCz7CgN1SIerJAImeeKnt6KE45FPD37S7eVzHjgrpYS71T
+MTBKOFPpJtUP8cqA1nse9mlWIFcOC6f1Lp3/r4zMjVzfHRLIcx3DG1XXjW8XrrAf
+jHt5QzeTwQ4LWuabeWf/Po4YZSkIO858lcykf1hWYYBr3JyQMnEGCTmsclhGe5u6
+/0dWNrlJW9OKr6sYNvQ6Hp1B9HGbpS0kZ4rPtppKaV78jcOQaovaJlJ96SW6IMPT
+SScLJWyINWD6lmEgrkF19dS2DzldEMPBIl8NjjV/0n+WgfDWUANoNsgEHiWqK6zj
+/z+K8nGOP8QCp0MIgNRDcaeOht4uLHUXJjU3TGI8Krww15kGhgb/y954I9ZMnhpX
+b2EiqHp+TgA0cxgSzD08JVx86HrCC/tuD+skVf/1/mY2JCGdL6+cUC+9TbWlViaT
+7iP10SddGV4iFZWEH2ZcX9U0fThlbZnszlifMknMZUiGot5E0y8yygFaBPG26iAb
+j8g76QS0
+=thO+
 -----END PGP SIGNATURE-----
