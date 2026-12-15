@@ -102,8 +102,9 @@ jobs:
       version: ${{ needs.meta.outputs.version }}
       package_version: ${{ needs.meta.outputs.package_version }}
 
+  # Waits for the GitHub release, so apt never ships a version the other channels don't have.
   apt:
-    needs: [meta, linux]
+    needs: [meta, linux, publish]
     uses: ./.github/workflows/publish-apt.yml
     permissions:
       contents: write
