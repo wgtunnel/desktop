@@ -100,7 +100,7 @@ jobs:
           pattern: release-assets-*
 
       - name: Generate update YML
-        uses: NucleusFramework/Nucleus/.github/actions/generate-update-yml@v3.0.4
+        uses: NucleusFramework/Nucleus/.github/actions/generate-update-yml@v3.0.7
         with:
           artifacts-path: artifacts
           version: ${{ inputs.version }}
@@ -109,7 +109,7 @@ jobs:
       # Everything goes into a draft first. Releases are immutable once published, so the
       # assets, signatures and notes must all be in place before the last step publishes it.
       - name: Upload assets to a draft release
-        uses: NucleusFramework/Nucleus/.github/actions/publish-release@v3.0.4
+        uses: NucleusFramework/Nucleus/.github/actions/publish-release@v3.0.7
         with:
           artifacts-path: artifacts
           tag: ${{ inputs.tag }}
