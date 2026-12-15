@@ -19,14 +19,13 @@ on:
         description: "GitHub release type: release, prerelease, or draft"
         type: string
         required: true
-      replace_existing:
-        description: "Delete the existing GitHub release/tag before publishing"
-        type: boolean
-        required: false
-        default: false
     secrets:
       PAT:
         required: false
+      GPG_SECRET_KEY:
+        required: true
+      GPG_PASS:
+        required: true
 
 permissions:
   contents: write
@@ -100,13 +99,6 @@ jobs:
           path: artifacts
           pattern: release-assets-*
 
-      - name: Replace existing release
-        if: inputs.replace_existing
-        run: |
-          set -euo pipefail
-          TAG="${{ inputs.tag }}"
-          gh release delete "$TAG" --yes --cleanup-tag || true
-
       - name: Generate update YML
         uses: NucleusFramework/Nucleus/.github/actions/generate-update-yml@v3.0.4
         with:
@@ -114,21 +106,70 @@ jobs:
           version: ${{ inputs.version }}
           channel: ${{ inputs.channel }}
 
-      # The PAT creates the release, so its published event starts the chocolatey, winget and
-      # notifications workflows. A release made with the job token would not.
-      - name: Publish GitHub Release
+      # Everything goes into a draft first. Releases are immutable once published, so the
+      # assets, signatures and notes must all be in place before the last step publishes it.
+      - name: Upload assets to a draft release
         uses: NucleusFramework/Nucleus/.github/actions/publish-release@v3.0.4
-        env:
-          GH_TOKEN: ${{ secrets.PAT || github.token }}
         with:
           artifacts-path: artifacts
           tag: ${{ inputs.tag }}
-          release-type: ${{ inputs.release_type }}
+          release-type: draft
+
+      - name: Sign release files
+        id: sign
+        env:
+          GPG_SECRET_KEY: ${{ secrets.GPG_SECRET_KEY }}
+          GPG_PASS: ${{ secrets.GPG_PASS }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if printf '%s' "$GPG_SECRET_KEY" | grep -q -- '-----BEGIN PGP'; then
+            printf '%s' "$GPG_SECRET_KEY" | gpg --batch --import
+          else
+            printf '%s' "$GPG_SECRET_KEY" | base64 -d | gpg --batch --import
+          fi
+          FINGERPRINT=$(gpg --batch --with-colons --list-secret-keys | awk -F: '$1 == "fpr" { print $10; exit }')
+          sign() {
+            gpg --batch --yes --pinentry-mode loopback --passphrase-fd 3 \
+              --local-user "$FINGERPRINT" --detach-sign "$@" 3<<<"$GPG_PASS"
+          }
+
+          # Lists what the draft actually holds, and checks each local file against the digest
+          # GitHub computed on upload.
+          ID=$(gh release view "$TAG" --json databaseId --jq .databaseId)
+          mkdir -p signed
+          : > signed/SHA256SUMS
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/releases/${ID}/assets" \
+            --jq '.[] | select(.name | test("^SHA256SUMS|\\.sig$") | not) | "\(.digest) \(.name)"' \
+            | sort -k2 \
+            | while read -r digest name; do
+                file=$(find artifacts -type f -name "$name" -print -quit)
+                if [ -z "$file" ]; then
+                  echo "No local copy of release asset $name" >&2
+                  exit 1
+                fi
+                sum=$(sha256sum "$file" | cut -d' ' -f1)
+                if [ "$digest" != "sha256:$sum" ]; then
+                  echo "Digest mismatch for $name: release has $digest, local is sha256:$sum" >&2
+                  exit 1
+                fi
+                printf '%s  %s\n' "$sum" "$name" >> signed/SHA256SUMS
+                if [[ "$name" == *.pacman ]]; then
+                  sign --output "signed/$name.sig" "$file"
+                fi
+              done
+
+          sign --armor --output signed/SHA256SUMS.asc signed/SHA256SUMS
+          gpg --batch --verify signed/SHA256SUMS.asc signed/SHA256SUMS
+          cat signed/SHA256SUMS
+          gh release upload "$TAG" signed/* --clobber
+          echo "fingerprint=$FINGERPRINT" >> "$GITHUB_OUTPUT"
 
       - name: Set release notes
         env:
           RELEASE_NOTES: ${{ steps.release_notes.outputs.notes }}
           CHANGELOG: ${{ steps.changelog.outputs.changes }}
+          FINGERPRINT: ${{ steps.sign.outputs.fingerprint }}
         run: |
           set -euo pipefail
           BODY_FILE="$(mktemp)"
@@ -141,5 +182,34 @@ jobs:
             fi
             echo "### Changelog"
             printf '%s\n' "$CHANGELOG"
+            echo
+            echo "### Verifying your download"
+            echo
+            echo "- **Windows**: the installer and portable apps are Authenticode signed. Check the file's Properties under Digital Signatures, or run \`Get-AuthenticodeSignature\`."
+            echo "- **macOS**: signed with a Developer ID and notarized by Apple."
+            echo "- **Linux**: apt, Copr and the AUR package verify downloads for you. For a manual download, check it against the signed \`SHA256SUMS\`:"
+            echo
+            echo '```sh'
+            echo 'curl -fsSL https://apt.wgtunnel.com/wgtunnel-archive-keyring.asc | gpg --import'
+            echo 'gpg --verify SHA256SUMS.asc SHA256SUMS'
+            echo 'sha256sum --check --ignore-missing SHA256SUMS'
+            echo '```'
+            echo
+            echo "Signing key fingerprint: \`${FINGERPRINT}\`"
           } > "$BODY_FILE"
           gh release edit "${{ inputs.tag }}" --notes-file "$BODY_FILE"
+
+      # The PAT publishes the release, so its published event starts the chocolatey, winget and
+      # notifications workflows. A release published with the job token would not.
+      - name: Publish release
+        if: inputs.release_type != 'draft'
+        env:
+          GH_TOKEN: ${{ secrets.PAT || github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [ "${{ inputs.release_type }}" = "prerelease" ]; then
+            gh release edit "$TAG" --draft=false --prerelease --latest=false
+          else
+            gh release edit "$TAG" --draft=false --latest
+          fi
