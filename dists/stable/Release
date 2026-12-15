@@ -1,26 +1,26 @@
 Codename: stable
-Date: Tue, 15 Dec 2026 07:26:53 UTC
+Date: Tue, 15 Dec 2026 19:19:54 UTC
 Architectures: amd64 arm64
 Components: main
 Description: WG Tunnel for Debian/Ubuntu (wgtunnel and wgtunnel-beta packages)
 MD5Sum:
- f83757d979c3fcf1526949d81b79a7ee 735 main/binary-amd64/Packages
- 68893cd181e12ece5acc0854277e4549 499 main/binary-amd64/Packages.gz
+ e3130e82148a867208056e85962db164 735 main/binary-amd64/Packages
+ 01f761fde19a53c5c0e834799a3d7a81 497 main/binary-amd64/Packages.gz
  954648fd10d41eb17ed81a6bc258b721 115 main/binary-amd64/Release
- 96ad4fdc1fa979667aba8defa82c48d9 735 main/binary-arm64/Packages
- 848e3ca693e0655f2ad3b0ceaf3a1177 496 main/binary-arm64/Packages.gz
+ 6fda4b5b06bc651780de44d2a97bd26d 735 main/binary-arm64/Packages
+ ad57e233a16587c75caba881877db9e9 495 main/binary-arm64/Packages.gz
  a6ef331719fa67e086662b0eb329e392 115 main/binary-arm64/Release
 SHA1:
- 489066188f2bda59a77f9c0e5dc4d1de00aed0b1 735 main/binary-amd64/Packages
- 17cf1eb10c77f787dbcc8e1aff1dcdfae32210ac 499 main/binary-amd64/Packages.gz
+ 3f3f9aaabf94f3b56ea81044b97850e90384fc22 735 main/binary-amd64/Packages
+ 4b56f53d495bb698d04ed0e46b153aa11f857dab 497 main/binary-amd64/Packages.gz
  a56a3584af10543e5e8747a28cc6a3a51779d7dc 115 main/binary-amd64/Release
- 3dfcc7f2c8c48ddb41f1440bf76836bd577a4cb5 735 main/binary-arm64/Packages
- 47623fc23076e9a118d5d95d3c3952229ff94178 496 main/binary-arm64/Packages.gz
+ 134c35457cf49a58391eb5dd9f27017ff77cda39 735 main/binary-arm64/Packages
+ cbb84a51ed0a95560ba395f888fec2fccf61ca61 495 main/binary-arm64/Packages.gz
  bb637ceede147a5a1a5827eda49fe6c9f571a54d 115 main/binary-arm64/Release
 SHA256:
- 3c8026f2c1ba54f18ca70b1b84fc8c8ec9ccc8e78fd294d1f15efa1f17581766 735 main/binary-amd64/Packages
- 571ef4bf5ebb7812ed1fe3e316b09d534678b6438032f234fff96a225286919a 499 main/binary-amd64/Packages.gz
+ 3d856e83789d30825860fefb1c376946d02da55ca95df58c99c2c3103e4eed92 735 main/binary-amd64/Packages
+ db1430253bb43fd9681dc7bac8b59d672e81028acb76671cb582b4435d118d15 497 main/binary-amd64/Packages.gz
  57d0ccb9f53ee3679001f420b078d6eea8a15914f54b43593698bcc2629b653e 115 main/binary-amd64/Release
- 3bb8e824b8782c0c9e7050283188d6e50f89bd814da233983366a8663c4032ee 735 main/binary-arm64/Packages
- 4ca5f85cf397815d664a31b6f791bd6fbfa7d70cbfefe99e7c8392cf35e8c0e8 496 main/binary-arm64/Packages.gz
+ aacbc1faba922eabf4ecb288eb5daf022b686983bdc3d54f1689369f3de8c14e 735 main/binary-arm64/Packages
+ 751b87f2cfbc63f368cc378acc2e5c4c109df4e2c8da87db862787ad68862689 495 main/binary-arm64/Packages.gz
  75321569896b87a333e1201f1e9ff90a7308b62a468e6b9b4721426b05744a4c 115 main/binary-arm64/Release

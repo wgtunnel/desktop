@@ -1,20 +1,20 @@
 Package: wgtunnel
-Version: 2.8.1
+Version: 2.8.2
 License: unknown
 Vendor: WG Tunnel
 Architecture: arm64
 Maintainer: WG Tunnel <support@wgtunnel.com>
-Installed-Size: 257921
+Installed-Size: 257985
 Depends: libgtk-3-0, libc6, libstdc++6, libfreetype6, libfontconfig1, xdg-desktop-portal-gtk | xdg-desktop-portal-kde | xdg-desktop-portal-gnome
 Recommends: libappindicator3-1
 Homepage: https://wgtunnel.com
 Priority: optional
 Section: default
-Filename: pool/main/w/wgtunnel/wgtunnel_2.8.1_arm64.deb
-Size: 80741788
-SHA256: 21bc72e23316e24c7a6e94f11ff5a7fc4a946619c6833fd96575387c8dc525e1
-SHA1: fe2085d76addfb683a63c1e1c617f75e292da2bc
-MD5sum: 6c2f0f627f218f9d074fbaa5ea3cf69b
+Filename: pool/main/w/wgtunnel/wgtunnel_2.8.2_arm64.deb
+Size: 80744256
+SHA256: dba26ea46868e29e19bef94302ddbb6ed22240d6a0bf7122d3169b8cbd2c1979
+SHA1: 99b43136edd3c9a0c11544fb46ae602a49223e3f
+MD5sum: e8bf666525494cde1e2af31dd4e995ee
 Description: 
   WG Tunnel: An advanced, open-source VPN client for your WireGuard & AmneziaWG servers.
 
