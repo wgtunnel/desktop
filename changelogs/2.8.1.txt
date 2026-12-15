@@ -1,0 +1,10 @@
+What's new:
+- The config editor now always shows the tunnel's public key
+- Transit DNS requests set to Block now also block DNS over TLS and DNS over QUIC
+- Auto-tunnel: a tunnel you start or stop yourself now stays that way after a disconnect and reconnect to the same network
+- Bugfix for the tray icon ignoring its saved color until the window was opened
+- Windows: the kill switch now stays on through a crash or power loss when it's set to protect on system startup
+- Linux: Bugfix for importing and exporting files in folders with non-ASCII names
+- Linux: DNS now falls back to systemd-resolved's global DNS when the network has none of its own
+- Linux: release downloads now come with signed checksums, and the AUR package checks its download's signature
+- Translation updates and various other fixes and improvements
