@@ -88,6 +88,12 @@ subprojects {
         }
     }
 
+    tasks
+        .matching { it.name == "nativeImageCompile" }
+        .configureEach {
+            doFirst(RequireUtf8LocaleAction())
+        }
+
     pluginManager.withPlugin("application") {
         extensions.configure<JavaApplication> {
             applicationDefaultJvmArgs += listOf("--enable-native-access=ALL-UNNAMED")
