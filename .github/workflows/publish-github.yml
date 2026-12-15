@@ -143,7 +143,12 @@ jobs:
             --jq '.[] | select(.name | test("^SHA256SUMS|\\.sig$") | not) | "\(.digest) \(.name)"' \
             | sort -k2 \
             | while read -r digest name; do
-                file=$(find artifacts -type f -name "$name" -print -quit)
+                # Update ymls exist per platform too, but the merged ones in update-yml/ are uploaded.
+                if [ -f "artifacts/update-yml/$name" ]; then
+                  file="artifacts/update-yml/$name"
+                else
+                  file=$(find artifacts -path artifacts/update-yml -prune -o -type f -name "$name" -print -quit)
+                fi
                 if [ -z "$file" ]; then
                   echo "No local copy of release asset $name" >&2
                   exit 1
