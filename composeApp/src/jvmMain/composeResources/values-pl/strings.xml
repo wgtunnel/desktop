@@ -126,6 +126,8 @@
     <string name="error_daemon_comms">Błąd komunikacji z demonem, sprawdź status demona.</string>
     <string name="error_internal_server">Wystąpił błąd wewnętrzny, spróbuj ponownie.</string>
     <string name="error_proxy_both_disabled">Włącz co najmniej jeden proxy (SOCKS5 lub HTTP) przed uruchomieniem tunelu w trybie proxy.</string>
+    <string name="error_socks5_port_unavailable">Port SOCKS5 %1$d jest już zajęty. Wybierz inny port.</string>
+    <string name="error_http_port_unavailable">Port nasłuchiwania HTTP %1$d jest już używany. Wybierz inny port.</string>
     <string name="check_for_update">Sprawdź aktualizację</string>
     <string name="update_check_failed">Sprawdzanie aktualizacji zakończyło się niepowodzeniem.</string>
     <string name="update_download_failed">Nie udało się pobrać aktualizacji.</string>
@@ -171,7 +173,6 @@
     <string name="config_error_template">Błędna konfiguracja. %1$s w lokalizacji: %2$s.</string>
     <string name="ddns_auto_update">Dynamiczna aktualizacja DNS</string>
     <string name="ddns_auto_update_description">Automatycznie aktualizuje adres punktu końcowego peera po zmianie jego rozwiązanego adresu IP</string>
-    <string name="lockdown">Zablokowane</string>
     <string name="crypto">Adresy kryptowalut</string>
     <string name="github_sponsors">Sponsorzy GitHub</string>
     <string name="liberapay">Liberapay</string>
@@ -274,6 +275,7 @@
     <string name="ipv4_fallback_message">%1$s przełączył na łączność IPv4</string>
     <string name="ipv6_recovery_message">%1$s odzyskał łączność IPv6</string>
     <string name="dynamic_dns_message">%1$s zaktualizowany po dynamicznej zmianie DNS</string>
+    <string name="tunnel_start_failed_message">Nie udało się uruchomić %1$s</string>
     <string name="show_keys">Pokaż klucze</string>
     <string name="hide_keys">Ukryj klucze</string>
     <string name="click_to_show">Kliknij, aby pokazać</string>
@@ -389,7 +391,7 @@
     <string name="colors">Kolory</string>
     <string name="theme">Motyw</string>
     <string name="use_system_colors">Używaj kolorów systemowych</string>
-    <string name="lockdown_active">Blokowanie aktywne</string>
+    <string name="kill_switch_on">Wyłącznik awaryjny aktywowany</string>
     <string name="auto_tunnel_active">Autotunel włączony</string>
     <string name="daemon_connected">Daemon połączony</string>
     <string name="connecting_to_daemon">Łączenie z demonem…</string>
