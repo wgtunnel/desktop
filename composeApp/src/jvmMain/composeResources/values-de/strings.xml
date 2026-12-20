@@ -137,7 +137,6 @@
     <string name="config_error_template">Schlechte Konfiguration. %1$s am Standort: %2$s.</string>
     <string name="ddns_auto_update">Dynamisches DNS Auto-Update</string>
     <string name="ddns_auto_update_description">Aktualisiert automatisch die Endpunkt-Adresse einer Gegenstelle, wenn sich ihre DNS-aufgelöste IP ändert</string>
-    <string name="lockdown">Abriegelung</string>
     <string name="crypto">Kryptowährungsadressen</string>
     <string name="github_sponsors">GitHub-Sponsoren</string>
     <string name="liberapay">Liberapay</string>
@@ -298,7 +297,6 @@
     <string name="colors">Farben</string>
     <string name="theme">Thema</string>
     <string name="use_system_colors">Systemfarben verwenden</string>
-    <string name="lockdown_active">Sperrung aktiv</string>
     <string name="auto_tunnel_active">Auto-Tunnel aktiviert</string>
     <string name="daemon_connected">Daemon verbunden</string>
     <string name="connecting_to_daemon">Verbinde mit Daemon…</string>

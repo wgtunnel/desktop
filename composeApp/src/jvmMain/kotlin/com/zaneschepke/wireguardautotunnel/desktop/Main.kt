@@ -88,7 +88,7 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.app_na
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.appicon
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.autolaunch_update_failed
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.dismiss
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.lockdown_active
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.kill_switch_on
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.titleicon
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tray_exit
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tray_minimize_to_tray
@@ -355,14 +355,14 @@ fun main(args: Array<String>) {
                 }
             }
                 .collectAsState(emptyList<TunnelStatus>() to false)
-            val (trayTunnelStatuses, trayLockdownActive) = trayStatus
+            val (trayTunnelStatuses, trayKillSwitchOn) = trayStatus
             val appIcon = painterResource(Res.drawable.appicon)
             // "WG Tunnel Beta" for beta, in the tray tooltip as well as the window.
             val appName = stringResource(Res.string.app_name) + AppVariant.current.displaySuffix
             val trayOpenLabel = stringResource(Res.string.tray_open)
             val trayMinimizeLabel = stringResource(Res.string.tray_minimize_to_tray)
             val trayExitLabel = stringResource(Res.string.tray_exit)
-            val trayLockdownActiveLabel = stringResource(Res.string.lockdown_active)
+            val trayKillSwitchOnLabel = stringResource(Res.string.kill_switch_on)
             val trayTunnelStatus =
                 trayTunnelStatuses.firstOrNull { it.state == TunnelState.HANDSHAKE_FAILURE }
                     ?: trayTunnelStatuses.firstOrNull {
@@ -374,8 +374,8 @@ fun main(args: Array<String>) {
             val trayTunnelTooltip = trayTunnelStatus?.state?.asTooltipMessage()
             val trayBadgeState =
                 when {
-                    trayLockdownActive && trayTunnelStatus == null ->
-                        TrayBadgeState(ErrorRed, trayLockdownActiveLabel)
+                    trayKillSwitchOn && trayTunnelStatus == null ->
+                        TrayBadgeState(ErrorRed, trayKillSwitchOnLabel)
                     trayTunnelStatus == null -> null
                     else ->
                         TrayBadgeState(

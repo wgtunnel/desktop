@@ -13,6 +13,7 @@ import com.zaneschepke.wireguardautotunnel.daemon.dto.applyStartSettings
 import com.zaneschepke.wireguardautotunnel.daemon.dto.outerConfigOrNull
 import com.zaneschepke.wireguardautotunnel.daemon.dto.toBackendMode
 import com.zaneschepke.wireguardautotunnel.daemon.dto.toCore
+import com.zaneschepke.wireguardautotunnel.daemon.dto.toPortUnavailableDto
 import com.zaneschepke.wireguardautotunnel.daemon.tunnel.RunningTunnel
 import io.ktor.http.*
 import io.ktor.server.request.*
@@ -78,8 +79,11 @@ fun Route.tunnelRoutes(
                 }
                 .onFailure { error ->
                     log.e(error) { "Failed to start tunnel ${request.name}" }
-                    when (error) {
-                        is BackendException ->
+                    val portUnavailable = error.toPortUnavailableDto()
+                    when {
+                        portUnavailable != null ->
+                            call.respond(HttpStatusCode.BadRequest, portUnavailable)
+                        error is BackendException ->
                             call.respond(
                                 HttpStatusCode.BadRequest,
                                 error.message ?: "Backend error starting tunnel",

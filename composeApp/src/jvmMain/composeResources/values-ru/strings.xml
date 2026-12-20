@@ -137,7 +137,6 @@
     <string name="config_error_template">Неправильная конфигурация: %1$s в позиции %2$s.</string>
     <string name="ddns_auto_update">Автообновление динамического DNS</string>
     <string name="ddns_auto_update_description">Автоматически обновляет адрес конечной точки (endpoint) пира, когда его IP-адрес, полученный через DNS, изменяется</string>
-    <string name="lockdown">Блокировка</string>
     <string name="crypto">Криптовалютные адреса</string>
     <string name="github_sponsors">Спонсоры GitHub</string>
     <string name="liberapay">Liberapay</string>
@@ -298,7 +297,6 @@
     <string name="colors">Цвета</string>
     <string name="theme">Тема</string>
     <string name="use_system_colors">Использовать системные цвета</string>
-    <string name="lockdown_active">Блокировка включена</string>
     <string name="auto_tunnel_active">Автотуннель включен</string>
     <string name="daemon_connected">Сервис подключен</string>
     <string name="connecting_to_daemon">Подключение к службе...</string>

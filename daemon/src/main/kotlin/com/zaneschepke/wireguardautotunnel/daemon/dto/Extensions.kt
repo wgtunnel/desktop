@@ -3,6 +3,7 @@ package com.zaneschepke.wireguardautotunnel.daemon.dto
 import com.wgtunnel.backend.Backend
 import com.wgtunnel.backend.Tunnel
 import com.wgtunnel.backend.event.TunnelEvent
+import com.wgtunnel.backend.exception.BackendException
 import com.wgtunnel.backend.model.BackendMode as CoreBackendMode
 import com.wgtunnel.backend.model.KillSwitchConfig
 import com.wgtunnel.backend.model.ProxyConfig
@@ -18,6 +19,7 @@ import com.wgtunnel.parser.Config
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.BackendMode
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.BackendStatus
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.KillSwitchConfigDto
+import com.zaneschepke.wireguardautotunnel.core.ipc.dto.PortUnavailableDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.ProxyConfigDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.TunnelDnsConfigDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.TunnelEventDto
@@ -42,13 +44,13 @@ fun Tunnel.State.toDto(bootstrap: BootstrapState = BootstrapState.None): TunnelS
 fun CoreBackendMode?.toDto(): BackendMode =
     when (this) {
         is CoreBackendMode.Vpn -> BackendMode.VPN
-        is CoreBackendMode.Proxy.Standard -> BackendMode.PROXY
-        is CoreBackendMode.Proxy.KillSwitchPrimary -> BackendMode.LOCK_DOWN
+        is CoreBackendMode.Proxy -> BackendMode.PROXY
         null -> BackendMode.UNKNOWN
     }
 
+// Both are Android only. The desktop firewall always blocks IPv4 and IPv6
 fun KillSwitchConfigDto.toCore(): KillSwitchConfig =
-    KillSwitchConfig(allowedIps = allowedIps, metered = false, dualStack = dualStack)
+    KillSwitchConfig(metered = false, dualStack = false)
 
 // Applies the global peer resolution mode and caches it before tunnel bootstrap reads it
 /** Applies the backend-wide settings this start carries. They are read when the tunnel starts. */
@@ -149,24 +151,13 @@ fun StartTunnelRequest.toBackendMode(config: Config): CoreBackendMode {
     return when (mode) {
         TunnelModeDto.VPN -> CoreBackendMode.Vpn(config)
         TunnelModeDto.PROXY ->
-            CoreBackendMode.Proxy.Standard(
-                config = config,
-                proxyConfig = proxy?.toCore() ?: ProxyConfig(),
-            )
-        TunnelModeDto.LOCK_DOWN ->
-            CoreBackendMode.Proxy.KillSwitchPrimary(
-                config = config,
-                killSwitchConfig =
-                    killSwitch?.toCore() ?: KillSwitchConfig(emptySet(), false, false),
-            )
+            CoreBackendMode.Proxy(config = config, proxyConfig = proxy?.toCore() ?: ProxyConfig())
     }
 }
 
 fun ActiveTunnel.toDto(id: Int): TunnelStatus {
     val name = tunnel?.name ?: "tunnel-$id"
-    // Only Proxy.Standard actually runs a user-facing SOCKS5/HTTP listener - KillSwitchPrimary
-    // (lockdown) has no equivalent to show here.
-    val activeProxyConfig = (mode as? CoreBackendMode.Proxy.Standard)?.proxyConfig?.toDto()
+    val activeProxyConfig = (mode as? CoreBackendMode.Proxy)?.proxyConfig?.toDto()
     return TunnelStatus(
         id = id.toLong(),
         name = name,
@@ -222,4 +213,17 @@ fun TunnelEvent.toDto(): TunnelEventDto? =
         is TunnelEvent.DynamicDnsUpdate ->
             TunnelEventDto(tunnelId.toLong(), TunnelEventDto.Type.DYNAMIC_DNS_UPDATE)
         is TunnelEvent.NoRootShellAccess -> null
+        is TunnelEvent.StartFailed ->
+            error.toPortUnavailableDto()?.let {
+                TunnelEventDto(tunnelId.toLong(), TunnelEventDto.Type.PORT_UNAVAILABLE, it)
+            } ?: TunnelEventDto(tunnelId.toLong(), TunnelEventDto.Type.START_FAILED)
+    }
+
+fun Throwable.toPortUnavailableDto(): PortUnavailableDto? =
+    when (this) {
+        is BackendException.Socks5PortUnavailable ->
+            PortUnavailableDto(PortUnavailableDto.Protocol.SOCKS5, port)
+        is BackendException.HttpPortUnavailable ->
+            PortUnavailableDto(PortUnavailableDto.Protocol.HTTP, port)
+        else -> null
     }

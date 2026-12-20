@@ -27,7 +27,7 @@ data class AppUiState(
     val alreadyDonated: Boolean = false,
     val restoreTunnelOnBoot: Boolean = false,
     val launchAtLogin: Boolean = true,
-    val lockdownActive: Boolean = false,
+    val killSwitchOn: Boolean = false,
     val autoTunnelEnabled: Boolean = false,
     val tunnelStatuses: List<TunnelStatus> = emptyList(),
     val tunnelMode: TunnelMode = TunnelMode.VPN,

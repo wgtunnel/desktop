@@ -1,7 +1,6 @@
 package com.zaneschepke.wireguardautotunnel.client.orchestration
 
 import co.touchlab.kermit.Logger
-import com.wgtunnel.backend.util.parseDnsServersOnly
 import com.wgtunnel.parser.AmneziaConfigNormalizer
 import com.wgtunnel.parser.Config
 import com.wgtunnel.parser.ConfigReconciler
@@ -26,7 +25,6 @@ import com.zaneschepke.wireguardautotunnel.client.util.toBootstrapDnsModeRequest
 import com.zaneschepke.wireguardautotunnel.client.util.toDto
 import com.zaneschepke.wireguardautotunnel.client.util.toTunnelDnsConfigOrNull
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.EntryHopDto
-import com.zaneschepke.wireguardautotunnel.core.ipc.dto.KillSwitchConfigDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.TunnelFeaturesDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.TunnelModeDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.request.StartTunnelRequest
@@ -135,11 +133,6 @@ class TunnelCoordinator(
         return if (isActive) stopTunnel(config.id) else startTunnel(config)
     }
 
-    fun killSwitchDto(lockdown: LockdownSettings, runConfig: Config?): KillSwitchConfigDto {
-        val dnsServers = runConfig?.parseDnsServersOnly().orEmpty()
-        return lockdown.toDto(dnsServers)
-    }
-
     suspend fun prepareStartRequest(tunnelConfig: TunnelConfig): StartTunnelRequest {
         return buildStartRequest(tunnelConfig, getSnapshot())
     }
@@ -168,13 +161,7 @@ class TunnelCoordinator(
 
         val dns = dnsSettings.toTunnelDnsConfigOrNull(config)
         val uiMode = snapshot.general.selectableTunnelMode
-        val killSwitchEnabled = snapshot.lockdown.enabled
-        val mode =
-            when {
-                uiMode == TunnelMode.PROXY && killSwitchEnabled -> TunnelModeDto.LOCK_DOWN
-                uiMode == TunnelMode.PROXY -> TunnelModeDto.PROXY
-                else -> TunnelModeDto.VPN
-            }
+        val mode = if (uiMode == TunnelMode.PROXY) TunnelModeDto.PROXY else TunnelModeDto.VPN
 
         val outerQuickConfig = resolveOuterQuickConfig(tunnelConfig, globalConfig, policy)
         return StartTunnelRequest(
@@ -183,7 +170,6 @@ class TunnelCoordinator(
             mode = mode,
             tunnelDns = dns?.toDto(),
             proxy = if (uiMode == TunnelMode.PROXY) snapshot.proxy.toDto() else null,
-            killSwitch = if (killSwitchEnabled) killSwitchDto(snapshot.lockdown, config) else null,
             features =
                 TunnelFeaturesDto(
                     statisticsEnabled = snapshot.monitoring.tunnelStatisticsEnabled,

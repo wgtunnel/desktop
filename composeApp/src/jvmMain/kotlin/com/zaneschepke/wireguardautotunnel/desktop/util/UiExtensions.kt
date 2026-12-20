@@ -11,10 +11,13 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.config
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.error_bad_request
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.error_conflict
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.error_daemon_comms
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.error_http_port_unavailable
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.error_internal_server
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.error_proxy_both_disabled
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.error_socks5_port_unavailable
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.invalid_config_template
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.unknown_error
+import com.zaneschepke.wireguardautotunnel.core.ipc.dto.PortUnavailableDto
 import java.awt.datatransfer.DataFlavor
 import java.awt.datatransfer.StringSelection
 import java.awt.datatransfer.Transferable
@@ -42,6 +45,7 @@ suspend fun ClientException?.asUserMessage(): String {
         is ClientException.UnauthorizedException -> getString(Res.string.auth_error)
         is ClientException.ProxyBothDisabledException ->
             getString(Res.string.error_proxy_both_disabled)
+        is ClientException.PortUnavailableException -> portUnavailable.asUserMessage()
         is ClientException.UnknownError,
         null -> getString(Res.string.unknown_error)
     }
@@ -58,3 +62,10 @@ suspend fun Throwable.toConfigErrorMessage(): String {
                 ?: getString(Res.string.config_error)
     }
 }
+
+suspend fun PortUnavailableDto.asUserMessage(): String =
+    when (protocol) {
+        PortUnavailableDto.Protocol.SOCKS5 ->
+            getString(Res.string.error_socks5_port_unavailable, port)
+        PortUnavailableDto.Protocol.HTTP -> getString(Res.string.error_http_port_unavailable, port)
+    }

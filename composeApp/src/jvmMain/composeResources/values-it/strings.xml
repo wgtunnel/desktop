@@ -137,7 +137,6 @@
     <string name="config_error_template">Configurazione non valida. %1$s alla posizione: %2$s.</string>
     <string name="ddns_auto_update">Aggiornamento automatico del DNS dinamico</string>
     <string name="ddns_auto_update_description">Aggiorna automaticamente l'indirizzo dell'endpoint di un peer quando cambia l'IP risolto dal DNS</string>
-    <string name="lockdown">Lockdown</string>
     <string name="crypto">Indirizzi di criptovaluta</string>
     <string name="github_sponsors">GitHub Sponsors</string>
     <string name="liberapay">Liberapay</string>
@@ -309,7 +308,6 @@
     <string name="colors">Colori</string>
     <string name="theme">Tema</string>
     <string name="use_system_colors">Usa i colori di sistema</string>
-    <string name="lockdown_active">Lockdown attivo</string>
     <string name="auto_tunnel_active">Tunnel automatico attivato</string>
     <string name="daemon_connected">Daemon connesso</string>
     <string name="connecting_to_daemon">Connessione al daemon in corso…</string>

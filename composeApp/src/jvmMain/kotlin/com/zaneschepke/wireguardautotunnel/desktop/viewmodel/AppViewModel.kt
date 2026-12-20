@@ -48,6 +48,7 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.remove
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.restart_app_action
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.seamless_recovery_attempt_message
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.theme_from_image_failed
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_start_failed_message
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.wifi_helper_service_name
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.DaemonInfoDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.TunnelEventDto
@@ -64,6 +65,7 @@ import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.Aqua
 import com.zaneschepke.wireguardautotunnel.desktop.update.AppRelauncher
 import com.zaneschepke.wireguardautotunnel.desktop.update.AppUpdater
 import com.zaneschepke.wireguardautotunnel.desktop.util.LocaleUtil
+import com.zaneschepke.wireguardautotunnel.desktop.util.asUserMessage
 import com.zaneschepke.wireguardautotunnel.desktop.wifi.MacWifiNameCoordinator
 import dev.nucleusframework.core.runtime.Platform
 import dev.nucleusframework.servicemanagement.AppService
@@ -148,14 +150,14 @@ class AppViewModel(
                             if (!alive) {
                                 state.copy(
                                     daemonStatus = DaemonConnectionStatus.DISCONNECTED,
-                                    lockdownActive = false,
+                                    killSwitchOn = false,
                                     tunnelStatuses = emptyList(),
                                 )
                             } else {
                                 state.copy(
                                     daemonStatus = DaemonConnectionStatus.CONNECTED,
                                     tunnelStatuses = status.activeTunnels,
-                                    lockdownActive = status.killSwitchEnabled,
+                                    killSwitchOn = status.killSwitchEnabled,
                                 )
                             }
                         }
@@ -505,6 +507,17 @@ class AppViewModel(
                 AppSideEffect.Toast(
                     getString(Res.string.dynamic_dns_message, name),
                     ToastType.Success,
+                )
+            TunnelEventDto.Type.PORT_UNAVAILABLE ->
+                AppSideEffect.Toast(
+                    portUnavailable?.asUserMessage()
+                        ?: getString(Res.string.tunnel_start_failed_message, name),
+                    ToastType.Error,
+                )
+            TunnelEventDto.Type.START_FAILED ->
+                AppSideEffect.Toast(
+                    getString(Res.string.tunnel_start_failed_message, name),
+                    ToastType.Error,
                 )
         }
     }

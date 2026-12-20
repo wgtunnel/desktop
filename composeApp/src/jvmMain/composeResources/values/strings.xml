@@ -135,6 +135,8 @@
     <string name="error_daemon_comms">Daemon communication error, please check the daemon status.</string>
     <string name="error_internal_server">An internal error occurred, please try again.</string>
     <string name="error_proxy_both_disabled">Enable at least one proxy (SOCKS5 or HTTP) before starting a tunnel in proxy mode.</string>
+    <string name="error_socks5_port_unavailable">SOCKS5 port %1$d is already in use. Please choose a different port.</string>
+    <string name="error_http_port_unavailable">HTTP listener port %1$d is already in use. Please choose a different port.</string>
     <string name="check_for_update">Check for update</string>
     <string name="update_check_failed">Update check failed.</string>
     <string name="update_download_failed">Update download failed.</string>
@@ -180,7 +182,6 @@
     <string name="config_error_template">Bad config. %1$s at location: %2$s.</string>
     <string name="ddns_auto_update">Dynamic DNS auto-update</string>
     <string name="ddns_auto_update_description">Automatically updates a peer's endpoint address when its DNS-resolved IP changes</string>
-    <string name="lockdown">Lockdown</string>
     <string name="crypto">Cryptocurrency addresses</string>
     <string name="github_sponsors">GitHub Sponsors</string>
     <string name="liberapay">Liberapay</string>
@@ -310,6 +311,7 @@
     <string name="ipv4_fallback_message">%1$s switched to IPv4 connectivity</string>
     <string name="ipv6_recovery_message">%1$s recovered IPv6 connectivity</string>
     <string name="dynamic_dns_message">%1$s updated after Dynamic DNS change</string>
+    <string name="tunnel_start_failed_message">%1$s failed to start</string>
     <string name="show_keys">Show keys</string>
     <string name="hide_keys">Hide keys</string>
     <string name="click_to_show">Click to show</string>
@@ -425,7 +427,7 @@
     <string name="colors">Colors</string>
     <string name="theme">Theme</string>
     <string name="use_system_colors">Use system colors</string>
-    <string name="lockdown_active">Lockdown active</string>
+    <string name="kill_switch_on">Kill switch on</string>
     <string name="auto_tunnel_active">Auto-tunnel enabled</string>
     <string name="daemon_connected">Daemon connected</string>
     <string name="connecting_to_daemon">Connecting to daemon…</string>

@@ -137,7 +137,6 @@
     <string name="config_error_template">Configuração inválida. %1$s em: %2$s.</string>
     <string name="ddns_auto_update">Atualização automática de DNS dinâmico</string>
     <string name="ddns_auto_update_description">Atualiza automaticamente o endereço de endpoint de um peer quando o IP resolvido pelo DNS muda</string>
-    <string name="lockdown">Lockdown</string>
     <string name="crypto">Endereços de criptomoedas</string>
     <string name="github_sponsors">GitHub Sponsors</string>
     <string name="liberapay">Liberapay</string>
@@ -309,7 +308,6 @@
     <string name="colors">Cores</string>
     <string name="theme">Tema</string>
     <string name="use_system_colors">Usar cores do sistema</string>
-    <string name="lockdown_active">Lockdown ativo</string>
     <string name="auto_tunnel_active">Túnel automático ativado</string>
     <string name="daemon_connected">Daemon conectado</string>
     <string name="connecting_to_daemon">Conectando ao daemon…</string>

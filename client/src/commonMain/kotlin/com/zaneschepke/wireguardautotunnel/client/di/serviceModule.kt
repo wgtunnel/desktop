@@ -21,6 +21,7 @@ import com.zaneschepke.wireguardautotunnel.core.helper.FilePathsHelper
 import com.zaneschepke.wireguardautotunnel.core.ipc.Headers
 import com.zaneschepke.wireguardautotunnel.core.ipc.IPC
 import com.zaneschepke.wireguardautotunnel.core.ipc.Routes
+import com.zaneschepke.wireguardautotunnel.core.ipc.dto.PortUnavailableDto
 import dev.nucleusframework.nativehttp.ktor.installNativeSsl
 import io.ktor.client.*
 import io.ktor.client.engine.cio.*
@@ -75,8 +76,11 @@ fun serviceModule(appVersionLabel: String) = module {
                     }
 
                     throw when (response.status) {
-                        HttpStatusCode.NotFound,
-                        HttpStatusCode.BadRequest -> ClientException.BadRequestException(bodyText)
+                        HttpStatusCode.BadRequest ->
+                            runCatching { json.decodeFromString<PortUnavailableDto>(bodyText) }
+                                .map { ClientException.PortUnavailableException(it) }
+                                .getOrElse { ClientException.BadRequestException(bodyText) }
+                        HttpStatusCode.NotFound -> ClientException.BadRequestException(bodyText)
                         HttpStatusCode.InternalServerError ->
                             ClientException.BadRequestException(bodyText)
                         HttpStatusCode.Conflict -> ClientException.ConflictException(bodyText)

@@ -45,7 +45,7 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.collap
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.connecting_to_daemon
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.daemon_connected
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.expand_rail
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.lockdown_active
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.kill_switch_on
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.syncing_with_daemon
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.LocalNavController
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.LocalToaster
@@ -397,12 +397,12 @@ private fun StatusFooter(uiState: AppUiState) {
                 modifier = Modifier.size(16.dp),
             )
         }
-        if (uiState.lockdownActive) {
-            val lockdownActiveText = stringResource(Res.string.lockdown_active)
-            CustomTooltip(text = lockdownActiveText) {
+        if (uiState.killSwitchOn) {
+            val killSwitchOnText = stringResource(Res.string.kill_switch_on)
+            CustomTooltip(text = killSwitchOnText) {
                 Icon(
                     Icons.Filled.Lock,
-                    lockdownActiveText,
+                    killSwitchOnText,
                     tint = ErrorRed,
                     modifier = Modifier.size(16.dp),
                 )

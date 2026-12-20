@@ -170,7 +170,6 @@
     <string name="config_error_template">Błędna konfiguracja. %1$s w lokalizacji: %2$s.</string>
     <string name="ddns_auto_update">Dynamiczna aktualizacja DNS</string>
     <string name="ddns_auto_update_description">Automatycznie aktualizuje adres punktu końcowego peera po zmianie jego rozwiązanego adresu IP</string>
-    <string name="lockdown">Zablokowane</string>
     <string name="crypto">Adresy kryptowalut</string>
     <string name="github_sponsors">Sponsorzy GitHub</string>
     <string name="liberapay">Liberapay</string>
@@ -388,7 +387,6 @@
     <string name="colors">Kolory</string>
     <string name="theme">Motyw</string>
     <string name="use_system_colors">Używaj kolorów systemowych</string>
-    <string name="lockdown_active">Blokowanie aktywne</string>
     <string name="auto_tunnel_active">Autotunel włączony</string>
     <string name="daemon_connected">Daemon połączony</string>
     <string name="connecting_to_daemon">Łączenie z demonem…</string>
