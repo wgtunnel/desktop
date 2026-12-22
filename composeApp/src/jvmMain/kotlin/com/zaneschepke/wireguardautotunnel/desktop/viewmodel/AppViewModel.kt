@@ -7,7 +7,7 @@ import androidx.lifecycle.ViewModel
 import co.touchlab.kermit.Logger
 import com.dokar.sonner.ToastType
 import com.materialkolor.ktx.themeColor
-import com.zaneschepke.wireguardautotunnel.client.data.model.AccentStyle
+import com.zaneschepke.wireguardautotunnel.client.data.model.DarkBackground
 import com.zaneschepke.wireguardautotunnel.client.data.model.Theme
 import com.zaneschepke.wireguardautotunnel.client.data.model.TrayIconAppearance
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.AutoTunnelSettingsRepository
@@ -63,6 +63,7 @@ import com.zaneschepke.wireguardautotunnel.desktop.ui.sideeffects.AppSideEffect
 import com.zaneschepke.wireguardautotunnel.desktop.ui.state.AppUiState
 import com.zaneschepke.wireguardautotunnel.desktop.ui.state.DaemonConnectionStatus
 import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.Aqua
+import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.ThemeConfig
 import com.zaneschepke.wireguardautotunnel.desktop.update.AppRelauncher
 import com.zaneschepke.wireguardautotunnel.desktop.update.AppUpdater
 import com.zaneschepke.wireguardautotunnel.desktop.util.LocaleUtil
@@ -125,14 +126,17 @@ class AppViewModel(
                     reduce {
                         state.copy(
                             isLoaded = true,
-                            theme = display.theme,
+                            themeConfig =
+                                ThemeConfig(
+                                    theme = display.theme,
+                                    darkBackground = display.darkBackground,
+                                    useSystemColors = display.useSystemColors,
+                                    seedColor = display.customSeedColor,
+                                ),
                             locale = display.locale,
                             alreadyDonated = display.alreadyDonated,
                             restoreTunnelOnBoot = general.restoreTunnelOnBoot,
                             launchAtLogin = general.launchAtLogin,
-                            useSystemColors = display.useSystemColors,
-                            customSeedColor = display.customSeedColor,
-                            accentStyle = display.accentStyle,
                             trayIconAppearance = display.trayIconAppearance,
                             tunnelMode = general.tunnelMode,
                         )
@@ -291,20 +295,22 @@ class AppViewModel(
         displayRepository.updateAlreadyDonated(donated)
     }
 
+    // Keeps the picked accent, so turning system colors off brings it back
     fun setUseSystemColors(enabled: Boolean) = intent {
         displayRepository.updateSystemColors(enabled)
-        // Mutually exclusive with a picked/derived accent color.
-        if (enabled) displayRepository.updateCustomSeedColor(null)
+    }
+
+    fun setDarkBackground(background: DarkBackground) = intent {
+        displayRepository.updateDarkBackground(background)
     }
 
     fun setTheme(theme: Theme) = intent { displayRepository.updateTheme(theme) }
 
     fun setLocale(locale: String?) = intent { displayRepository.updateLocale(locale) }
 
+    // The default Aqua is stored as no custom color
     fun setCustomSeedColor(color: Color?) = intent {
-        displayRepository.updateCustomSeedColor(color?.toArgb())
-        // Mutually exclusive with the system accent color.
-        if (color != null) displayRepository.updateSystemColors(false)
+        displayRepository.updateCustomSeedColor(color?.toArgb()?.takeUnless { it == Aqua.toArgb() })
     }
 
     fun setSeedColorFromImage(image: ImageBitmap) = intent {
@@ -319,10 +325,7 @@ class AppViewModel(
             return@intent
         }
         displayRepository.updateCustomSeedColor(color.toArgb())
-        displayRepository.updateSystemColors(false)
     }
-
-    fun setAccentStyle(style: AccentStyle) = intent { displayRepository.updateAccentStyle(style) }
 
     fun setTrayIconAppearance(appearance: TrayIconAppearance) = intent {
         displayRepository.updateTrayIconAppearance(appearance)

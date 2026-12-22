@@ -44,7 +44,7 @@ import com.zaneschepke.wireguardautotunnel.client.data.entity.TunnelGroup
             AutoTunnelSettings::class,
             DisplaySettings::class,
         ],
-    version = 9,
+    version = 10,
     exportSchema = true,
     autoMigrations =
         [
@@ -55,6 +55,7 @@ import com.zaneschepke.wireguardautotunnel.client.data.entity.TunnelGroup
             AutoMigration(from = 5, to = 6),
             AutoMigration(from = 6, to = 7),
             AutoMigration(from = 8, to = 9),
+            AutoMigration(from = 9, to = 10, spec = AppDatabase.ThemeSplitMigration::class),
         ],
 )
 @ColumnTypeConverters(AppKeyringConverter::class, StringListConverter::class)
@@ -91,6 +92,34 @@ abstract class AppDatabase : RoomDatabase() {
             connection.execSQL("INSERT INTO monitoring_settings DEFAULT VALUES")
             connection.execSQL("INSERT INTO proxy_settings DEFAULT VALUES")
             connection.execSQL("INSERT INTO auto_tunnel_settings DEFAULT VALUES")
+        }
+    }
+
+    /**
+     * Splits the old combined theme into light or dark mode and a dark background. Old themes
+     * without a picked color used a teal accent, they now get the default Aqua.
+     */
+    @DeleteColumn(tableName = "display_settings", columnName = "accent_style")
+    class ThemeSplitMigration : AutoMigrationSpec {
+        override suspend fun onPostMigrate(connection: SQLiteConnection) {
+            connection.execSQL(
+                """
+                UPDATE display_settings SET
+                    dark_background = CASE UPPER(theme)
+                        WHEN 'DARK' THEN 'DARKER'
+                        WHEN 'SYSTEM' THEN 'DARKER'
+                        WHEN 'AMOLED' THEN 'BLACK'
+                        ELSE 'DEFAULT'
+                    END,
+                    theme = CASE UPPER(theme)
+                        WHEN 'LIGHT' THEN 'LIGHT'
+                        WHEN 'DEFAULT' THEN 'DARK'
+                        WHEN 'DARK' THEN 'DARK'
+                        WHEN 'AMOLED' THEN 'DARK'
+                        ELSE 'SYSTEM'
+                    END
+                """,
+            )
         }
     }
 }

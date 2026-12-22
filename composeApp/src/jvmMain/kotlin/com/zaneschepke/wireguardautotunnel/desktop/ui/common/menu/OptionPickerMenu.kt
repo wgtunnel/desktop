@@ -20,6 +20,7 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.Res
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.selected
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.button.SurfaceRow
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.text.DescriptionText
+import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.raisedSurface
 import org.jetbrains.compose.resources.stringResource
 
 data class PickerOption(
@@ -45,7 +46,7 @@ fun OptionPickerMenu(
         expanded = expanded,
         onDismissRequest = onDismiss,
         modifier = modifier.widthIn(min = 320.dp, max = 420.dp),
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = MaterialTheme.colorScheme.raisedSurface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
     ) {
         if (title != null || description != null) {
@@ -58,13 +59,13 @@ fun OptionPickerMenu(
             }
             HorizontalDivider()
         }
-        options.forEachIndexed { index, option ->
+        options.forEachIndexed { index, (val leadingIcon, val label, val onClick, val selected, val description1 = description, val enabled, val inactiveReason) ->
             SurfaceRow(
-                title = option.label,
-                onClick = option.onClick,
-                leading = { Icon(imageVector = option.leadingIcon, contentDescription = null) },
+                title = label,
+                onClick = onClick,
+                leading = { Icon(imageVector = leadingIcon, contentDescription = null) },
                 trailing =
-                    if (option.selected) {
+                    if (selected) {
                         {
                             Icon(
                                 imageVector = Icons.Outlined.Check,
@@ -72,9 +73,9 @@ fun OptionPickerMenu(
                             )
                         }
                     } else null,
-                description = option.description?.let { { DescriptionText(it) } },
-                enabled = option.enabled,
-                inactiveReason = option.inactiveReason,
+                description = description1?.let { { DescriptionText(it) } },
+                enabled = enabled,
+                inactiveReason = inactiveReason,
             )
             if (index != options.lastIndex) HorizontalDivider()
         }

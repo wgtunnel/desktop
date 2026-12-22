@@ -30,6 +30,12 @@ kotlin {
                 // Util
             }
         }
+        val jvmTest by getting {
+            dependencies {
+                implementation(libs.kotlin.test)
+                implementation(libs.kotlinx.coroutines.core)
+            }
+        }
     }
 }
 

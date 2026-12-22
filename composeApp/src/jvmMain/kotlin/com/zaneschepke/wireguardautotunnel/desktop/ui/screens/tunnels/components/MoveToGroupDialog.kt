@@ -24,6 +24,7 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.add_gr
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.cancel
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.move_to_group
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.button.SurfaceRow
+import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.raisedSurface
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -41,7 +42,7 @@ fun MoveToGroupDialog(
                 dismissButton = {
                     TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) }
                 },
-                containerColor = MaterialTheme.colorScheme.surface,
+                containerColor = MaterialTheme.colorScheme.raisedSurface,
                 title = { Text(stringResource(Res.string.move_to_group)) },
                 text = {
                     Column(

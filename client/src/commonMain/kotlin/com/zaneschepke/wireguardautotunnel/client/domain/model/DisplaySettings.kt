@@ -1,6 +1,6 @@
 package com.zaneschepke.wireguardautotunnel.client.domain.model
 
-import com.zaneschepke.wireguardautotunnel.client.data.model.AccentStyle
+import com.zaneschepke.wireguardautotunnel.client.data.model.DarkBackground
 import com.zaneschepke.wireguardautotunnel.client.data.model.Theme
 import com.zaneschepke.wireguardautotunnel.client.data.model.TrayIconAppearance
 import com.zaneschepke.wireguardautotunnel.client.domain.enums.MainScreenItem
@@ -9,11 +9,12 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class DisplaySettings(
     val id: Long = 1L,
-    val theme: Theme = Theme.DEFAULT,
+    val theme: Theme = Theme.SYSTEM,
+    val darkBackground: DarkBackground = DarkBackground.DEFAULT,
     val locale: String? = null,
     val useSystemColors: Boolean = false,
+    // ARGB of the chosen accent, null for the default Aqua
     val customSeedColor: Int? = null,
-    val accentStyle: AccentStyle = AccentStyle.TONAL_SPOT,
     val trayIconAppearance: TrayIconAppearance = TrayIconAppearance.AUTOMATIC,
     val showStatus: Boolean = true,
     val showUptime: Boolean = true,

@@ -40,6 +40,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.Disabled
+import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.selectedTint
 
 val LocalRowEnabled = compositionLocalOf { true }
 
@@ -67,7 +68,7 @@ fun SurfaceRow(
             modifier
                 .fillMaxWidth()
                 .background(
-                    if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
+                    if (selected) MaterialTheme.colorScheme.selectedTint
                     else MaterialTheme.colorScheme.surface,
                 )
                 .combinedClickable(

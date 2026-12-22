@@ -3,7 +3,7 @@ package com.zaneschepke.wireguardautotunnel.client.data.repository
 import com.zaneschepke.wireguardautotunnel.client.data.dao.DisplaySettingsDao
 import com.zaneschepke.wireguardautotunnel.client.data.entity.DisplaySettings as Entity
 import com.zaneschepke.wireguardautotunnel.client.data.mapper.toDomain
-import com.zaneschepke.wireguardautotunnel.client.data.model.AccentStyle
+import com.zaneschepke.wireguardautotunnel.client.data.model.DarkBackground
 import com.zaneschepke.wireguardautotunnel.client.data.model.Theme
 import com.zaneschepke.wireguardautotunnel.client.data.model.TrayIconAppearance
 import com.zaneschepke.wireguardautotunnel.client.domain.enums.MainScreenItem
@@ -27,7 +27,8 @@ class RoomDisplaySettingsRepository(private val dao: DisplaySettingsDao) :
 
     override suspend fun updateCustomSeedColor(color: Int?) = dao.updateCustomSeedColor(color)
 
-    override suspend fun updateAccentStyle(style: AccentStyle) = dao.updateAccentStyle(style.name)
+    override suspend fun updateDarkBackground(background: DarkBackground) =
+        dao.updateDarkBackground(background.name)
 
     override suspend fun updateTrayIconAppearance(appearance: TrayIconAppearance) =
         dao.updateTrayIconAppearance(appearance.name)

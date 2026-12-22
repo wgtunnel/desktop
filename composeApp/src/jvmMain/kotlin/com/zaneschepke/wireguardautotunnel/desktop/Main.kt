@@ -67,8 +67,6 @@ import com.dokar.sonner.rememberToasterState
 import com.wgtunnel.backend.BackendLog
 import com.wgtunnel.backend.LogLevel
 import com.zaneschepke.wireguardautotunnel.client.data.EncryptedDataReset
-import com.zaneschepke.wireguardautotunnel.client.data.model.AccentStyle
-import com.zaneschepke.wireguardautotunnel.client.data.model.Theme
 import com.zaneschepke.wireguardautotunnel.client.data.model.TrayIconAppearance
 import com.zaneschepke.wireguardautotunnel.client.data.repository.PropertiesClientCacheRepository
 import com.zaneschepke.wireguardautotunnel.client.di.databaseModule
@@ -110,6 +108,7 @@ import com.zaneschepke.wireguardautotunnel.desktop.ui.state.TrayBadgeState
 import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.ErrorRed
 import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.HealthyGreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.Heart
+import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.ThemeConfig
 import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.WGTunnelTheme
 import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.WarningAmber
 import com.zaneschepke.wireguardautotunnel.desktop.util.TrayHost
@@ -128,11 +127,6 @@ import dev.nucleusframework.tray.Tray
 import dev.nucleusframework.window.material.MaterialDecoratedWindow
 import dev.nucleusframework.window.material.MaterialTitleBar
 import dev.nucleusframework.window.newFullscreenControls
-import java.awt.GraphicsEnvironment
-import java.awt.Rectangle
-import java.nio.file.Paths
-import javax.crypto.SecretKey
-import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
@@ -149,6 +143,11 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.dsl.koinConfiguration
 import org.orbitmvi.orbit.compose.collectAsState
+import java.awt.GraphicsEnvironment
+import java.awt.Rectangle
+import java.nio.file.Paths
+import javax.crypto.SecretKey
+import kotlin.time.Duration.Companion.milliseconds
 
 private val DEFAULT_WINDOW_SIZE = DpSize(900.dp, 650.dp)
 
@@ -165,11 +164,10 @@ private fun loadInitialWindowState(): InitialWindowState {
             WindowPosition.PlatformDefault,
             WindowPlacement.Floating,
         )
-    val bounds =
-        runCatching { runBlocking { PropertiesClientCacheRepository().getWindowBounds() } }
-            .getOrNull() ?: return default
+    (val width, val height, val x, val y, val isMaximized) = runCatching { runBlocking { PropertiesClientCacheRepository().getWindowBounds() } }
+        .getOrNull() ?: return default
     val savedRect =
-        Rectangle(bounds.x.toInt(), bounds.y.toInt(), bounds.width.toInt(), bounds.height.toInt())
+        Rectangle(x.toInt(), y.toInt(), width.toInt(), height.toInt())
     // If the saved position doesn't land on any currently connected screen, fallback to default
     val onScreen = runCatching {
         GraphicsEnvironment.getLocalGraphicsEnvironment().screenDevices.any {
@@ -179,9 +177,9 @@ private fun loadInitialWindowState(): InitialWindowState {
         .getOrDefault(true)
     if (!onScreen) return default
     return InitialWindowState(
-        size = DpSize(bounds.width.dp, bounds.height.dp),
-        position = WindowPosition(bounds.x.dp, bounds.y.dp),
-        placement = if (bounds.isMaximized) WindowPlacement.Maximized else WindowPlacement.Floating,
+        size = DpSize(width.dp, height.dp),
+        position = WindowPosition(x.dp, y.dp),
+        placement = if (isMaximized) WindowPlacement.Maximized else WindowPlacement.Floating,
     )
 }
 
@@ -229,17 +227,14 @@ fun main(args: Array<String>) {
             // A login-triggered launch should come up quietly in the tray
             var isMainWindowVisible by remember { mutableStateOf(!wasStartedAtLogin) }
 
-            var theme by remember { mutableStateOf(Theme.DEFAULT) }
-            var useSystemColors by remember { mutableStateOf(false) }
-            var customSeedColor by remember { mutableStateOf<Color?>(null) }
-            var accentStyle by remember { mutableStateOf(AccentStyle.TONAL_SPOT) }
+            var themeConfig by remember { mutableStateOf(ThemeConfig()) }
 
-            val initialWindowState = remember { loadInitialWindowState() }
+            (val size1 = size, val position1 = position, val placement) = remember { loadInitialWindowState() }
             val windowState =
                 rememberWindowState(
-                    size = initialWindowState.size,
-                    position = initialWindowState.position,
-                    placement = initialWindowState.placement,
+                    size = size1,
+                    position = position1,
+                    placement = placement,
                 )
 
             fun bringToFront() {
@@ -300,7 +295,7 @@ fun main(args: Array<String>) {
                     repeat(10) {
                         if (withContext(Dispatchers.IO) { TrayHost.isAvailable() })
                             return@LaunchedEffect
-                        delay(2_000)
+                        delay(2_000L.milliseconds)
                     }
                     if (!isMainWindowVisible) {
                         windowState.isMinimized = true
@@ -316,9 +311,9 @@ fun main(args: Array<String>) {
                 val tunnelCoordinator = koinInject<TunnelCoordinator>()
                 val autoTunnelRepository = koinInject<AutoTunnelSettingsRepository>()
                 LaunchedEffect(Unit) {
-                    val autoTunnelSettings = autoTunnelRepository.get()
-                    if (autoTunnelSettings.startOnBoot) {
-                        if (!autoTunnelSettings.isAutoTunnelEnabled) {
+                    (val isAutoTunnelEnabled, val startOnBoot) = autoTunnelRepository.get()
+                    if (startOnBoot) {
+                        if (!isAutoTunnelEnabled) {
                             Logger.i { "Enabling auto-tunnel at login (startOnBoot)" }
                             autoTunnelRepository.updateAutoTunnelEnabled(true)
                         }
@@ -349,13 +344,13 @@ fun main(args: Array<String>) {
             val daemonService = koinInject<DaemonService>()
             val backendService = koinInject<BackendService>()
             val trayStatus by remember {
-                combine(daemonService.alive, backendService.statusFlow()) { alive, status ->
-                    if (alive) status.activeTunnels to status.killSwitchEnabled
+                combine(daemonService.alive, backendService.statusFlow()) { alive, (val killSwitchEnabled, val activeTunnels) ->
+                    if (alive) activeTunnels to killSwitchEnabled
                     else emptyList<TunnelStatus>() to false
                 }
             }
                 .collectAsState(emptyList<TunnelStatus>() to false)
-            val (trayTunnelStatuses, trayKillSwitchOn) = trayStatus
+            val [trayTunnelStatuses, trayKillSwitchOn] = trayStatus
             val appIcon = painterResource(Res.drawable.appicon)
             // "WG Tunnel Beta" for beta, in the tray tooltip as well as the window.
             val appName = stringResource(Res.string.app_name) + AppVariant.current.displaySuffix
@@ -403,12 +398,12 @@ fun main(args: Array<String>) {
                                 ColorFilter.tint(if (useLightIcon) Color.White else Color.Black),
                         )
 
-                        currentTrayBadgeState?.let {
+                        currentTrayBadgeState?.let { (val iconColor, val description) ->
                             Icon(
                                 imageVector = Icons.Filled.Circle,
-                                contentDescription = it.description,
+                                contentDescription = description,
                                 modifier = Modifier.size(40.dp).align(Alignment.TopEnd),
-                                tint = it.iconColor,
+                                tint = iconColor,
                             )
                         }
                     }
@@ -421,7 +416,7 @@ fun main(args: Array<String>) {
                 Item(label = trayExitLabel) { exitApplication() }
             }
 
-            WGTunnelTheme(theme, useSystemColors, customSeedColor, accentStyle) {
+            WGTunnelTheme(themeConfig) {
                 MaterialDecoratedWindow(
                     visible = isMainWindowVisible,
                     onCloseRequest = ::closeWindow,
@@ -524,17 +519,7 @@ fun main(args: Array<String>) {
                         )
                     }
 
-                    LaunchedEffect(
-                        uiState.theme,
-                        uiState.useSystemColors,
-                        uiState.customSeedColor,
-                        uiState.accentStyle,
-                    ) {
-                        theme = uiState.theme
-                        useSystemColors = uiState.useSystemColors
-                        customSeedColor = uiState.customSeedColor?.let { Color(it) }
-                        accentStyle = uiState.accentStyle
-                    }
+                    LaunchedEffect(uiState.themeConfig) { themeConfig = uiState.themeConfig }
 
                     // Keeps the OS registration in sync with the saved preference - not just at
                     // startup, since toggling the setting should take effect immediately.
@@ -625,7 +610,7 @@ fun main(args: Array<String>) {
                                     )
                                 },
                                 iconSlot = { toast ->
-                                    val (icon, color) =
+                                    val [icon, color] =
                                         if (toast.id == DONATION_PROMPT_TOAST_ID) {
                                             Icons.Outlined.FavoriteBorder to Heart
                                         } else

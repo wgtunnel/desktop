@@ -20,6 +20,7 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.Res
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources._default
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.dropdown
 import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.Disabled
+import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.raisedSurface
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -58,7 +59,7 @@ fun <T> DropdownSelector(
         DropdownMenu(
             modifier = Modifier.heightIn(max = 250.dp),
             scrollState = rememberScrollState(),
-            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
+            containerColor = MaterialTheme.colorScheme.raisedSurface.copy(alpha = 0.95f),
             tonalElevation = 4.dp,
             shadowElevation = 4.dp,
             expanded = isExpanded,
