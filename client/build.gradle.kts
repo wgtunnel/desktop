@@ -28,7 +28,6 @@ kotlin {
                 implementation(libs.nucleus.native.http.ktor)
 
                 // Util
-                implementation(libs.apache.commons.lang3)
             }
         }
     }
