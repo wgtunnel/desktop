@@ -8,6 +8,8 @@ data class TunnelEventDto(
     val tunnelId: Long,
     val type: Type,
     val portUnavailable: PortUnavailableDto? = null,
+    // The tunnel auto tunnel switched to, for FAILED_OVER
+    val toTunnelId: Long? = null,
 ) {
     @Serializable
     enum class Type {
@@ -18,5 +20,7 @@ data class TunnelEventDto(
         // A start failed once bootstrap completed, after the start request returned
         PORT_UNAVAILABLE,
         START_FAILED,
+        FAILED_OVER,
+        STOPPED_UNREACHABLE,
     }
 }

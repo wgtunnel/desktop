@@ -9,13 +9,18 @@ import com.wgtunnel.backend.autotunnel.AutoTunnelPolicy
 import com.wgtunnel.backend.autotunnel.AutoTunnelReconciler
 import com.wgtunnel.backend.autotunnel.AutoTunnelSnapshot
 import com.wgtunnel.backend.autotunnel.AutoTunnelTunnel
+import com.wgtunnel.backend.autotunnel.FailoverTiming
 import com.wgtunnel.backend.autotunnel.TunnelActions
+import com.wgtunnel.backend.autotunnel.UnreachableAction
+import com.wgtunnel.backend.event.TunnelEvent
 import com.wgtunnel.backend.network.NetworkInfoDto
 import com.wgtunnel.parser.Config
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.AutoTunnelConfigDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.AutoTunnelStatusDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.AutoTunnelTunnelConfigDto
+import com.zaneschepke.wireguardautotunnel.core.ipc.dto.FailoverTimingDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.NetworkStatusDto
+import com.zaneschepke.wireguardautotunnel.core.ipc.dto.UnreachableActionDto
 import com.zaneschepke.wireguardautotunnel.daemon.data.DaemonCacheRepository
 import com.zaneschepke.wireguardautotunnel.daemon.dto.applyStartSettings
 import com.zaneschepke.wireguardautotunnel.daemon.dto.outerConfigOrNull
@@ -27,7 +32,10 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -43,6 +51,10 @@ class AutoTunnelSupervisor(
     private val log = Logger.withTag("AutoTunnel")
     private val planFlow = MutableStateFlow(AutoTunnelConfigDto())
     private val runningFlow = MutableStateFlow(false)
+    private val _events = MutableSharedFlow<TunnelEvent>(extraBufferCapacity = 8)
+
+    /** What failover did, [TunnelEvent.FailedOver] or [TunnelEvent.StoppedUnreachable]. */
+    val events: SharedFlow<TunnelEvent> = _events.asSharedFlow()
 
     /**
      * Held by every start/stop, user or auto. Auto tunnel decides and acts inside it, so a user
@@ -121,6 +133,7 @@ class AutoTunnelSupervisor(
                     trustedNetworkSsids = plan.settings.trustedNetworkSsids,
                     trustedNetworkBssids =
                         if (ignoreBssid) emptyList() else plan.settings.trustedNetworkBssids,
+                    isFallbackEnabled = plan.settings.isFallbackEnabled,
                 ),
             tunnels =
                 plan.tunnels.map {
@@ -131,6 +144,9 @@ class AutoTunnelSupervisor(
                         isEthernetTunnel = it.isEthernetTunnel,
                         tunnelNetworks = it.tunnelNetworks,
                         tunnelBssids = if (ignoreBssid) emptyList() else it.tunnelBssids,
+                        onUnreachable = it.onUnreachable.toCore(),
+                        failoverTiming = it.failoverTiming.toCore(),
+                        fallbackTunnelIds = it.fallbackTunnelIds,
                     )
                 },
         )
@@ -155,6 +171,11 @@ class AutoTunnelSupervisor(
             tunnelActionMutex.withLock {
                 block(actions)
             }
+
+        override suspend fun emit(event: TunnelEvent) {
+            log.i { "Failover: $event" }
+            _events.emit(event)
+        }
     }
 
     private suspend fun startFromPlan(tunnelPlan: AutoTunnelTunnelConfigDto) {
@@ -218,3 +239,16 @@ private fun NetworkInfoDto.toAutoTunnelNetwork(): AutoTunnelNetwork {
         captivePortal = false,
     )
 }
+
+private fun UnreachableActionDto.toCore(): UnreachableAction =
+    when (this) {
+        UnreachableActionDto.KEEP_RETRYING -> UnreachableAction.KeepRetrying
+        UnreachableActionDto.FALL_BACK -> UnreachableAction.FallBack
+        UnreachableActionDto.STOP -> UnreachableAction.Stop
+    }
+
+private fun FailoverTimingDto.toCore(): FailoverTiming =
+    when (this) {
+        FailoverTimingDto.AFTER_RECOVERY -> FailoverTiming.AfterRecovery
+        FailoverTimingDto.RIGHT_AWAY -> FailoverTiming.RightAway
+    }

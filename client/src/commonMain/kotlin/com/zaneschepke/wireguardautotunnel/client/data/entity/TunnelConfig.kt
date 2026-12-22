@@ -51,4 +51,9 @@ data class TunnelConfig(
     val tunnelBssids: List<String> = emptyList(),
     @ColumnInfo(name = "group_id", defaultValue = "NULL") val groupId: Long? = null,
     @ColumnInfo(name = "entry_tunnel_id", defaultValue = "NULL") val entryTunnelId: Long? = null,
+    @ColumnInfo(name = "on_unreachable", defaultValue = "0") val onUnreachable: Int = 0,
+    @ColumnInfo(name = "failover_timing", defaultValue = "0") val failoverTiming: Int = 0,
+    @ColumnInfo(name = "fallback_tunnel_ids", defaultValue = "") val fallbackTunnelIds: String = "",
+    @ColumnInfo(name = "fallback_group_id", defaultValue = "NULL")
+    val fallbackGroupId: Long? = null,
 )

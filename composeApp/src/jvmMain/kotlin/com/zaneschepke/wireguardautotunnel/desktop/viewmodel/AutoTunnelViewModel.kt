@@ -52,7 +52,7 @@ class AutoTunnelViewModel(
                     ) { settings, tunnels, status ->
                         Triple(settings, tunnels, status)
                     }
-                    .collect { (settings, tunnels, status) ->
+                    .collect { [settings, tunnels, status] ->
                         reduce {
                             state.copy(
                                 isLoaded = true,
@@ -85,6 +85,12 @@ class AutoTunnelViewModel(
     fun setStopOnNoInternet(enabled: Boolean) = intent {
         autoTunnelRepository.upsert(
             state.autoTunnelSettings.copy(isStopOnNoInternetEnabled = enabled),
+        )
+    }
+
+    fun setTunnelFallback(enabled: Boolean) = intent {
+        autoTunnelRepository.upsert(
+            state.autoTunnelSettings.copy(isTunnelFallbackEnabled = enabled),
         )
     }
 
@@ -141,10 +147,6 @@ class AutoTunnelViewModel(
                 trustedNetworkBssids = state.autoTunnelSettings.trustedNetworkBssids - bssid,
             ),
         )
-    }
-
-    fun setEthernetTunnel(tunnel: TunnelConfig?) = intent {
-        tunnelRepository.updateEthernetTunnel(tunnel)
     }
 
     fun saveWifiMapping(tunnel: TunnelConfig, ssid: String) = intent {

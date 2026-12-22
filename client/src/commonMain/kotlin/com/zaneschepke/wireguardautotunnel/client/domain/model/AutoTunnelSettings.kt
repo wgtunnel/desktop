@@ -13,4 +13,5 @@ data class AutoTunnelSettings(
     val isStopOnNoInternetEnabled: Boolean = false,
     val startOnBoot: Boolean = false,
     val trustedNetworkBssids: List<String> = emptyList(),
+    val isTunnelFallbackEnabled: Boolean = true,
 )

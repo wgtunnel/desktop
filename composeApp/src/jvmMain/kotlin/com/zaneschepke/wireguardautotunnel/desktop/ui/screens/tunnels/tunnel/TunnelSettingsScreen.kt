@@ -11,6 +11,7 @@ import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Restore
+import androidx.compose.material.icons.outlined.SettingsBackupRestore
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -35,6 +36,7 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.primar
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.restore_ipv6
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.restore_ipv6_desc
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.set_primary_tunnel
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_fallback
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.view_live_tunnel
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.LocalNavController
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.LocalToaster
@@ -47,7 +49,10 @@ import com.zaneschepke.wireguardautotunnel.desktop.ui.common.scroll.ScrollableCo
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.text.DescriptionText
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.toast.showToast
 import com.zaneschepke.wireguardautotunnel.desktop.ui.navigation.Route
+import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.picker.TunnelPickerKind
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.components.EditableTunnelTitle
+import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.failover.fallbackInactiveReason
+import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.failover.unreachableSummary
 import com.zaneschepke.wireguardautotunnel.desktop.ui.sideeffects.AppSideEffect
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.TunnelViewModel
 import org.jetbrains.compose.resources.stringResource
@@ -137,7 +142,9 @@ fun TunnelSettingsScreen(viewModel: TunnelViewModel) {
                     },
                     title = stringResource(Res.string.entry_tunnel),
                     description = { DescriptionText(entryLabel) },
-                    onClick = { navController.push(Route.EntryTunnel(tunnel.id)) },
+                    onClick = {
+                        navController.push(Route.TunnelPicker(TunnelPickerKind.ENTRY, tunnel.id))
+                    },
                 )
             }
             Column {
@@ -191,6 +198,15 @@ fun TunnelSettingsScreen(viewModel: TunnelViewModel) {
                         )
                     },
                     onClick = { viewModel.onDdnsTunnel(!tunnel.isDdnsTunnel) },
+                )
+                SurfaceRow(
+                    leading = {
+                        Icon(Icons.Outlined.SettingsBackupRestore, contentDescription = null)
+                    },
+                    title = stringResource(Res.string.tunnel_fallback),
+                    description = { DescriptionText(unreachableSummary(uiState)) },
+                    inactiveReason = uiState.fallbackInactiveReason()?.let { stringResource(it) },
+                    onClick = { navController.push(Route.Failover(tunnel.id)) },
                 )
             }
         }

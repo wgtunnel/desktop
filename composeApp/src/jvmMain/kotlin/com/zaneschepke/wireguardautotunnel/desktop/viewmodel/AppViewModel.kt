@@ -13,7 +13,6 @@ import com.zaneschepke.wireguardautotunnel.client.data.model.TrayIconAppearance
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.AutoTunnelSettingsRepository
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.ClientCacheRepository
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.DisplaySettingsRepository
-import com.zaneschepke.wireguardautotunnel.client.domain.repository.GeneralSettingRepository
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.LockdownSettingsRepository
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.SettingsStore
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.TunnelRepository
@@ -38,6 +37,8 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.daemon
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.donate_action
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.donation_prompt_message
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.dynamic_dns_message
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.fallback_stopped_message
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.fallback_switched_message
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.ipv4_fallback_message
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.ipv6_recovery_message
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.kill_switch_block_remove_failed
@@ -90,7 +91,6 @@ import org.orbitmvi.orbit.viewmodel.orbitContainer
 
 @OptIn(FlowPreview::class)
 class AppViewModel(
-    private val settingsRepository: GeneralSettingRepository,
     private val displayRepository: DisplaySettingsRepository,
     private val settingsStore: SettingsStore,
     private val clientCacheRepository: ClientCacheRepository,
@@ -118,9 +118,7 @@ class AppViewModel(
             intent { tunnelRepository.ensureGlobalConfigExists() }
             intent { backendService.events().collect { postSideEffect(it.toToast()) } }
             intent {
-                settingsStore.flow.collect { settings ->
-                    val general = settings.general
-                    val display = settings.display
+                settingsStore.flow.collect { (val general, val display) ->
                     if (!state.isLoaded || display.locale != state.locale) {
                         LocaleUpdater.updateLocale(display.locale ?: LocaleUtil.systemLocaleTag)
                     }
@@ -145,7 +143,7 @@ class AppViewModel(
                 combine(daemonService.alive, backendService.statusFlow()) { alive, status ->
                         alive to status
                     }
-                    .collect { (alive, status) ->
+                    .collect { [alive, status] ->
                         reduce {
                             if (!alive) {
                                 state.copy(
@@ -518,6 +516,21 @@ class AppViewModel(
                 AppSideEffect.Toast(
                     getString(Res.string.tunnel_start_failed_message, name),
                     ToastType.Error,
+                )
+            TunnelEventDto.Type.FAILED_OVER -> {
+                val toName =
+                    toTunnelId
+                        ?.let { tunnelRepository.getById(it)?.name ?: it.toString() }
+                        .orEmpty()
+                AppSideEffect.Toast(
+                    getString(Res.string.fallback_switched_message, name, toName),
+                    ToastType.Info,
+                )
+            }
+            TunnelEventDto.Type.STOPPED_UNREACHABLE ->
+                AppSideEffect.Toast(
+                    getString(Res.string.fallback_stopped_message, name),
+                    ToastType.Warning,
                 )
         }
     }

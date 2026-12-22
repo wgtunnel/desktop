@@ -28,6 +28,8 @@ data class PickerOption(
     val onClick: () -> Unit,
     val selected: Boolean = false,
     val description: String? = null,
+    val enabled: Boolean = true,
+    val inactiveReason: String? = null,
 )
 
 @Composable
@@ -71,6 +73,8 @@ fun OptionPickerMenu(
                         }
                     } else null,
                 description = option.description?.let { { DescriptionText(it) } },
+                enabled = option.enabled,
+                inactiveReason = option.inactiveReason,
             )
             if (index != options.lastIndex) HorizontalDivider()
         }

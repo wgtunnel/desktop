@@ -70,6 +70,17 @@ fun uniqueDisplayName(desired: String, existing: Collection<String>, fallback: S
     return candidate
 }
 
+fun tunnelsInListOrder(groups: List<TunnelGroup>, tunnels: List<TunnelConfig>): List<TunnelConfig> {
+    val childrenByGroup = tunnels.filter { it.groupId != null }.groupBy { it.groupId }
+    return rootItems(groups, tunnels).flatMap { item ->
+        when (item) {
+            is RootItem.Group ->
+                (childrenByGroup[item.group.id] ?: emptyList()).sortedBy { it.position }
+            is RootItem.Tunnel -> listOf(item.tunnel)
+        }
+    }
+}
+
 fun buildTunnelListRows(
     groups: List<TunnelGroup>,
     tunnels: List<TunnelConfig>,
@@ -85,7 +96,7 @@ fun buildTunnelListRows(
                 val activeCount = children.count { it.id in activeTunnelIds }
                 // Not forced open by an active child, the header shows the active count instead
                 val visibleExpanded = !collapseGroups && item.group.expanded
-                buildList<TunnelListRow> {
+                buildList {
                     add(
                         TunnelListRow.GroupHeader(
                             group = item.group,
@@ -167,7 +178,7 @@ private fun moveTunnelAcrossScopes(
     if (targetGroupId != null) {
         val target =
             others.filter { it.groupId == targetGroupId }.sortedBy { it.position }.toMutableList()
-        val toIndex = target.indexOfFirst { it.id == (toRow as TunnelListRow.TunnelRow).tunnel.id }
+        val toIndex = target.indexOfFirst { it.id == toRow.tunnel.id }
         if (toIndex < 0) return null
         // Entering from above lands before the row, from below after it
         target.add(
@@ -186,7 +197,7 @@ private fun moveTunnelAcrossScopes(
     val toRoot = rootIndex(root, toRow)
     if (toRoot < 0) return null
     root.add(toRoot + if (movingDown) 1 else 0, RootItem.Tunnel(moved.copy(groupId = null)))
-    val (newGroups, newTunnels) = reindexRoot(root, others)
+    val [newGroups, newTunnels] = reindexRoot(root, others)
     return normalizeChildren(newGroups, newTunnels)
 }
 
@@ -194,7 +205,7 @@ private fun normalize(
     groups: List<TunnelGroup>,
     tunnels: List<TunnelConfig>,
 ): Pair<List<TunnelGroup>, List<TunnelConfig>> {
-    val (newGroups, newTunnels) = reindexRoot(rootItems(groups, tunnels), tunnels)
+    val [newGroups, newTunnels] = reindexRoot(rootItems(groups, tunnels), tunnels)
     return normalizeChildren(newGroups, newTunnels)
 }
 

@@ -6,13 +6,10 @@ import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.QuestionMark
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.outlined.Bolt
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.QuestionMark
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation3.runtime.NavKey
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.*
+import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.picker.TunnelPickerKind
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
@@ -44,7 +41,13 @@ sealed class Route : NavKey {
 
     @Keep @Serializable data class LiveConfig(val id: Long) : Route()
 
-    @Keep @Serializable data class EntryTunnel(val id: Long) : Route()
+    @Keep @Serializable data class Failover(val id: Long) : Route()
+
+    @Keep
+    @Serializable
+    data class TunnelPicker(val kind: TunnelPickerKind, val id: Long? = null) : Route()
+
+    @Keep @Serializable data class WifiRules(val id: Long) : Route()
 
     @Keep @Serializable data object Settings : Route()
 
@@ -67,36 +70,25 @@ sealed class Route : NavKey {
     @Keep @Serializable data object Donate : Route()
 
     @Keep @Serializable data object Addresses : Route()
-
-    @Keep @Serializable data class PreferredTunnel(val tunnelNetwork: TunnelNetwork) : Route()
-}
-
-@Serializable
-enum class TunnelNetwork {
-    ETHERNET,
-    WIFI,
 }
 
 enum class Tab(
     val startRoute: Route,
     val titleRes: StringResource,
-    val inactiveIcon: ImageVector,
     val activeIcon: ImageVector,
     val index: Int,
 ) {
-    TUNNELS(Route.Tunnels, Res.string.tunnels, Icons.Outlined.Home, Icons.Filled.Home, 0),
-    AUTOTUNNEL(Route.AutoTunnel, Res.string.auto_tunnel, Icons.Outlined.Bolt, Icons.Filled.Bolt, 1),
+    TUNNELS(Route.Tunnels, Res.string.tunnels, Icons.Filled.Home, 0),
+    AUTOTUNNEL(Route.AutoTunnel, Res.string.auto_tunnel, Icons.Filled.Bolt, 1),
     SETTINGS(
         Route.Settings,
         Res.string.settings,
-        Icons.Outlined.Settings,
         Icons.Filled.Settings,
         2,
     ),
     SUPPORT(
         Route.Support,
         Res.string.support,
-        Icons.Outlined.QuestionMark,
         Icons.Filled.QuestionMark,
         3,
     );
@@ -108,10 +100,11 @@ enum class Tab(
                 is Route.Tunnel,
                 is Route.Config,
                 is Route.LiveConfig,
-                is Route.EntryTunnel -> TUNNELS
+                is Route.Failover -> TUNNELS
+                is Route.TunnelPicker -> if (route.kind.isAutoTunnel) AUTOTUNNEL else TUNNELS
                 is Route.AutoTunnel,
                 Route.WifiPreferences,
-                is Route.PreferredTunnel -> AUTOTUNNEL
+                is Route.WifiRules -> AUTOTUNNEL
                 is Route.Settings,
                 Route.MonitoringAndRecovery,
                 Route.Dns,
@@ -145,7 +138,9 @@ fun routeSerializersModule(): SerializersModule = SerializersModule {
         subclass(Route.Tunnel::class, Route.Tunnel.serializer())
         subclass(Route.Config::class, Route.Config.serializer())
         subclass(Route.LiveConfig::class, Route.LiveConfig.serializer())
-        subclass(Route.EntryTunnel::class, Route.EntryTunnel.serializer())
+        subclass(Route.Failover::class, Route.Failover.serializer())
+        subclass(Route.TunnelPicker::class, Route.TunnelPicker.serializer())
+        subclass(Route.WifiRules::class, Route.WifiRules.serializer())
         subclass(Route.Settings::class, Route.Settings.serializer())
         subclass(Route.MonitoringAndRecovery::class, Route.MonitoringAndRecovery.serializer())
         subclass(Route.Dns::class, Route.Dns.serializer())
@@ -157,6 +152,5 @@ fun routeSerializersModule(): SerializersModule = SerializersModule {
         subclass(Route.WifiPreferences::class, Route.WifiPreferences.serializer())
         subclass(Route.Donate::class, Route.Donate.serializer())
         subclass(Route.Addresses::class, Route.Addresses.serializer())
-        subclass(Route.PreferredTunnel::class, Route.PreferredTunnel.serializer())
     }
 }

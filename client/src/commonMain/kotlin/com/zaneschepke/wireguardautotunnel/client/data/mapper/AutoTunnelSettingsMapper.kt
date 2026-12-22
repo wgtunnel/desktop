@@ -14,6 +14,7 @@ fun Entity.toDomain(): Domain =
         isStopOnNoInternetEnabled = isStopOnNoInternetEnabled,
         startOnBoot = startOnBoot,
         trustedNetworkBssids = trustedNetworkBssids,
+        isTunnelFallbackEnabled = isTunnelFallbackEnabled,
     )
 
 fun Domain.toEntity(): Entity =
@@ -27,4 +28,5 @@ fun Domain.toEntity(): Entity =
         isStopOnNoInternetEnabled = isStopOnNoInternetEnabled,
         startOnBoot = startOnBoot,
         trustedNetworkBssids = trustedNetworkBssids,
+        isTunnelFallbackEnabled = isTunnelFallbackEnabled,
     )

@@ -49,6 +49,7 @@ fun CoreBackendMode?.toDto(): BackendMode =
     }
 
 // Both are Android only. The desktop firewall always blocks IPv4 and IPv6
+@Suppress("UnusedReceiverParameter")
 fun KillSwitchConfigDto.toCore(): KillSwitchConfig =
     KillSwitchConfig(metered = false, dualStack = false)
 
@@ -78,22 +79,22 @@ fun BootstrapDnsModeRequest.toCore(): DnsBoostrapMode =
 fun ProxyConfigDto.toCore(): ProxyConfig =
     ProxyConfig(
         socks5 =
-            socks5?.let {
+            socks5?.let { (val host, val port, val username, val password, val allowSocks4) ->
                 ProxyConfig.Socks5(
-                    host = it.host,
-                    port = it.port,
-                    username = it.username,
-                    password = it.password,
-                    allowSocks4 = it.allowSocks4,
+                    host = host,
+                    port = port,
+                    username = username,
+                    password = password,
+                    allowSocks4 = allowSocks4,
                 )
             },
         http =
-            http?.let {
+            http?.let { (val host, val port, val username, val password) ->
                 ProxyConfig.Http(
-                    host = it.host,
-                    port = it.port,
-                    username = it.username,
-                    password = it.password,
+                    host = host,
+                    port = port,
+                    username = username,
+                    password = password,
                 )
             },
     )
@@ -101,22 +102,22 @@ fun ProxyConfigDto.toCore(): ProxyConfig =
 fun ProxyConfig.toDto(): ProxyConfigDto =
     ProxyConfigDto(
         socks5 =
-            socks5?.let {
+            socks5?.let { (val host, val port, val username, val password, val allowSocks4) ->
                 ProxyConfigDto.Socks5(
-                    host = it.host,
-                    port = it.port,
-                    username = it.username,
-                    password = it.password,
-                    allowSocks4 = it.allowSocks4,
+                    host = host,
+                    port = port,
+                    username = username,
+                    password = password,
+                    allowSocks4 = allowSocks4,
                 )
             },
         http =
-            http?.let {
+            http?.let { (val host, val port, val username, val password) ->
                 ProxyConfigDto.Http(
-                    host = it.host,
-                    port = it.port,
-                    username = it.username,
-                    password = it.password,
+                    host = host,
+                    port = port,
+                    username = username,
+                    password = password,
                 )
             },
     )
@@ -197,7 +198,7 @@ private fun ProxyConfigDto.withoutSecrets(): ProxyConfigDto =
     )
 
 fun CoreBackendStatus.toDto(): BackendStatus {
-    val activeList = activeTunnels.map { (id, tunnel) -> tunnel.toDto(id) }
+    val activeList = activeTunnels.map { [id, tunnel] -> tunnel.toDto(id) }
     return BackendStatus(killSwitchEnabled = killSwitch.enabled, activeTunnels = activeList)
 }
 
@@ -213,6 +214,14 @@ fun TunnelEvent.toDto(): TunnelEventDto? =
         is TunnelEvent.DynamicDnsUpdate ->
             TunnelEventDto(tunnelId.toLong(), TunnelEventDto.Type.DYNAMIC_DNS_UPDATE)
         is TunnelEvent.NoRootShellAccess -> null
+        is TunnelEvent.FailedOver ->
+            TunnelEventDto(
+                fromTunnelId.toLong(),
+                TunnelEventDto.Type.FAILED_OVER,
+                toTunnelId = toTunnelId.toLong(),
+            )
+        is TunnelEvent.StoppedUnreachable ->
+            TunnelEventDto(tunnelId.toLong(), TunnelEventDto.Type.STOPPED_UNREACHABLE)
         is TunnelEvent.StartFailed ->
             error.toPortUnavailableDto()?.let {
                 TunnelEventDto(tunnelId.toLong(), TunnelEventDto.Type.PORT_UNAVAILABLE, it)

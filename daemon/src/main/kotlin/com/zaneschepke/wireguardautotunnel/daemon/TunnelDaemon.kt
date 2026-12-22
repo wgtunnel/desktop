@@ -182,7 +182,7 @@ class TunnelDaemon(
                             restart = if (supervised) ::requestRestart else null,
                         )
                         tunnelRoutes(backend, autoTunnelSupervisor, cacheRepository, sessionStore)
-                        backendRoutes(backend, cacheRepository)
+                        backendRoutes(backend, cacheRepository, autoTunnelSupervisor.events)
                     }
                     monitor.subscribe(ApplicationStarted) {
                         daemonLog.i { "IPC server started successfully" }
@@ -234,7 +234,7 @@ class TunnelDaemon(
             runCatching { settleKillSwitch() }
                 .onFailure { daemonLog.e(it) { "Failed to settle the kill switch" } }
         }
-        runCatching { networkMonitor?.stop() }
+        val _ = runCatching { networkMonitor?.stop() }
         daemonLog.i { "All tunnels closed - stopping server" }
         server?.stop(gracePeriodMillis = 1_000, timeoutMillis = 2_000)
         shutdownLatch.countDown()

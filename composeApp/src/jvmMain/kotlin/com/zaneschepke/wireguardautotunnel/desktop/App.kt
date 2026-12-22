@@ -8,14 +8,45 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuOpen
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.outlined.Router
 import androidx.compose.material.icons.outlined.VpnKey
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.WideNavigationRail
+import androidx.compose.material3.WideNavigationRailItem
+import androidx.compose.material3.WideNavigationRailValue
+import androidx.compose.material3.rememberWideNavigationRailState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -58,8 +89,8 @@ import com.zaneschepke.wireguardautotunnel.desktop.ui.navigation.Tab
 import com.zaneschepke.wireguardautotunnel.desktop.ui.navigation.functions.rememberNavBackStack
 import com.zaneschepke.wireguardautotunnel.desktop.ui.navigation.functions.rememberNavController
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.autotunnel.AutoTunnelScreen
-import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.autotunnel.preferred.PreferredTunnelScreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.autotunnel.wifi.WifiSettingsScreen
+import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.autotunnel.wifi.rules.WifiRulesScreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.settings.SettingsScreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.settings.advanced.AdvancedScreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.settings.amnezia.GlobalAmneziaScreen
@@ -77,9 +108,10 @@ import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.support.donate.Don
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.support.donate.crypto.AddressesScreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.support.license.LicenseScreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.TunnelsScreen
+import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.picker.TunnelPickerScreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.ConfigScreen
-import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.EntryTunnelScreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.TunnelSettingsScreen
+import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.failover.FailoverScreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.sideeffects.AppSideEffect
 import com.zaneschepke.wireguardautotunnel.desktop.ui.state.AppUiState
 import com.zaneschepke.wireguardautotunnel.desktop.ui.state.DaemonConnectionStatus
@@ -93,7 +125,6 @@ import com.zaneschepke.wireguardautotunnel.desktop.util.toClipEntry
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.AppViewModel
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.TunnelViewModel
 import io.github.sudarshanmhasrup.localina.api.LocalinaApp
-import kotlin.collections.listOf
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -343,11 +374,15 @@ fun App(uiState: AppUiState, viewModel: AppViewModel, toaster: ToasterState) {
                                             koinViewModel(parameters = { parametersOf(it.id) })
                                         ConfigScreen(viewModel, live = true)
                                     }
-                                    entry<Route.EntryTunnel> {
+                                    entry<Route.Failover> {
                                         val viewModel: TunnelViewModel =
                                             koinViewModel(parameters = { parametersOf(it.id) })
-                                        EntryTunnelScreen(viewModel)
+                                        FailoverScreen(viewModel)
                                     }
+                                    entry<Route.TunnelPicker> { (val kind, val id) ->
+                                        TunnelPickerScreen(kind, id)
+                                    }
+                                    entry<Route.WifiRules> { WifiRulesScreen(it.id) }
                                     entry<Route.Settings> { SettingsScreen() }
                                     entry<Route.Logs> { LogsScreen() }
                                     entry<Route.Dns> { DnsSettingsScreen() }
@@ -358,9 +393,6 @@ fun App(uiState: AppUiState, viewModel: AppViewModel, toaster: ToasterState) {
                                     entry<Route.MonitoringAndRecovery> { MonitoringScreen() }
                                     entry<Route.AutoTunnel> { AutoTunnelScreen() }
                                     entry<Route.WifiPreferences> { WifiSettingsScreen() }
-                                    entry<Route.PreferredTunnel> {
-                                        PreferredTunnelScreen(it.tunnelNetwork)
-                                    }
                                     entry<Route.Support> { SupportScreen() }
                                     entry<Route.License> { LicenseScreen() }
                                     entry<Route.Donate> { DonateScreen(viewModel) }
@@ -379,7 +411,6 @@ fun App(uiState: AppUiState, viewModel: AppViewModel, toaster: ToasterState) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun StatusFooter(uiState: AppUiState) {
     Row(

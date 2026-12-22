@@ -44,7 +44,7 @@ import com.zaneschepke.wireguardautotunnel.client.data.entity.TunnelGroup
             AutoTunnelSettings::class,
             DisplaySettings::class,
         ],
-    version = 8,
+    version = 9,
     exportSchema = true,
     autoMigrations =
         [
@@ -54,6 +54,7 @@ import com.zaneschepke.wireguardautotunnel.client.data.entity.TunnelGroup
             AutoMigration(from = 4, to = 5),
             AutoMigration(from = 5, to = 6),
             AutoMigration(from = 6, to = 7),
+            AutoMigration(from = 8, to = 9),
         ],
 )
 @ColumnTypeConverters(AppKeyringConverter::class, StringListConverter::class)
@@ -79,7 +80,6 @@ abstract class AppDatabase : RoomDatabase() {
 
     companion object {
         const val DB_SECRET_KEY = "db_secret"
-        const val DB_KEYRING = "wg_tunnel"
         const val DB_FILE_NAME = "wg_tunnel.db"
     }
 

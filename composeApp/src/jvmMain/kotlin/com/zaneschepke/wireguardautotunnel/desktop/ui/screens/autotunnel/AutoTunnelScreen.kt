@@ -9,10 +9,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.PublicOff
+import androidx.compose.material.icons.outlined.SettingsBackupRestore
 import androidx.compose.material.icons.outlined.SettingsEthernet
 import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -35,6 +35,7 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.active
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.auto_tunnel
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.auto_tunnel_not_running
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.auto_tunnel_running
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.automation
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.bssid
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.ethernet
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.globe
@@ -47,6 +48,8 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.start
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.stop
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.stop_on_no_internet
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.stop_on_no_internet_desc
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_fallback
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_fallback_toggle_desc
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_on_ethernet
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_on_wifi
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.unknown
@@ -61,7 +64,7 @@ import com.zaneschepke.wireguardautotunnel.desktop.ui.common.scroll.ScrollableCo
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.text.DescriptionText
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.tooltip.RequiresDaemonTooltip
 import com.zaneschepke.wireguardautotunnel.desktop.ui.navigation.Route
-import com.zaneschepke.wireguardautotunnel.desktop.ui.navigation.TunnelNetwork
+import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.picker.TunnelPickerKind
 import com.zaneschepke.wireguardautotunnel.desktop.ui.sideeffects.AppSideEffect
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.AutoTunnelViewModel
 import dev.nucleusframework.core.runtime.Platform
@@ -71,7 +74,6 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AutoTunnelScreen(viewModel: AutoTunnelViewModel = koinViewModel()) {
     val navController = LocalNavController.current
@@ -113,7 +115,7 @@ fun AutoTunnelScreen(viewModel: AutoTunnelViewModel = koinViewModel()) {
             verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.Top),
             modifier = Modifier.fillMaxSize().padding(padding),
         ) {
-            val (title, buttonText, icon) =
+            val [title, buttonText, icon] =
                 if (uiState.autoTunnelActive) {
                     Triple(
                         stringResource(Res.string.auto_tunnel_running),
@@ -258,7 +260,7 @@ fun AutoTunnelScreen(viewModel: AutoTunnelViewModel = koinViewModel()) {
                             },
                         )
                     },
-                    onClick = { navController.push(Route.PreferredTunnel(TunnelNetwork.ETHERNET)) },
+                    onClick = { navController.push(Route.TunnelPicker(TunnelPickerKind.ETHERNET)) },
                 )
                 SurfaceRow(
                     leading = { Icon(Icons.Outlined.PublicOff, contentDescription = null) },
@@ -275,6 +277,32 @@ fun AutoTunnelScreen(viewModel: AutoTunnelViewModel = koinViewModel()) {
                     onClick = {
                         viewModel.setStopOnNoInternet(
                             !uiState.autoTunnelSettings.isStopOnNoInternetEnabled,
+                        )
+                    },
+                )
+            }
+            Column {
+                GroupLabel(
+                    stringResource(Res.string.automation),
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+                SurfaceRow(
+                    leading = {
+                        Icon(Icons.Outlined.SettingsBackupRestore, contentDescription = null)
+                    },
+                    title = stringResource(Res.string.tunnel_fallback),
+                    description = {
+                        DescriptionText(stringResource(Res.string.tunnel_fallback_toggle_desc))
+                    },
+                    trailing = {
+                        ThemedSwitch(
+                            checked = uiState.autoTunnelSettings.isTunnelFallbackEnabled,
+                            onClick = { viewModel.setTunnelFallback(it) },
+                        )
+                    },
+                    onClick = {
+                        viewModel.setTunnelFallback(
+                            !uiState.autoTunnelSettings.isTunnelFallbackEnabled,
                         )
                     },
                 )

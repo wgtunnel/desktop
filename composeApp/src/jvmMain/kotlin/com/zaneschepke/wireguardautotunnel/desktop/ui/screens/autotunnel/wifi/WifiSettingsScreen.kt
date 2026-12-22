@@ -44,8 +44,8 @@ import com.zaneschepke.wireguardautotunnel.desktop.ui.common.scaffold.NestedSett
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.scroll.ScrollableColumn
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.text.DescriptionText
 import com.zaneschepke.wireguardautotunnel.desktop.ui.navigation.Route
-import com.zaneschepke.wireguardautotunnel.desktop.ui.navigation.TunnelNetwork
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.autotunnel.components.NetworkRuleInput
+import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.picker.TunnelPickerKind
 import com.zaneschepke.wireguardautotunnel.desktop.ui.sideeffects.AppSideEffect
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.AutoTunnelViewModel
 import dev.nucleusframework.core.runtime.Platform
@@ -167,7 +167,7 @@ fun WifiSettingsScreen(viewModel: AutoTunnelViewModel = koinViewModel()) {
                     description = {
                         DescriptionText(stringResource(Res.string.tunnel_mapping_description))
                     },
-                    onClick = { navController.push(Route.PreferredTunnel(TunnelNetwork.WIFI)) },
+                    onClick = { navController.push(Route.TunnelPicker(TunnelPickerKind.WIFI)) },
                 )
             }
         }
