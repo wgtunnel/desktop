@@ -54,6 +54,10 @@ jobs:
     container: ubuntu:24.04
     env:
       DEBIAN_FRONTEND: noninteractive
+      # The image has no locale set, and native-image would then build an app that can't open
+      # non-ASCII paths
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
     timeout-minutes: 120
     steps:
       - name: Install base build tools
@@ -76,7 +80,7 @@ jobs:
           mkdir -p /home/runner
           ln -sfn /__w /home/runner/work
 
-      - uses: NucleusFramework/Nucleus/.github/actions/setup-nucleus@v3.0.4
+      - uses: NucleusFramework/Nucleus/.github/actions/setup-nucleus@v3.0.9
         with:
           java-version: "25"
           packaging-tools: "true"
@@ -85,17 +89,13 @@ jobs:
 
       - uses: actions/setup-go@v7.1.0
         with:
-          go-version: "1.25"
+          go-version: "1.27.5"
 
       # Nucleus runs its own Node's npm by path, but npm finds node through PATH and the
       # container has none.
       - uses: actions/setup-node@v7.2.0
         with:
           node-version: "22"
-
-      - name: Install keyring cross-compile toolchain
-        if: matrix.arch == 'amd64'
-        run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-x86-64
 
       - name: Package Linux (GraalVM)
         working-directory: desktop

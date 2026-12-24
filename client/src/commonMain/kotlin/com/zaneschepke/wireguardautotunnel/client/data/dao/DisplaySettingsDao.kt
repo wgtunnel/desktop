@@ -23,8 +23,8 @@ interface DisplaySettingsDao {
     @Query("UPDATE display_settings SET custom_seed_color = :color WHERE id = 1")
     suspend fun updateCustomSeedColor(color: Int?)
 
-    @Query("UPDATE display_settings SET accent_style = :style WHERE id = 1")
-    suspend fun updateAccentStyle(style: String)
+    @Query("UPDATE display_settings SET dark_background = :background WHERE id = 1")
+    suspend fun updateDarkBackground(background: String)
 
     @Query("UPDATE display_settings SET tray_icon_appearance = :appearance WHERE id = 1")
     suspend fun updateTrayIconAppearance(appearance: String)

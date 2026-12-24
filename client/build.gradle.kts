@@ -14,6 +14,7 @@ kotlin {
                 implementation(project(":keyring"))
                 api(project(":shared"))
                 implementation(libs.wgtunnel.backend)
+                api(libs.wgtunnel.backup)
                 implementation(libs.androidx.room3.runtime)
                 implementation(libs.androidx.sqlite.bundled)
 
@@ -28,7 +29,12 @@ kotlin {
                 implementation(libs.nucleus.native.http.ktor)
 
                 // Util
-                implementation(libs.apache.commons.lang3)
+            }
+        }
+        val jvmTest by getting {
+            dependencies {
+                implementation(libs.kotlin.test)
+                implementation(libs.kotlinx.coroutines.core)
             }
         }
     }

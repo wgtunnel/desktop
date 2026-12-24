@@ -37,6 +37,7 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.start_
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.start_fresh_desc
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.start_fresh_title
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tray_exit
+import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.raisedSurface
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -91,7 +92,7 @@ fun KeyUnavailableScreen(onRetry: () -> Unit, onExit: () -> Unit, onStartFresh: 
     if (confirmStartFresh) {
         AlertDialog(
             onDismissRequest = { confirmStartFresh = false },
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = MaterialTheme.colorScheme.raisedSurface,
             title = { Text(stringResource(Res.string.start_fresh_title)) },
             text = { Text(stringResource(Res.string.start_fresh_desc)) },
             confirmButton = {

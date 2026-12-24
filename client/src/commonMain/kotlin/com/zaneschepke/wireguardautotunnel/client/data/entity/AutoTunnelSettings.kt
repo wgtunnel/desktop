@@ -26,4 +26,6 @@ data class AutoTunnelSettings(
     @field:ColumnTypeConverters(StringListConverter::class)
     @ColumnInfo(name = "trusted_network_bssids", defaultValue = "[]")
     val trustedNetworkBssids: List<String> = emptyList(),
+    @ColumnInfo(name = "is_tunnel_fallback_enabled", defaultValue = "1")
+    val isTunnelFallbackEnabled: Boolean = true,
 )

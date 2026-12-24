@@ -5,5 +5,4 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class KillSwitchConfigDto(
     val allowedIps: Set<String> = emptySet(),
-    val dualStack: Boolean = true,
 )

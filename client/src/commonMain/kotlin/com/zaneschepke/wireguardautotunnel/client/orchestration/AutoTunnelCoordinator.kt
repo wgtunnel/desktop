@@ -1,6 +1,8 @@
 package com.zaneschepke.wireguardautotunnel.client.orchestration
 
 import co.touchlab.kermit.Logger
+import com.wgtunnel.backend.autotunnel.FailoverTiming
+import com.wgtunnel.backend.autotunnel.UnreachableAction
 import com.zaneschepke.wireguardautotunnel.client.domain.model.AutoTunnelSettings
 import com.zaneschepke.wireguardautotunnel.client.domain.model.TunnelConfig
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.AutoTunnelSettingsRepository
@@ -14,6 +16,9 @@ import com.zaneschepke.wireguardautotunnel.client.service.DaemonService
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.AutoTunnelConfigDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.AutoTunnelSettingsDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.AutoTunnelTunnelConfigDto
+import com.zaneschepke.wireguardautotunnel.core.ipc.dto.FailoverTimingDto
+import com.zaneschepke.wireguardautotunnel.core.ipc.dto.UnreachableActionDto
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
@@ -68,7 +73,7 @@ class AutoTunnelCoordinator(
                 }
                 .distinctUntilChanged()
                 .debounce(300.milliseconds)
-                .collectLatest { (settings, tunnels, _) ->
+                .collectLatest { [settings, tunnels, _] ->
                     configToUpdate.value = buildConfig(settings, tunnels)
                 }
         }
@@ -76,7 +81,7 @@ class AutoTunnelCoordinator(
             combine(configToUpdate.filterNotNull(), daemonService.alive) { plan, alive ->
                     plan to alive
                 }
-                .collectLatest { (plan, alive) ->
+                .collectLatest { [plan, alive] ->
                     if (!alive) {
                         lastPushed = null
                         return@collectLatest
@@ -85,6 +90,20 @@ class AutoTunnelCoordinator(
                     if (updateConfig(plan)) lastPushed = plan
                 }
         }
+    }
+
+    /**
+     * Turns auto-tunnel off in the daemon, keeping the saved setting, while a restore is staged.
+     */
+    suspend fun pause(): Result<Unit> =
+        daemonService.updateAutoTunnelConfig(AutoTunnelConfigDto(enabled = false)).onSuccess {
+            lastPushed = null
+        }
+
+    /** Pushes the saved plan again after [pause]. */
+    suspend fun resume(): Result<Unit> {
+        val plan = configToUpdate.value ?: return Result.success(Unit)
+        return daemonService.updateAutoTunnelConfig(plan).onSuccess { lastPushed = plan }
     }
 
     private suspend fun buildConfig(
@@ -100,10 +119,16 @@ class AutoTunnelCoordinator(
                     isEthernetTunnel = config.isEthernetTunnel,
                     tunnelNetworks = config.tunnelNetworks,
                     tunnelBssids = config.tunnelBssids,
+                    onUnreachable = config.onUnreachable.toDto(),
+                    failoverTiming = config.failoverTiming.toDto(),
+                    fallbackTunnelIds = config.resolveFallbacks(tunnels).map { it.id },
                     startRequest = tunnelCoordinator.prepareStartRequest(config),
                 )
             }
-                .onFailure { log.e(it) { "Failed to build auto-tunnel plan for ${config.name}" } }
+                .onFailure {
+                    if (it is CancellationException) throw it
+                    log.e(it) { "Failed to build auto-tunnel plan for ${config.name}" }
+                }
                 .getOrNull()
         }
         return AutoTunnelConfigDto(
@@ -116,6 +141,7 @@ class AutoTunnelCoordinator(
                     isStopOnNoInternetEnabled = settings.isStopOnNoInternetEnabled,
                     trustedNetworkSsids = settings.trustedNetworkSsids,
                     trustedNetworkBssids = settings.trustedNetworkBssids,
+                    isFallbackEnabled = settings.isTunnelFallbackEnabled,
                 ),
             tunnels = autoTunnelTunnelConfigs,
         )
@@ -142,3 +168,16 @@ class AutoTunnelCoordinator(
         return false
     }
 }
+
+private fun UnreachableAction.toDto(): UnreachableActionDto =
+    when (this) {
+        UnreachableAction.KeepRetrying -> UnreachableActionDto.KEEP_RETRYING
+        UnreachableAction.FallBack -> UnreachableActionDto.FALL_BACK
+        UnreachableAction.Stop -> UnreachableActionDto.STOP
+    }
+
+private fun FailoverTiming.toDto(): FailoverTimingDto =
+    when (this) {
+        FailoverTiming.AfterRecovery -> FailoverTimingDto.AFTER_RECOVERY
+        FailoverTiming.RightAway -> FailoverTimingDto.RIGHT_AWAY
+    }

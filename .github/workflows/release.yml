@@ -102,8 +102,9 @@ jobs:
       version: ${{ needs.meta.outputs.version }}
       package_version: ${{ needs.meta.outputs.package_version }}
 
+  # Waits for the GitHub release, so apt never ships a version the other channels don't have.
   apt:
-    needs: [meta, linux]
+    needs: [meta, linux, publish]
     uses: ./.github/workflows/publish-apt.yml
     permissions:
       contents: write
@@ -121,12 +122,13 @@ jobs:
       contents: write
     secrets:
       PAT: ${{ secrets.PAT }}
+      GPG_SECRET_KEY: ${{ secrets.GPG_SECRET_KEY }}
+      GPG_PASS: ${{ secrets.GPG_PASS }}
     with:
       tag: ${{ needs.meta.outputs.tag }}
       version: ${{ needs.meta.outputs.version }}
       channel: ${{ needs.meta.outputs.channel }}
       release_type: ${{ needs.meta.outputs.release_type }}
-      replace_existing: false
 
   copr:
     needs: [meta, publish]

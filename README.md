@@ -6,14 +6,14 @@
 
 **An advanced, open-source client for [WireGuard](https://www.wireguard.com/) and [AmneziaWG](https://docs.amnezia.org/documentation/amnezia-wg/) on Windows, macOS and Linux.**
 
-The [Android app's](https://github.com/wgtunnel/android) feature set on desktop: auto-tunneling, a system-wide kill switch, split and encrypted DNS, local SOCKS5/HTTP proxying and more, as a fast native app backed by a system service.
+Auto-tunneling, multihop, a tunnel-independent kill switch, encrypted and split DNS, local proxying, and AmneziaWG obfuscation.
 
 [![Windows](https://img.shields.io/badge/Windows-555?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmZiI%2BPHBhdGggZD0iTTAgMGgxMS40djExLjRIMHpNMTIuNiAwSDI0djExLjRIMTIuNnpNMCAxMi42aDExLjRWMjRIMHpNMTIuNiAxMi42SDI0VjI0SDEyLjZ6Ii8%2BPC9zdmc%2B)](#windows)
 [![macOS](https://img.shields.io/badge/macOS-555?style=for-the-badge&logo=apple&logoColor=white)](#macos)
 [![Linux](https://img.shields.io/badge/Linux-555?style=for-the-badge&logo=linux&logoColor=white)](#linux)
 [![GitHub](https://img.shields.io/badge/GitHub-555?style=for-the-badge&logo=github&logoColor=white)](https://github.com/wgtunnel/desktop/releases/latest)
 
-[![Latest release](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2Fwgtunnel%2Fdesktop%2Freleases%2Flatest&query=%24.tag_name&label=release&style=for-the-badge&labelColor=555&color=79C0FF)](https://github.com/wgtunnel/desktop/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/wgtunnel/desktop?label=release&style=for-the-badge&labelColor=555&color=79C0FF)](https://github.com/wgtunnel/desktop/releases/latest)
 [![License](https://img.shields.io/github/license/wgtunnel/desktop?style=for-the-badge&labelColor=555&color=F2C94C)](LICENSE)
 
 [Website](https://wgtunnel.com) · [Docs](https://wgtunnel.com/docs/getting-started/) · [Telegram](https://t.me/wgtunnel) · [Matrix](https://matrix.to/#/#wg-tunnel-space:matrix.org) · [Sponsor](https://github.com/sponsors/zaneschepke)
@@ -40,48 +40,17 @@ The [Android app's](https://github.com/wgtunnel/android) feature set on desktop:
 
 ## Features
 
-This app shares its tunnel/DNS/recovery engine with the
-[Android app](https://github.com/wgtunnel/android#features), so most android feature apply here too:
+- **Auto-tunneling:** Turn tunnels on, off, or switch them based on network conditions.
+- **Kill switch:** Block all traffic outside the tunnel, even when no tunnel is running.
+- **AmneziaWG obfuscation:** Resist DPI-based blocking, with obfuscation that works on AmneziaWG and standard WireGuard servers.
+- **Multihop:** Send a tunnel through another tunnel, on your device.
+- **Encrypted and split DNS:** Use DoH or DoT for DNS and for looking up your server, split DNS by domain, and control stray DNS requests.
+- **Reliable connections:** Traffic is protected from the moment a tunnel starts. Tunnels recover from network changes, server address changes, and IPv6 failures without dropping protection.
+- **Local proxy:** Use a tunnel as a local SOCKS5 or HTTP proxy, so only the apps you choose use it.
 
-- **Auto-Tunneling:** Automatically activate tunnels based on the machine's active network details.
-- **Deferred Endpoint Bootstrapping:** Safely resolves endpoints and updates peers after the tunnel is up for better reliability and leak protection on startup.
-- **Handshake Monitoring:** Real-time handshake monitoring for instant tunnel health feedback.
-- **AmneziaWG Support:** Full support for AmneziaWG 2.0 through 3.1, providing robust censorship protection.
-- **Split & Encrypted DNS:** Resolve DNS through the tunnel using plain DNS, DoT, or DoH, and optionally split by domain suffix (tunnel or system).
-- **Local Proxy Mode:** Expose WireGuard tunnels over a local SOCKS5 or HTTP proxy to browsers or other apps.
-- **Kill switch:** A system-wide, tunnel-independent, kill switch that blocks all traffic and is layerable on top of either mode.
-- **Dynamic DNS Handling:** Automatically detect and update endpoints on server IP changes without requiring a restart.
-- **IPv6 Endpoints:** Automatically upgrade to IPv6 endpoints or fall back to IPv4 based on network conditions without requiring a restart.
+Also includes a background service that keeps tunnels and the kill switch running when the app is closed, PreUp and PostDown scripts, encrypted config storage, a system tray icon, an in-app updater, and more. See the [full feature list](https://wgtunnel.com/docs/features) on the website.
 
-Desktop-specific:
-
-- **Native Application:** Ships as a GraalVM native image (not a JVM/Electron style app) for fast startup and a low memory footprint.
-- **System Service Daemon:** The tunnel runs as an independent system service, so it keeps running (and enables restore on boot features) even when the GUI is not.
-- **Kill switch & Tunnel Restoration on Boot:** Reapplies the kill switch and reconnects the last active tunnel automatically after a reboot.
-- **Encrypted At Rest:** Tunnel configs and other sensitive data are stored encrypted (AES-256-GCM) in the local database while the encryption key lives in the OS keychain/credential store.
-- **Tunnel Management:** Import, export, editing, live statistics (including uptime and, in Local Proxy mode, the active proxy address/auth status), and sorting.
-- **System Tray Integration:** Minimize to tray with a live status badge.
-- **App Updater:** In-app updater and update notifications (only for `.deb`/`.rpm` and Windows installs).
-
-## Deferred Endpoint Bootstrapping
-
-Most WireGuard clients resolve peer endpoints before bringing the tunnel up. This has several drawbacks:
-1. If resolution fails or is slow (a flaky network, a DNS hiccup, a blocked resolver) the tunnel
-simply doesn't come up, and there's no protection until it does.
-2. During that resolution window, you're leaking until resolution completes successfully.
-
-WG Tunnel splits these apart and removes peer resolution from the critical path. The TUN interface, 
-routes, and firewall rules come up first, prioritizing user protection. Peer endpoint resolution then 
-happens separately, in the background, retrying indefinitely until it succeeds.
-
-This has significant benefits:
-
-- **Immediate protection:** The user is protected the moment the tunnel is toggled on, regardless of
-  whether or when endpoint resolution succeeds. This dramatically reduces a leak window that other clients
-  suffer from.
-- **Reliability:** The tunnel never fails to come up because of a flaky network or
-  resolution failures. The tunnel is already up and blocking traffic while DNS keeps retrying in the
-  background until it connects.
+WG Tunnel doesn't include any VPN servers. You'll need a WireGuard or AmneziaWG config from your VPN provider or your own server. See [Getting Started](https://wgtunnel.com/docs/getting-started) to set up your first tunnel.
 
 ## Installation
 
@@ -317,12 +286,14 @@ yourself via Keychain Access if desired.
 ### Requirements
 
 - Toolchains pinned in `.mise.toml` (JDK, Node, Go, .NET) - installed for you by `mise install` below.
-- A C toolchain for the host platform.
-- **MinGW-w64** (`x86_64-w64-mingw32-gcc`)
+- A C toolchain for the host platform, and `make`.
 
 ### Run locally
 
 ```bash
+git clone --recurse-submodules https://github.com/wgtunnel/desktop
+cd desktop
+
 # once per machine
 curl https://mise.run | sh
 mise trust
@@ -336,11 +307,53 @@ script.
 ./scripts/dev-run-daemon-linux.sh
 ```
 
+On macOS, use `./scripts/dev-run-daemon-macos.sh`. On Windows, run
+`.\scripts\dev-run-daemon-windows.ps1` from PowerShell as Administrator.
+
 Then, in another terminal, run the GUI:
 
 ```bash
 ./gradlew :composeApp:run
 ```
+
+### Full build (app + core)
+
+To build against a local core (backend and parser, including the native libraries), clone **core
+next to this repo**:
+
+```
+parent/
+  desktop/    # this repository
+  core/       # https://github.com/wgtunnel/core
+```
+
+```bash
+cd /path/to/parent
+git clone --recurse-submodules https://github.com/wgtunnel/desktop
+git clone --recurse-submodules https://github.com/wgtunnel/core
+cd desktop
+```
+
+You also need the [core build requirements](https://github.com/wgtunnel/core#requirements). Core
+downloads and patches its own Go toolchain on Linux and macOS.
+
+Then switch Gradle from Maven Central to the composite build:
+
+1. In `settings.gradle.kts`, uncomment the local-dev `includeBuild`:
+
+```kotlin
+// Local dev
+includeBuild("../core") {
+  dependencySubstitution {
+    substitute(module("com.wgtunnel:backend")).using(project(":backend"))
+    substitute(module("com.wgtunnel:parser")).using(project(":parser"))
+  }
+}
+```
+
+2. Run the daemon and GUI as above. Gradle builds core's native libraries first.
+
+Please restore the commented `includeBuild` before opening a PR.
 
 ## Sponsors
 
@@ -348,11 +361,39 @@ WG Tunnel would not be possible without the sponsors that keep it going. Thank y
 
 If WG Tunnel is useful to you, please consider [sponsoring the project](https://github.com/sponsors/zaneschepke).
 
+<!-- SPONSORS-START -->
 <p align="center">
-  <a href="https://github.com/wgtunnel/sponsors">
-    <img src="https://raw.githubusercontent.com/wgtunnel/sponsors/master/output/sponsors.svg" alt="WG Tunnel sponsors" />
-  </a>
+  <b>Top Sponsors</b>
+  <br />
+  <br />
+  <a href="https://getblancvpn.com"><img src="https://raw.githubusercontent.com/wgtunnel/sponsors/master/output/top/blancvpn.svg" alt="BlancVPN" height="64" /></a>
 </p>
+
+<p align="center">
+  <b>Backers</b>
+  <br />
+  <br />
+  <a href="https://liberapay.com/~1937554"><img src="https://seccdn.libravatar.org/avatar/794c23cf2741c7fe1d952b1c8698f8d4?s=160&amp;d=404&amp;=1" alt="Liberapay patron" title="Liberapay patron" width="40" height="40" /></a>
+</p>
+<!-- SPONSORS-END -->
+
+## Acknowledgements
+
+Thank you to the following:
+
+- All of the users that have helped contribute to the project with ideas, translations, feedback, bug reports, testing, and donations.
+- [WireGuard](https://www.wireguard.com/) - Jason A. Donenfeld (https://git.zx2c4.com/wireguard-go)
+- [AmneziaWG](https://docs.amnezia.org/documentation/amnezia-wg/) - Amnezia Team (https://github.com/amnezia-vpn/amneziawg-go)
+- [Tailscale](https://tailscale.com) - Parts of the router and firewall code on Windows, macOS, and Linux are derived from Tailscale's, and the Windows firewall uses its [wf](https://github.com/tailscale/wf) library.
+- [Mullvad](https://mullvad.net) - Their open-source work on the macOS firewall and routing, including [pfctl-rs](https://github.com/mullvad/pfctl-rs), informed WG Tunnel's macOS kill switch.
+- [JetBrains](https://jetbrains.com) - For supporting open-source developers with free software licenses.
+
+WG Tunnel is an independent project and isn't affiliated with WireGuard, Amnezia, or Tailscale. "WireGuard" is a registered trademark of Jason A. Donenfeld.
+
+## Trademarks
+
+"WG Tunnel" and the WG Tunnel logo are trademarks of Zane Schepke and aren't covered by
+the MIT License. Forks must use their own name, icon and app id. See [TRADEMARKS.md](TRADEMARKS.md).
 
 ## Contributing
 
@@ -377,6 +418,15 @@ If your PR requires [core](https://github.com/wgtunnel/core) changes, please lin
         <sub><b>249913 words</b></sub>
       </td>
       <td align="center" valign="top">
+        <a href="https://crowdin.com/profile/Pida88"><img alt="logo" width="32" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17799913/medium/ac2cec66927300857724bef7bd432cd3.jpg" />
+          <br />
+          <sub><b>Pida</b></sub>
+          <br />
+          <sub><b>(Pida88)</b></sub></a>
+        <br />
+        <sub><b>6631 words</b></sub>
+      </td>
+      <td align="center" valign="top">
         <a href="https://crowdin.com/profile/gustvroch"><img alt="logo" width="32" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/18012629/medium/3d1956df7495a5738f711d82b2e4f374.jpeg" />
           <br />
           <sub><b>Gustavo Rocha</b></sub>
@@ -392,23 +442,14 @@ If your PR requires [core](https://github.com/wgtunnel/core) changes, please lin
           <br />
           <sub><b>(martinellimarco)</b></sub></a>
         <br />
-        <sub><b>5090 words</b></sub>
+        <sub><b>5268 words</b></sub>
       </td>
       <td align="center" valign="top">
         <a href="https://crowdin.com/profile/Matthaiks"><img alt="logo" width="32" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/13139078/medium/27126ff13e6785d239e4cf1d47016adc.png" />
           <br />
           <sub><b>Matthaiks</b></sub></a>
         <br />
-        <sub><b>2451 words</b></sub>
-      </td>
-      <td align="center" valign="top">
-        <a href="https://crowdin.com/profile/Pida88"><img alt="logo" width="32" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17799913/medium/ac2cec66927300857724bef7bd432cd3.jpg" />
-          <br />
-          <sub><b>Petr Sedl</b></sub>
-          <br />
-          <sub><b>(Pida88)</b></sub></a>
-        <br />
-        <sub><b>2211 words</b></sub>
+        <sub><b>2650 words</b></sub>
       </td>
       <td align="center" valign="top">
         <a href="https://crowdin.com/profile/sosboy-san"><img alt="logo" width="32" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/18007463/medium/097318a3b23c3de1eb32ef09893be3a5.png" />
@@ -495,6 +536,15 @@ If your PR requires [core](https://github.com/wgtunnel/core) changes, please lin
         <sub><b>950 words</b></sub>
       </td>
       <td align="center" valign="top">
+        <a href="https://crowdin.com/profile/Vladimir15426"><img alt="logo" width="32" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/13545542/medium/93cab74a19ac4bb535527f31f2d1199b_default.png" />
+          <br />
+          <sub><b>Vladimir</b></sub>
+          <br />
+          <sub><b>(Vladimir15426)</b></sub></a>
+        <br />
+        <sub><b>537 words</b></sub>
+      </td>
+      <td align="center" valign="top">
         <a href="https://crowdin.com/profile/tehb29"><img alt="logo" width="32" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17950253/medium/73287160ada318e24dae684912e5f3d5.png" />
           <br />
           <sub><b>Den</b></sub>
@@ -535,6 +585,8 @@ If your PR requires [core](https://github.com/wgtunnel/core) changes, please lin
         <br />
         <sub><b>271 words</b></sub>
       </td>
+    </tr>
+    <tr>
       <td align="center" valign="top">
         <a href="https://crowdin.com/profile/TrainsLater"><img alt="logo" width="32" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17735369/medium/fb369833f9b67141e2823873bfbacde2_default.png" />
           <br />
@@ -542,8 +594,6 @@ If your PR requires [core](https://github.com/wgtunnel/core) changes, please lin
         <br />
         <sub><b>265 words</b></sub>
       </td>
-    </tr>
-    <tr>
       <td align="center" valign="top">
         <a href="https://crowdin.com/profile/georgybog"><img alt="logo" width="32" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/14779108/medium/da357a1603284460ec743f3c8cb51ba5.png" />
           <br />
@@ -584,6 +634,13 @@ If your PR requires [core](https://github.com/wgtunnel/core) changes, please lin
           <sub><b>(darbrzozo)</b></sub></a>
         <br />
         <sub><b>125 words</b></sub>
+      </td>
+      <td align="center" valign="top">
+        <a href="https://crowdin.com/profile/Dreamblaze"><img alt="logo" width="32" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17198590/medium/62c620a5b2c33ff8e261bfa583e43089_default.png" />
+          <br />
+          <sub><b>Dreamblaze</b></sub></a>
+        <br />
+        <sub><b>115 words</b></sub>
       </td>
     </tr>
   </tbody>

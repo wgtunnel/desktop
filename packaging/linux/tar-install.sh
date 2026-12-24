@@ -37,7 +37,7 @@ Type=Application
 Icon=$APP_FSNAME
 StartupWMClass=com-zaneschepke-wireguardautotunnel-desktop-MainKt
 Categories=Network;
-Comment=An advanced, open-source client for WireGuard and AmneziaWG.
+Comment=An advanced, open-source VPN client for your WireGuard & AmneziaWG servers.
 EOF
 command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database -q /usr/local/share/applications || true
 command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -qtf /usr/local/share/icons/hicolor || true

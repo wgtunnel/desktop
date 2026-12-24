@@ -7,13 +7,12 @@ import androidx.lifecycle.ViewModel
 import co.touchlab.kermit.Logger
 import com.dokar.sonner.ToastType
 import com.materialkolor.ktx.themeColor
-import com.zaneschepke.wireguardautotunnel.client.data.model.AccentStyle
+import com.zaneschepke.wireguardautotunnel.client.data.model.DarkBackground
 import com.zaneschepke.wireguardautotunnel.client.data.model.Theme
 import com.zaneschepke.wireguardautotunnel.client.data.model.TrayIconAppearance
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.AutoTunnelSettingsRepository
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.ClientCacheRepository
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.DisplaySettingsRepository
-import com.zaneschepke.wireguardautotunnel.client.domain.repository.GeneralSettingRepository
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.LockdownSettingsRepository
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.SettingsStore
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.TunnelRepository
@@ -21,6 +20,7 @@ import com.zaneschepke.wireguardautotunnel.client.orchestration.AutoTunnelCoordi
 import com.zaneschepke.wireguardautotunnel.client.orchestration.DnsSettingsCoordinator
 import com.zaneschepke.wireguardautotunnel.client.orchestration.KillSwitchSync
 import com.zaneschepke.wireguardautotunnel.client.orchestration.LogCoordinator
+import com.zaneschepke.wireguardautotunnel.client.orchestration.RestoreResync
 import com.zaneschepke.wireguardautotunnel.client.service.BackendService
 import com.zaneschepke.wireguardautotunnel.client.service.DaemonService
 import com.zaneschepke.wireguardautotunnel.composeApp.BuildConfig
@@ -38,6 +38,8 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.daemon
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.donate_action
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.donation_prompt_message
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.dynamic_dns_message
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.fallback_stopped_message
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.fallback_switched_message
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.ipv4_fallback_message
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.ipv6_recovery_message
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.kill_switch_block_remove_failed
@@ -48,6 +50,7 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.remove
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.restart_app_action
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.seamless_recovery_attempt_message
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.theme_from_image_failed
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_start_failed_message
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.wifi_helper_service_name
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.DaemonInfoDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.TunnelEventDto
@@ -61,9 +64,11 @@ import com.zaneschepke.wireguardautotunnel.desktop.ui.sideeffects.AppSideEffect
 import com.zaneschepke.wireguardautotunnel.desktop.ui.state.AppUiState
 import com.zaneschepke.wireguardautotunnel.desktop.ui.state.DaemonConnectionStatus
 import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.Aqua
+import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.ThemeConfig
 import com.zaneschepke.wireguardautotunnel.desktop.update.AppRelauncher
 import com.zaneschepke.wireguardautotunnel.desktop.update.AppUpdater
 import com.zaneschepke.wireguardautotunnel.desktop.util.LocaleUtil
+import com.zaneschepke.wireguardautotunnel.desktop.util.asUserMessage
 import com.zaneschepke.wireguardautotunnel.desktop.wifi.MacWifiNameCoordinator
 import dev.nucleusframework.core.runtime.Platform
 import dev.nucleusframework.servicemanagement.AppService
@@ -88,7 +93,6 @@ import org.orbitmvi.orbit.viewmodel.orbitContainer
 
 @OptIn(FlowPreview::class)
 class AppViewModel(
-    private val settingsRepository: GeneralSettingRepository,
     private val displayRepository: DisplaySettingsRepository,
     private val settingsStore: SettingsStore,
     private val clientCacheRepository: ClientCacheRepository,
@@ -100,6 +104,7 @@ class AppViewModel(
     private val daemonRestarter: DaemonRestarter,
     private val lockdownRepository: LockdownSettingsRepository,
     private val killSwitchSync: KillSwitchSync,
+    private val restoreResync: RestoreResync,
     @Suppress("unused") private val autoTunnelCoordinator: AutoTunnelCoordinator,
     @Suppress("unused") private val logCoordinator: LogCoordinator,
     @Suppress("unused") private val dnsSettingsCoordinator: DnsSettingsCoordinator,
@@ -116,23 +121,24 @@ class AppViewModel(
             intent { tunnelRepository.ensureGlobalConfigExists() }
             intent { backendService.events().collect { postSideEffect(it.toToast()) } }
             intent {
-                settingsStore.flow.collect { settings ->
-                    val general = settings.general
-                    val display = settings.display
+                settingsStore.flow.collect { (val general, val display) ->
                     if (!state.isLoaded || display.locale != state.locale) {
                         LocaleUpdater.updateLocale(display.locale ?: LocaleUtil.systemLocaleTag)
                     }
                     reduce {
                         state.copy(
                             isLoaded = true,
-                            theme = display.theme,
+                            themeConfig =
+                                ThemeConfig(
+                                    theme = display.theme,
+                                    darkBackground = display.darkBackground,
+                                    useSystemColors = display.useSystemColors,
+                                    seedColor = display.customSeedColor,
+                                ),
                             locale = display.locale,
                             alreadyDonated = display.alreadyDonated,
                             restoreTunnelOnBoot = general.restoreTunnelOnBoot,
                             launchAtLogin = general.launchAtLogin,
-                            useSystemColors = display.useSystemColors,
-                            customSeedColor = display.customSeedColor,
-                            accentStyle = display.accentStyle,
                             trayIconAppearance = display.trayIconAppearance,
                             tunnelMode = general.tunnelMode,
                         )
@@ -143,19 +149,19 @@ class AppViewModel(
                 combine(daemonService.alive, backendService.statusFlow()) { alive, status ->
                         alive to status
                     }
-                    .collect { (alive, status) ->
+                    .collect { [alive, status] ->
                         reduce {
                             if (!alive) {
                                 state.copy(
                                     daemonStatus = DaemonConnectionStatus.DISCONNECTED,
-                                    lockdownActive = false,
+                                    killSwitchOn = false,
                                     tunnelStatuses = emptyList(),
                                 )
                             } else {
                                 state.copy(
                                     daemonStatus = DaemonConnectionStatus.CONNECTED,
                                     tunnelStatuses = status.activeTunnels,
-                                    lockdownActive = status.killSwitchEnabled,
+                                    killSwitchOn = status.killSwitchEnabled,
                                 )
                             }
                         }
@@ -170,7 +176,11 @@ class AppViewModel(
                             postSideEffect(AppSideEffect.DismissToast(DAEMON_NOT_RUNNING_TOAST_ID))
                             // Older daemons reports the kill switch off until the restarter
                             // puts it back.
-                            if (!daemonRestarter.restarting.value) {
+                            if (restoreResync.pending) {
+                                restoreResync.run().onFailure {
+                                    log.w(it) { "Matching the daemon to the restore failed" }
+                                }
+                            } else if (!daemonRestarter.restarting.value) {
                                 killSwitchSync.syncFromDaemon().onFailure {
                                     log.w(it) { "Kill switch sync failed" }
                                 }
@@ -291,20 +301,22 @@ class AppViewModel(
         displayRepository.updateAlreadyDonated(donated)
     }
 
+    // Keeps the picked accent, so turning system colors off brings it back
     fun setUseSystemColors(enabled: Boolean) = intent {
         displayRepository.updateSystemColors(enabled)
-        // Mutually exclusive with a picked/derived accent color.
-        if (enabled) displayRepository.updateCustomSeedColor(null)
+    }
+
+    fun setDarkBackground(background: DarkBackground) = intent {
+        displayRepository.updateDarkBackground(background)
     }
 
     fun setTheme(theme: Theme) = intent { displayRepository.updateTheme(theme) }
 
     fun setLocale(locale: String?) = intent { displayRepository.updateLocale(locale) }
 
+    // The default Aqua is stored as no custom color
     fun setCustomSeedColor(color: Color?) = intent {
-        displayRepository.updateCustomSeedColor(color?.toArgb())
-        // Mutually exclusive with the system accent color.
-        if (color != null) displayRepository.updateSystemColors(false)
+        displayRepository.updateCustomSeedColor(color?.toArgb()?.takeUnless { it == Aqua.toArgb() })
     }
 
     fun setSeedColorFromImage(image: ImageBitmap) = intent {
@@ -319,10 +331,7 @@ class AppViewModel(
             return@intent
         }
         displayRepository.updateCustomSeedColor(color.toArgb())
-        displayRepository.updateSystemColors(false)
     }
-
-    fun setAccentStyle(style: AccentStyle) = intent { displayRepository.updateAccentStyle(style) }
 
     fun setTrayIconAppearance(appearance: TrayIconAppearance) = intent {
         displayRepository.updateTrayIconAppearance(appearance)
@@ -505,6 +514,32 @@ class AppViewModel(
                 AppSideEffect.Toast(
                     getString(Res.string.dynamic_dns_message, name),
                     ToastType.Success,
+                )
+            TunnelEventDto.Type.PORT_UNAVAILABLE ->
+                AppSideEffect.Toast(
+                    portUnavailable?.asUserMessage()
+                        ?: getString(Res.string.tunnel_start_failed_message, name),
+                    ToastType.Error,
+                )
+            TunnelEventDto.Type.START_FAILED ->
+                AppSideEffect.Toast(
+                    getString(Res.string.tunnel_start_failed_message, name),
+                    ToastType.Error,
+                )
+            TunnelEventDto.Type.FAILED_OVER -> {
+                val toName =
+                    toTunnelId
+                        ?.let { tunnelRepository.getById(it)?.name ?: it.toString() }
+                        .orEmpty()
+                AppSideEffect.Toast(
+                    getString(Res.string.fallback_switched_message, name, toName),
+                    ToastType.Info,
+                )
+            }
+            TunnelEventDto.Type.STOPPED_UNREACHABLE ->
+                AppSideEffect.Toast(
+                    getString(Res.string.fallback_stopped_message, name),
+                    ToastType.Warning,
                 )
         }
     }

@@ -2,6 +2,7 @@ package com.zaneschepke.wireguardautotunnel.daemon.routes
 
 import co.touchlab.kermit.Logger
 import com.wgtunnel.backend.Backend
+import com.wgtunnel.backend.event.TunnelEvent
 import com.wgtunnel.backend.exception.BackendException
 import com.zaneschepke.wireguardautotunnel.core.ipc.Routes
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.request.BootstrapDnsModeRequest
@@ -16,14 +17,20 @@ import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import io.ktor.server.websocket.*
 import io.ktor.utils.io.CancellationException
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.merge
 
 private val log = Logger.withTag("BackendRoutes")
 
-fun Route.backendRoutes(backend: Backend, cacheRepository: DaemonCacheRepository) {
+fun Route.backendRoutes(
+    backend: Backend,
+    cacheRepository: DaemonCacheRepository,
+    autoTunnelEvents: Flow<TunnelEvent>,
+) {
 
     put(Routes.BACKEND_LOCAL_NETWORKS) {
         val request = call.receive<LocalNetworksRequest>()
@@ -114,7 +121,7 @@ fun Route.backendRoutes(backend: Backend, cacheRepository: DaemonCacheRepository
     webSocket(Routes.BACKEND_EVENTS_WS) {
         log.i { "Client connected to tunnel event stream" }
         try {
-            backend.events
+            merge(backend.events, autoTunnelEvents)
                 .mapNotNull { it.toDto() }
                 .collect { dto ->
                     log.i { "Sending tunnel event ${dto.type} for tunnel ${dto.tunnelId}" }

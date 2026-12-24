@@ -11,6 +11,7 @@ import com.zaneschepke.wireguardautotunnel.desktop.ui.common.button.SurfaceRow
 fun <T> LabeledDropdown(
     title: String,
     description: (@Composable () -> Unit)? = null,
+    inactiveReason: String? = null,
     leading: @Composable () -> Unit,
     onSelected: (T?) -> Unit,
     options: List<T?>,
@@ -24,6 +25,7 @@ fun <T> LabeledDropdown(
         leading = leading,
         title = title,
         description = description,
+        inactiveReason = inactiveReason,
         enabled = enabled,
         onClick = { isDropDownExpanded = true },
         trailing = {

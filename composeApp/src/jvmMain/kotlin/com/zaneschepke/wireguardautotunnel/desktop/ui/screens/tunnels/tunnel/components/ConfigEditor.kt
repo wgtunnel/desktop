@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -76,6 +77,7 @@ fun ConfigEditor(
 
     val scrollState = rememberScrollState()
     val scrollbarStyle = appScrollbarStyle()
+    val lightBackground = MaterialTheme.colorScheme.background.luminance() > 0.5f
 
     Box(
         modifier =
@@ -94,7 +96,10 @@ fun ConfigEditor(
                     fontFamily = FontFamily.Monospace,
                 ),
             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-            outputTransformation = remember(showKeys) { ConfigOutputTransformation(showKeys) },
+            outputTransformation =
+                remember(showKeys, lightBackground) {
+                    ConfigOutputTransformation(showKeys, lightBackground)
+                },
             scrollState = scrollState,
         )
 

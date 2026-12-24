@@ -2,15 +2,19 @@ package com.zaneschepke.wireguardautotunnel.desktop.viewmodel
 
 import androidx.lifecycle.ViewModel
 import com.dokar.sonner.ToastType
+import com.wgtunnel.backend.autotunnel.FailoverTiming
+import com.wgtunnel.backend.autotunnel.UnreachableAction
 import com.wgtunnel.parser.AmneziaPresets.Mimic
 import com.wgtunnel.parser.Config
+import com.zaneschepke.wireguardautotunnel.client.domain.model.TunnelConfig
+import com.zaneschepke.wireguardautotunnel.client.domain.repository.AutoTunnelSettingsRepository
+import com.zaneschepke.wireguardautotunnel.client.domain.repository.MonitoringSettingsRepository
+import com.zaneschepke.wireguardautotunnel.client.domain.repository.TunnelGroupRepository
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.TunnelRepository
 import com.zaneschepke.wireguardautotunnel.client.orchestration.TunnelCoordinator
 import com.zaneschepke.wireguardautotunnel.client.service.BackendService
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.Res
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.config_changes_saved
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.copy_public_key
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.keys_rotated
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_name_empty
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_name_taken
 import com.zaneschepke.wireguardautotunnel.desktop.ui.sideeffects.AppSideEffect
@@ -30,6 +34,9 @@ class TunnelViewModel(
     private val backendService: BackendService,
     private val tunnelRepository: TunnelRepository,
     private val tunnelCoordinator: TunnelCoordinator,
+    private val groupRepository: TunnelGroupRepository,
+    private val autoTunnelRepository: AutoTunnelSettingsRepository,
+    private val monitoringRepository: MonitoringSettingsRepository,
     val tunnelId: Long,
 ) : OrbitContainerHost<TunnelUiState, TunnelUiState, AppSideEffect>, ViewModel() {
 
@@ -53,6 +60,28 @@ class TunnelViewModel(
                     }
                 }
             }
+            intent { groupRepository.flow.collect { reduce { state.copy(groups = it) } } }
+            intent {
+                autoTunnelRepository.flow.collect {
+                    (val isAutoTunnelEnabled, val isTunnelFallbackEnabled) ->
+                    reduce {
+                        state.copy(
+                            isAutoTunnelEnabled = isAutoTunnelEnabled,
+                            isFallbackEnabled = isTunnelFallbackEnabled,
+                        )
+                    }
+                }
+            }
+            intent {
+                monitoringRepository.flow.collect {
+                    reduce { state.copy(isSeamlessRecoveryEnabled = it.seamlessRecoveryEnabled) }
+                }
+            }
+            intent {
+                backendService.statusFlow().collect {
+                    reduce { state.copy(killSwitchEnabled = it.killSwitchEnabled) }
+                }
+            }
             intent {
                 backendService
                     .statusFlow()
@@ -66,9 +95,6 @@ class TunnelViewModel(
                                 outerActiveConfig =
                                     if (it != null) it.outerActiveConfig
                                     else state.outerActiveConfig,
-                                lastStatsAtMs =
-                                    it?.let { status -> state.lastStatsAtMs }
-                                        ?: state.lastStatsAtMs,
                             )
                         }
                     }
@@ -82,18 +108,7 @@ class TunnelViewModel(
 
     fun onRotateKeys() = intent {
         runCatching { ConfigActions.rotateKeys(state.editedConfig.quickConfig) }
-            .onSuccess { rotated ->
-                onConfigUpdate(rotated.config)
-                postSideEffect(
-                    AppSideEffect.ActionableToast(
-                        id = "rotated-keys",
-                        message = getString(Res.string.keys_rotated),
-                        copyText = rotated.publicKey,
-                        copyLabel = getString(Res.string.copy_public_key),
-                        type = ToastType.Info,
-                    ),
-                )
-            }
+            .onSuccess { onConfigUpdate(it) }
             .onFailure {
                 postSideEffect(AppSideEffect.Toast(it.toConfigErrorMessage(), ToastType.Error))
             }
@@ -205,6 +220,48 @@ class TunnelViewModel(
         if (state.isRunning) {
             tunnelCoordinator.stopTunnel(tunnelId)
             tunnelCoordinator.startTunnel(updated)
+        }
+    }
+
+    fun onUnreachableAction(action: UnreachableAction) = updateFailover {
+        it.copy(onUnreachable = action)
+    }
+
+    fun onFailoverTiming(timing: FailoverTiming) = updateFailover {
+        it.copy(failoverTiming = timing)
+    }
+
+    fun onToggleFallback(fallbackId: Long) = updateFailover { tunnel ->
+        val current = tunnel.fallbackTunnelIds
+        val updated =
+            when {
+                fallbackId in current -> current - fallbackId
+                current.size >= TunnelConfig.MAX_FALLBACKS -> return@updateFailover tunnel
+                else -> current + fallbackId
+            }
+        tunnel.copy(fallbackTunnelIds = updated, fallbackGroupId = null)
+    }
+
+    fun onFallbackGroup(groupId: Long?) = updateFailover { it.copy(fallbackGroupId = groupId) }
+
+    private fun updateFailover(change: (TunnelConfig) -> TunnelConfig) = intent {
+        val tunnel = state.currentConfig
+        if (tunnel.id == 0L) return@intent
+        val updated = change(tunnel)
+        if (updated == tunnel) return@intent
+        tunnelRepository.save(updated)
+        // Carried into an unsaved config edit, so saving that keeps this
+        reduce {
+            state.copy(
+                currentConfig = updated,
+                editedConfig =
+                    state.editedConfig.copy(
+                        onUnreachable = updated.onUnreachable,
+                        failoverTiming = updated.failoverTiming,
+                        fallbackTunnelIds = updated.fallbackTunnelIds,
+                        fallbackGroupId = updated.fallbackGroupId,
+                    ),
+            )
         }
     }
 

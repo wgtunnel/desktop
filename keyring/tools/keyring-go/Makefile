@@ -23,7 +23,7 @@ else ifeq ($(filter linux,$(HOST_OS)),linux)
     ifneq ($(filter aarch64 arm64,$(shell uname -m)),)
         PLATFORMS := linux-arm64
     else
-        PLATFORMS := linux-amd64 windows-amd64
+        PLATFORMS := linux-amd64
     endif
 else
     PLATFORMS := windows-amd64 windows-arm64

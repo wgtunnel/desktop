@@ -109,9 +109,6 @@ kotlin {
             implementation(libs.compose.material3)
             implementation(libs.compose.ui)
             implementation(libs.compose.components.resources)
-            implementation(libs.compose.uiToolingPreview)
-            implementation(libs.androidx.lifecycle.viewmodelCompose)
-            implementation(libs.androidx.lifecycle.runtimeCompose)
 
             implementation(libs.bundles.navigation3)
             implementation(libs.bundles.compose.icons)
@@ -126,7 +123,6 @@ kotlin {
             implementation(libs.bundles.jetbrains.lifecycle)
 
             // Files
-            implementation(libs.kmp.io)
             implementation(libs.bundles.filekit)
 
             // DI
@@ -355,7 +351,8 @@ nucleus.application {
         packageName = appFsName
         packageVersion = packageSemver
         vendor = "WG Tunnel"
-        description = "WG Tunnel: An advanced, open-source client for WireGuard and AmneziaWG."
+        description =
+            "WG Tunnel: An advanced, open-source VPN client for your WireGuard & AmneziaWG servers."
         homepage = "https://wgtunnel.com"
         copyright = "MIT"
 

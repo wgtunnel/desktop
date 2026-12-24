@@ -7,7 +7,7 @@
 Name:           wgtunnel
 Version:        0.0.0
 Release:        1%{?dist}
-Summary:        WireGuard and AmneziaWG VPN client with auto-tunneling, a kill switch, and proxying
+Summary:        Advanced, open-source VPN client for your WireGuard & AmneziaWG servers
 License:        MIT
 URL:            https://wgtunnel.com
 ExclusiveArch:  x86_64 aarch64
@@ -29,7 +29,7 @@ Requires(preun): systemd
 Requires(postun): systemd
 
 %description
-WireGuard and AmneziaWG VPN client with auto-tunneling, a kill switch, and proxying.
+An advanced, open-source VPN client for your WireGuard & AmneziaWG servers.
 
 This COPR package redistributes the GitHub release RPM.
 

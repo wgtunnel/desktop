@@ -6,9 +6,27 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.ConfigHeaderColor
+import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.ConfigHeaderColorLight
+import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.ConfigKeyColor
+import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.ConfigKeyColorLight
 
-/** Highlights a config, and masks its private and preshared keys unless [showKeys]. */
-class ConfigOutputTransformation(private val showKeys: Boolean = false) : OutputTransformation {
+/**
+ * Highlights a config, and masks its private and preshared keys unless [showKeys]. Uses darker
+ * highlight colors on a [lightBackground] so they stay readable.
+ */
+class ConfigOutputTransformation(
+    private val showKeys: Boolean = false,
+    private val lightBackground: Boolean = false,
+) : OutputTransformation {
+
+    private val headerStyle =
+        SpanStyle(
+            color = if (lightBackground) ConfigHeaderColorLight else ConfigHeaderColor,
+            fontWeight = FontWeight.Bold,
+        )
+    private val keyStyle =
+        SpanStyle(color = if (lightBackground) ConfigKeyColorLight else ConfigKeyColor)
 
     override fun TextFieldBuffer.transformOutput() {
         if (!showKeys) {
@@ -32,9 +50,11 @@ class ConfigOutputTransformation(private val showKeys: Boolean = false) : Output
     }
 
     override fun equals(other: Any?): Boolean =
-        other is ConfigOutputTransformation && other.showKeys == showKeys
+        other is ConfigOutputTransformation &&
+            other.showKeys == showKeys &&
+            other.lightBackground == lightBackground
 
-    override fun hashCode(): Int = showKeys.hashCode()
+    override fun hashCode(): Int = 31 * showKeys.hashCode() + lightBackground.hashCode()
 
     companion object {
         private val headerRegex = "\\[(Interface|Peer)]".toRegex()
@@ -44,8 +64,6 @@ class ConfigOutputTransformation(private val showKeys: Boolean = false) : Output
             "(?im)^([ \\t]*(?:PrivateKey|PresharedKey|PreSharedKey)[ \\t]*=[ \\t]*)(\\S.*?)[ \\t]*$"
                 .toRegex()
 
-        private val headerStyle = SpanStyle(color = Color(0xFFBB86FC), fontWeight = FontWeight.Bold)
-        private val keyStyle = SpanStyle(color = Color(0xFF03DAC5))
         private val commentStyle = SpanStyle(color = Color.Gray, fontStyle = FontStyle.Italic)
 
         fun hasSecrets(text: String): Boolean = secretRegex.containsMatchIn(text)

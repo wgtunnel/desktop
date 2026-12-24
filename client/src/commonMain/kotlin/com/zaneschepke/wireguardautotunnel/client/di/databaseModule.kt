@@ -9,6 +9,7 @@ import com.zaneschepke.wireguardautotunnel.client.data.DatabaseCallback
 import com.zaneschepke.wireguardautotunnel.client.data.EncryptedDataReset
 import com.zaneschepke.wireguardautotunnel.client.data.MIGRATION_7_8
 import com.zaneschepke.wireguardautotunnel.client.data.ResilientSecretStore
+import com.zaneschepke.wireguardautotunnel.client.data.backup.DatabaseRestore
 import com.zaneschepke.wireguardautotunnel.client.data.converter.AppKeyringConverter
 import com.zaneschepke.wireguardautotunnel.client.data.dao.AutoTunnelSettingsDao
 import com.zaneschepke.wireguardautotunnel.client.data.dao.DisplaySettingsDao
@@ -44,6 +45,7 @@ import com.zaneschepke.wireguardautotunnel.client.domain.repository.TunnelGroupR
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.TunnelRepository
 import com.zaneschepke.wireguardautotunnel.core.crypto.Crypto
 import com.zaneschepke.wireguardautotunnel.core.helper.FilePathsHelper
+import com.zaneschepke.wireguardautotunnel.core.helper.PermissionsHelper
 import com.zaneschepke.wireguardautotunnel.core.profile.AppVariant
 import java.io.File
 import javax.crypto.SecretKey
@@ -55,7 +57,9 @@ val databaseModule = module {
     single<SecretKey> {
         val dbKey = AppDatabase.DB_SECRET_KEY
         val keyring = ResilientSecretStore(AppVariant.current.keyringService)
-        val dbFile = File(FilePathsHelper.getDatabaseDir(), AppDatabase.DB_FILE_NAME)
+        val dbFile = File(PermissionsHelper.secureClientDataDirectory(), AppDatabase.DB_FILE_NAME)
+        // Before the probe below opens the database
+        DatabaseRestore.applyPending(dbFile)
         val encodedSecret =
             keyring.get(dbKey)
                 ?: run {
@@ -76,9 +80,8 @@ val databaseModule = module {
     }
     single<AppDatabase> {
         val dbFileName = AppDatabase.DB_FILE_NAME
-        val dbDir = FilePathsHelper.getDatabaseDir()
-        dbDir.mkdirs()
-        val dbFile = File(dbDir, dbFileName)
+        val dbFile = File(PermissionsHelper.secureClientDataDirectory(), dbFileName)
+        DatabaseRestore.applyPending(dbFile)
         Room.databaseBuilder<AppDatabase>(
                 name = dbFile.absolutePath,
                 factory = { AppDatabaseConstructor.initialize() },

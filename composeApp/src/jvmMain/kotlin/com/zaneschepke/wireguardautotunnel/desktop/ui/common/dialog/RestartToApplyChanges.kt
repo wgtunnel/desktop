@@ -18,6 +18,7 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.restar
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.restart_to_apply_message
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.save
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.save_and_restart
+import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.raisedSurface
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -54,7 +55,7 @@ fun rememberRestartToApplyChanges(
                             Text(stringResource(Res.string.save))
                         }
                     },
-                    containerColor = MaterialTheme.colorScheme.surface,
+                    containerColor = MaterialTheme.colorScheme.raisedSurface,
                     title = { Text(stringResource(Res.string.restart_required)) },
                     text = { Text(stringResource(Res.string.restart_to_apply_message)) },
                     properties = DialogProperties(usePlatformDefaultWidth = true),

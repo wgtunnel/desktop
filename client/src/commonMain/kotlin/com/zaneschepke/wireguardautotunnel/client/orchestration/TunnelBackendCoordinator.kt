@@ -27,18 +27,14 @@ class TunnelBackendCoordinator(
 
     suspend fun setKillSwitchEnabled(enabled: Boolean): Result<Unit> {
         val lockdown = lockdownRepository.get()
-        val mode = settingsRepository.get().selectableTunnelMode
         return runCatching {
             lockdownRepository.updateEnabled(enabled)
             if (enabled) {
                 backendService
-                    .setKillSwitch(true, killSwitchDto(lockdown.copy(enabled = true)))
+                    .setKillSwitch(true, lockdown.copy(enabled = true).toDto())
                     .getOrThrow()
             } else {
                 backendService.setKillSwitch(false).getOrThrow()
-            }
-            if (mode == TunnelMode.PROXY) {
-                tunnelCoordinator.restartActiveTunnels().getOrThrow()
             }
         }
     }
@@ -55,15 +51,6 @@ class TunnelBackendCoordinator(
     suspend fun applyKillSwitchConfig(): Result<Unit> {
         val lockdown = lockdownRepository.get()
         if (!lockdown.enabled) return Result.success(Unit)
-        return backendService.setKillSwitch(true, killSwitchDto(lockdown))
+        return backendService.setKillSwitch(true, lockdown.toDto())
     }
-
-    private suspend fun killSwitchDto(
-        lockdown: com.zaneschepke.wireguardautotunnel.client.domain.model.LockdownSettings,
-    ) = tunnelCoordinator.killSwitchDto(lockdown, activeRunConfig())
-
-    private suspend fun activeRunConfig() =
-        tunnelCoordinator.activeTunnelIds().firstOrNull()?.let {
-            tunnelRepository.getById(it)?.asConfig()
-        }
 }

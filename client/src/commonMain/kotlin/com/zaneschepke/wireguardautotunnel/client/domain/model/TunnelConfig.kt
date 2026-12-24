@@ -1,5 +1,7 @@
 package com.zaneschepke.wireguardautotunnel.client.domain.model
 
+import com.wgtunnel.backend.autotunnel.FailoverTiming
+import com.wgtunnel.backend.autotunnel.UnreachableAction
 import com.wgtunnel.parser.Config
 import com.wgtunnel.parser.InterfaceSection
 import com.wgtunnel.parser.PeerSection
@@ -21,7 +23,20 @@ data class TunnelConfig(
     val tunnelBssids: List<String> = emptyList(),
     val groupId: Long? = null,
     val entryTunnelId: Long? = null,
+    val onUnreachable: UnreachableAction = UnreachableAction.KeepRetrying,
+    val failoverTiming: FailoverTiming = FailoverTiming.AfterRecovery,
+    val fallbackTunnelIds: List<Long> = emptyList(),
+    val fallbackGroupId: Long? = null,
 ) {
+
+    fun resolveFallbacks(tunnels: List<TunnelConfig>): List<TunnelConfig> {
+        val others = tunnels.filter { it.id != id && !it.isGlobalConfig }
+        return if (fallbackGroupId != null) {
+            others.filter { it.groupId == fallbackGroupId }.sortedBy { it.position }
+        } else {
+            fallbackTunnelIds.mapNotNull { fallback -> others.firstOrNull { it.id == fallback } }
+        }
+    }
 
     /**
      * The config text for an export. DisallowedIPs is an app specific key, so a config that uses it
@@ -43,6 +58,7 @@ data class TunnelConfig(
     companion object {
 
         const val DEFAULT_TUNNEL_NAME = "tunnel"
+        const val MAX_FALLBACKS = 3
         const val GLOBAL_CONFIG_NAME = "4675ab06-903a-438b-8485-6ea4187a9512"
 
         val Empty = TunnelConfig(name = DEFAULT_TUNNEL_NAME, quickConfig = "")

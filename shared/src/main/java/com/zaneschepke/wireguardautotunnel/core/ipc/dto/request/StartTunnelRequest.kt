@@ -1,7 +1,6 @@
 package com.zaneschepke.wireguardautotunnel.core.ipc.dto.request
 
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.EntryHopDto
-import com.zaneschepke.wireguardautotunnel.core.ipc.dto.KillSwitchConfigDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.ProxyConfigDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.TunnelDnsConfigDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.TunnelFeaturesDto
@@ -15,7 +14,6 @@ data class StartTunnelRequest(
     val mode: TunnelModeDto = TunnelModeDto.VPN,
     val tunnelDns: TunnelDnsConfigDto? = null,
     val proxy: ProxyConfigDto? = null,
-    val killSwitch: KillSwitchConfigDto? = null,
     val features: TunnelFeaturesDto = TunnelFeaturesDto(),
     val preferIpv6: Boolean = false,
     val ipv6RestoreEnabled: Boolean = false,

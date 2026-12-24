@@ -18,7 +18,21 @@ data class AutoTunnelSettingsDto(
     val isStopOnNoInternetEnabled: Boolean = false,
     val trustedNetworkSsids: List<String> = emptyList(),
     val trustedNetworkBssids: List<String> = emptyList(),
+    val isFallbackEnabled: Boolean = true,
 )
+
+@Serializable
+enum class UnreachableActionDto {
+    KEEP_RETRYING,
+    FALL_BACK,
+    STOP,
+}
+
+@Serializable
+enum class FailoverTimingDto {
+    AFTER_RECOVERY,
+    RIGHT_AWAY,
+}
 
 @Serializable
 data class AutoTunnelTunnelConfigDto(
@@ -28,6 +42,10 @@ data class AutoTunnelTunnelConfigDto(
     val isEthernetTunnel: Boolean = false,
     val tunnelNetworks: List<String> = emptyList(),
     val tunnelBssids: List<String> = emptyList(),
+    val onUnreachable: UnreachableActionDto = UnreachableActionDto.KEEP_RETRYING,
+    val failoverTiming: FailoverTimingDto = FailoverTimingDto.AFTER_RECOVERY,
+    // In order, with a chosen group already resolved into its tunnels
+    val fallbackTunnelIds: List<Long> = emptyList(),
     val startRequest: StartTunnelRequest,
 )
 

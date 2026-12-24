@@ -5,7 +5,7 @@ pkgname=wgtunnel-bin
 pkgver=0.0.0
 pkgrel=1
 install=wgtunnel-bin.install
-pkgdesc="An advanced, open-source client for WireGuard and AmneziaWG."
+pkgdesc="An advanced, open-source VPN client for your WireGuard & AmneziaWG servers."
 arch=('x86_64' 'aarch64')
 url="https://wgtunnel.com"
 license=('MIT')
@@ -19,10 +19,15 @@ options=(!strip !emptydirs)
 _src_x86_64="wgtunnel-${pkgver}-linux-x64.pacman"
 _src_aarch64="wgtunnel-${pkgver}-linux-aarch64.pacman"
 _tag="${pkgver}"
-source_x86_64=("${_src_x86_64}::https://github.com/wgtunnel/desktop/releases/download/${_tag}/${_src_x86_64}")
-source_aarch64=("${_src_aarch64}::https://github.com/wgtunnel/desktop/releases/download/${_tag}/${_src_aarch64}")
-sha256sums_x86_64=('SKIP')
-sha256sums_aarch64=('SKIP')
+_url="https://github.com/wgtunnel/desktop/releases/download/${_tag}"
+source_x86_64=("${_src_x86_64}::${_url}/${_src_x86_64}"
+               "${_src_x86_64}.sig::${_url}/${_src_x86_64}.sig")
+source_aarch64=("${_src_aarch64}::${_url}/${_src_aarch64}"
+                "${_src_aarch64}.sig::${_url}/${_src_aarch64}.sig")
+sha256sums_x86_64=('SKIP' 'SKIP')
+sha256sums_aarch64=('SKIP' 'SKIP')
+# The WG Tunnel release signing key, also used for apt.wgtunnel.com
+validpgpkeys=('21A75575BFAF91C304A72DA582217F0566F9B4A5')
 
 package() {
   local _src="_src_${CARCH}"

@@ -25,6 +25,7 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.Res
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.cancel
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.choose_accent_color
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.save
+import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.raisedSurface
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -52,7 +53,7 @@ fun AccentColorPickerDialog(
                         Text(text = stringResource(Res.string.cancel))
                     }
                 },
-                containerColor = MaterialTheme.colorScheme.surface,
+                containerColor = MaterialTheme.colorScheme.raisedSurface,
                 title = { Text(text = stringResource(Res.string.choose_accent_color)) },
                 text = {
                     Column {

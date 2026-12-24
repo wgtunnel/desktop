@@ -1,6 +1,6 @@
 module github.com/wgtunnel/desktop/keyring
 
-go 1.25.5
+go 1.27.5
 
 require github.com/zalando/go-keyring v0.2.6
 

@@ -10,8 +10,27 @@ val Plantation = Color(0xFF2E3538)
 val Shark = Color(0xFF21272A)
 val BalticSea = Color(0xFF1C1B1F)
 
-// amoled
-val ElectricTeal = Color(0xFF4DD0E1)
+// A darker Shark, for the Darker dark background
+val DeepShark = Color(0xFF1A1F21)
+
+// The accent color swatches, Aqua is the default
+val AccentPresets =
+    listOf(
+        Aqua,
+        Color(0xFF6A9FE8),
+        Color(0xFF8A85E6),
+        Color(0xFFB57EDC),
+        Color(0xFFE07BA6),
+        Color(0xFFE5826F),
+        Color(0xFFE2B45A),
+        Color(0xFF7DBF7A),
+    )
+
+// Config syntax colors, fixed so they stand out from the accent. Darker on light backgrounds.
+val ConfigHeaderColor = Color(0xFFBB86FC)
+val ConfigKeyColor = Color(0xFF03DAC5)
+val ConfigHeaderColorLight = Color(0xFF7B3FC4)
+val ConfigKeyColorLight = Color(0xFF00796B)
 
 // Status colors
 val HealthyGreen = Color(0xFF26A69A)

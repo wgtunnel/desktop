@@ -3,6 +3,7 @@ package com.zaneschepke.wireguardautotunnel.daemon.dto
 import com.wgtunnel.backend.Backend
 import com.wgtunnel.backend.Tunnel
 import com.wgtunnel.backend.event.TunnelEvent
+import com.wgtunnel.backend.exception.BackendException
 import com.wgtunnel.backend.model.BackendMode as CoreBackendMode
 import com.wgtunnel.backend.model.KillSwitchConfig
 import com.wgtunnel.backend.model.ProxyConfig
@@ -18,6 +19,7 @@ import com.wgtunnel.parser.Config
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.BackendMode
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.BackendStatus
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.KillSwitchConfigDto
+import com.zaneschepke.wireguardautotunnel.core.ipc.dto.PortUnavailableDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.ProxyConfigDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.TunnelDnsConfigDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.TunnelEventDto
@@ -42,13 +44,14 @@ fun Tunnel.State.toDto(bootstrap: BootstrapState = BootstrapState.None): TunnelS
 fun CoreBackendMode?.toDto(): BackendMode =
     when (this) {
         is CoreBackendMode.Vpn -> BackendMode.VPN
-        is CoreBackendMode.Proxy.Standard -> BackendMode.PROXY
-        is CoreBackendMode.Proxy.KillSwitchPrimary -> BackendMode.LOCK_DOWN
+        is CoreBackendMode.Proxy -> BackendMode.PROXY
         null -> BackendMode.UNKNOWN
     }
 
+// Both are Android only. The desktop firewall always blocks IPv4 and IPv6
+@Suppress("UnusedReceiverParameter")
 fun KillSwitchConfigDto.toCore(): KillSwitchConfig =
-    KillSwitchConfig(allowedIps = allowedIps, metered = false, dualStack = dualStack)
+    KillSwitchConfig(metered = false, dualStack = false)
 
 // Applies the global peer resolution mode and caches it before tunnel bootstrap reads it
 /** Applies the backend-wide settings this start carries. They are read when the tunnel starts. */
@@ -76,22 +79,22 @@ fun BootstrapDnsModeRequest.toCore(): DnsBoostrapMode =
 fun ProxyConfigDto.toCore(): ProxyConfig =
     ProxyConfig(
         socks5 =
-            socks5?.let {
+            socks5?.let { (val host, val port, val username, val password, val allowSocks4) ->
                 ProxyConfig.Socks5(
-                    host = it.host,
-                    port = it.port,
-                    username = it.username,
-                    password = it.password,
-                    allowSocks4 = it.allowSocks4,
+                    host = host,
+                    port = port,
+                    username = username,
+                    password = password,
+                    allowSocks4 = allowSocks4,
                 )
             },
         http =
-            http?.let {
+            http?.let { (val host, val port, val username, val password) ->
                 ProxyConfig.Http(
-                    host = it.host,
-                    port = it.port,
-                    username = it.username,
-                    password = it.password,
+                    host = host,
+                    port = port,
+                    username = username,
+                    password = password,
                 )
             },
     )
@@ -99,22 +102,22 @@ fun ProxyConfigDto.toCore(): ProxyConfig =
 fun ProxyConfig.toDto(): ProxyConfigDto =
     ProxyConfigDto(
         socks5 =
-            socks5?.let {
+            socks5?.let { (val host, val port, val username, val password, val allowSocks4) ->
                 ProxyConfigDto.Socks5(
-                    host = it.host,
-                    port = it.port,
-                    username = it.username,
-                    password = it.password,
-                    allowSocks4 = it.allowSocks4,
+                    host = host,
+                    port = port,
+                    username = username,
+                    password = password,
+                    allowSocks4 = allowSocks4,
                 )
             },
         http =
-            http?.let {
+            http?.let { (val host, val port, val username, val password) ->
                 ProxyConfigDto.Http(
-                    host = it.host,
-                    port = it.port,
-                    username = it.username,
-                    password = it.password,
+                    host = host,
+                    port = port,
+                    username = username,
+                    password = password,
                 )
             },
     )
@@ -149,24 +152,13 @@ fun StartTunnelRequest.toBackendMode(config: Config): CoreBackendMode {
     return when (mode) {
         TunnelModeDto.VPN -> CoreBackendMode.Vpn(config)
         TunnelModeDto.PROXY ->
-            CoreBackendMode.Proxy.Standard(
-                config = config,
-                proxyConfig = proxy?.toCore() ?: ProxyConfig(),
-            )
-        TunnelModeDto.LOCK_DOWN ->
-            CoreBackendMode.Proxy.KillSwitchPrimary(
-                config = config,
-                killSwitchConfig =
-                    killSwitch?.toCore() ?: KillSwitchConfig(emptySet(), false, false),
-            )
+            CoreBackendMode.Proxy(config = config, proxyConfig = proxy?.toCore() ?: ProxyConfig())
     }
 }
 
 fun ActiveTunnel.toDto(id: Int): TunnelStatus {
     val name = tunnel?.name ?: "tunnel-$id"
-    // Only Proxy.Standard actually runs a user-facing SOCKS5/HTTP listener - KillSwitchPrimary
-    // (lockdown) has no equivalent to show here.
-    val activeProxyConfig = (mode as? CoreBackendMode.Proxy.Standard)?.proxyConfig?.toDto()
+    val activeProxyConfig = (mode as? CoreBackendMode.Proxy)?.proxyConfig?.toDto()
     return TunnelStatus(
         id = id.toLong(),
         name = name,
@@ -206,7 +198,7 @@ private fun ProxyConfigDto.withoutSecrets(): ProxyConfigDto =
     )
 
 fun CoreBackendStatus.toDto(): BackendStatus {
-    val activeList = activeTunnels.map { (id, tunnel) -> tunnel.toDto(id) }
+    val activeList = activeTunnels.map { [id, tunnel] -> tunnel.toDto(id) }
     return BackendStatus(killSwitchEnabled = killSwitch.enabled, activeTunnels = activeList)
 }
 
@@ -222,4 +214,25 @@ fun TunnelEvent.toDto(): TunnelEventDto? =
         is TunnelEvent.DynamicDnsUpdate ->
             TunnelEventDto(tunnelId.toLong(), TunnelEventDto.Type.DYNAMIC_DNS_UPDATE)
         is TunnelEvent.NoRootShellAccess -> null
+        is TunnelEvent.FailedOver ->
+            TunnelEventDto(
+                fromTunnelId.toLong(),
+                TunnelEventDto.Type.FAILED_OVER,
+                toTunnelId = toTunnelId.toLong(),
+            )
+        is TunnelEvent.StoppedUnreachable ->
+            TunnelEventDto(tunnelId.toLong(), TunnelEventDto.Type.STOPPED_UNREACHABLE)
+        is TunnelEvent.StartFailed ->
+            error.toPortUnavailableDto()?.let {
+                TunnelEventDto(tunnelId.toLong(), TunnelEventDto.Type.PORT_UNAVAILABLE, it)
+            } ?: TunnelEventDto(tunnelId.toLong(), TunnelEventDto.Type.START_FAILED)
+    }
+
+fun Throwable.toPortUnavailableDto(): PortUnavailableDto? =
+    when (this) {
+        is BackendException.Socks5PortUnavailable ->
+            PortUnavailableDto(PortUnavailableDto.Protocol.SOCKS5, port)
+        is BackendException.HttpPortUnavailable ->
+            PortUnavailableDto(PortUnavailableDto.Protocol.HTTP, port)
+        else -> null
     }

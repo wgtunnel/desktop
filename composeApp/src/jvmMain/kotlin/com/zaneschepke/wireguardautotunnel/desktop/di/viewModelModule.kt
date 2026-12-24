@@ -4,6 +4,7 @@ import com.zaneschepke.wireguardautotunnel.desktop.service.DaemonRestarter
 import com.zaneschepke.wireguardautotunnel.desktop.update.AppUpdater
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.AppViewModel
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.AutoTunnelViewModel
+import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.BackupViewModel
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.DnsViewModel
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.GlobalAmneziaViewModel
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.LoggerViewModel
@@ -11,6 +12,7 @@ import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.MonitoringViewModel
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.ProxyViewModel
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.SettingsViewModel
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.SupportViewModel
+import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.TunnelPickerViewModel
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.TunnelViewModel
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.TunnelsViewModel
 import com.zaneschepke.wireguardautotunnel.desktop.wifi.MacWifiNameCoordinator
@@ -26,9 +28,11 @@ val viewModelModule = module {
     single(createdAtStart = true) { MacWifiNameCoordinator(scope = get(), daemonService = get()) }
     viewModelOf(::AppViewModel)
     viewModelOf(::TunnelsViewModel)
-    viewModel { (id: Long) -> TunnelViewModel(get(), get(), get(), id) }
+    viewModelOf(::TunnelPickerViewModel)
+    viewModel { [id: Long] -> TunnelViewModel(get(), get(), get(), get(), get(), get(), id) }
     viewModelOf(::GlobalAmneziaViewModel)
     viewModelOf(::SettingsViewModel)
+    viewModelOf(::BackupViewModel)
     viewModelOf(::DnsViewModel)
     viewModelOf(::ProxyViewModel)
     viewModelOf(::MonitoringViewModel)
