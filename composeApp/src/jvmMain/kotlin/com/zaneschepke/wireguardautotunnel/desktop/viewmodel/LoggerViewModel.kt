@@ -10,12 +10,13 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.export
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.logs_exported_template
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.stored_logs_deleted
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.unknown_error
+import com.zaneschepke.wireguardautotunnel.core.helper.PermissionsHelper
 import com.zaneschepke.wireguardautotunnel.desktop.ui.sideeffects.AppSideEffect
 import com.zaneschepke.wireguardautotunnel.desktop.ui.state.LoggerUiState
 import com.zaneschepke.wireguardautotunnel.desktop.util.FileDialogs
 import com.zaneschepke.wireguardautotunnel.desktop.util.FileUtils
 import io.github.vinceglb.filekit.name
-import io.github.vinceglb.filekit.write
+import java.nio.file.Files
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -58,10 +59,10 @@ class LoggerViewModel(private val logCoordinator: LogCoordinator) :
             )
             return@intent
         }
-        val temp = java.io.File.createTempFile("wgtunnel-logs", ".zip")
+        val temp = Files.createTempFile("wgtunnel-logs", ".zip").toFile()
         try {
             logCoordinator.exportZip(temp)
-            handle.write(temp.readBytes())
+            PermissionsHelper.writeOwnerOnly(handle.file.toPath(), temp.readBytes())
             postSideEffect(
                 AppSideEffect.Toast(
                     getString(Res.string.logs_exported_template, handle.name),

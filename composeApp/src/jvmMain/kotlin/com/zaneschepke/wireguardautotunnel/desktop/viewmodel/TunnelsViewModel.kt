@@ -34,6 +34,7 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_name_taken
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_not_found
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.unknown_error
+import com.zaneschepke.wireguardautotunnel.core.helper.PermissionsHelper
 import com.zaneschepke.wireguardautotunnel.desktop.ui.navigation.Route
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.DeleteIntent
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.ExportIntent
@@ -54,7 +55,6 @@ import com.zaneschepke.wireguardautotunnel.desktop.util.asUserMessage
 import com.zaneschepke.wireguardautotunnel.desktop.util.rename
 import com.zaneschepke.wireguardautotunnel.desktop.util.toConfigErrorMessage
 import io.github.vinceglb.filekit.name
-import io.github.vinceglb.filekit.write
 import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
 import org.orbitmvi.orbit.OrbitContainerHost
@@ -110,7 +110,7 @@ class TunnelsViewModel(
         }
 
     fun onItemsReordered(fromIndex: Int, toIndex: Int) = intent {
-        val result =
+        (val groups = first, val tunnels = second) =
             moveDisplayedRows(
                 state.groups,
                 state.tunnelItems.map { it.config },
@@ -118,8 +118,8 @@ class TunnelsViewModel(
                 toIndex,
                 state.rows,
             ) ?: return@intent
-        val (groups, tunnels) = result
-        val statusById = state.tunnelItems.associate { it.config.id to it.status }
+        val statusById =
+            state.tunnelItems.associate { (val config, val status) -> config.id to status }
         reduce {
             state.copy(
                 groups = groups,
@@ -133,11 +133,9 @@ class TunnelsViewModel(
         val changedTunnels =
             state.tunnelItems
                 .map { it.config }
-                .filter { tunnel ->
-                    val existing = persisted[tunnel.id]
-                    existing == null ||
-                        existing.position != tunnel.position ||
-                        existing.groupId != tunnel.groupId
+                .filter { (val id, val position, val groupId) ->
+                    val existing = persisted[id]
+                    existing == null || existing.position != position || existing.groupId != groupId
                 }
         if (changedTunnels.isNotEmpty()) tunnelRepository.updateAll(changedTunnels)
         tunnelGroupRepository.saveAll(state.groups)
@@ -270,7 +268,7 @@ class TunnelsViewModel(
         )
 
     fun onExportIntent(intent: ExportIntent) = intent {
-        val (fileResult, bytes) =
+        val [fileResult, bytes] =
             when (intent) {
                 ExportIntent.Selected -> {
                     if (state.selectedTunnels.isEmpty()) {
@@ -323,7 +321,7 @@ class TunnelsViewModel(
         }
         try {
             if (file != null) {
-                file.write(bytes)
+                PermissionsHelper.writeOwnerOnly(file.file.toPath(), bytes)
                 postSideEffect(
                     AppSideEffect.Toast(
                         getString(Res.string.exported_to_template, file.name),
@@ -369,13 +367,11 @@ class TunnelsViewModel(
             }
             is DeleteIntent.Group -> {
                 val tunnels = state.tunnelItems.map { it.config }
-                val (groups, updated) = ungroupKeepingOrder(state.groups, tunnels, intent.group.id)
+                val [groups, updated] = ungroupKeepingOrder(state.groups, tunnels, intent.group.id)
                 val before = tunnels.associateBy { it.id }
-                val changedTunnels = updated.filter { tunnel ->
-                    val existing = before[tunnel.id]
-                    existing == null ||
-                        existing.position != tunnel.position ||
-                        existing.groupId != tunnel.groupId
+                val changedTunnels = updated.filter { (val id, val position, val groupId) ->
+                    val existing = before[id]
+                    existing == null || existing.position != position || existing.groupId != groupId
                 }
                 if (changedTunnels.isNotEmpty()) tunnelRepository.updateAll(changedTunnels)
                 tunnelGroupRepository.saveAll(groups)

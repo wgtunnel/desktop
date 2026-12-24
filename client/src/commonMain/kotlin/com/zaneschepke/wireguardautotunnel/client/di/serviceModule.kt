@@ -1,6 +1,8 @@
 package com.zaneschepke.wireguardautotunnel.client.di
 
 import co.touchlab.kermit.Logger
+import com.zaneschepke.wireguardautotunnel.client.data.AppDatabase
+import com.zaneschepke.wireguardautotunnel.client.data.backup.DatabaseBackup
 import com.zaneschepke.wireguardautotunnel.client.data.service.DefaultTunnelImportService
 import com.zaneschepke.wireguardautotunnel.client.data.service.UdsBackendService
 import com.zaneschepke.wireguardautotunnel.client.data.service.UdsDaemonService
@@ -10,6 +12,7 @@ import com.zaneschepke.wireguardautotunnel.client.orchestration.AutoTunnelCoordi
 import com.zaneschepke.wireguardautotunnel.client.orchestration.DnsSettingsCoordinator
 import com.zaneschepke.wireguardautotunnel.client.orchestration.KillSwitchSync
 import com.zaneschepke.wireguardautotunnel.client.orchestration.LogCoordinator
+import com.zaneschepke.wireguardautotunnel.client.orchestration.RestoreResync
 import com.zaneschepke.wireguardautotunnel.client.orchestration.TunnelBackendCoordinator
 import com.zaneschepke.wireguardautotunnel.client.orchestration.TunnelCoordinator
 import com.zaneschepke.wireguardautotunnel.client.service.BackendService
@@ -35,6 +38,7 @@ import io.ktor.http.*
 import io.ktor.http.content.*
 import io.ktor.serialization.kotlinx.*
 import io.ktor.serialization.kotlinx.json.*
+import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -201,4 +205,22 @@ fun serviceModule(appVersionLabel: String) = module {
     }
 
     single<TunnelImportService> { DefaultTunnelImportService(get(), get()) }
+    single {
+        RestoreResync(
+            dbFile = File(FilePathsHelper.getDatabaseDir(), AppDatabase.DB_FILE_NAME),
+            backendService = get(),
+            daemonService = get(),
+            tunnelService = get(),
+            lockdownRepository = get(),
+            tunnelRepository = get(),
+        )
+    }
+    single {
+        DatabaseBackup(
+            database = get(),
+            secretKey = get(),
+            dbFile = File(FilePathsHelper.getDatabaseDir(), AppDatabase.DB_FILE_NAME),
+            appVersion = appVersionLabel,
+        )
+    }
 }

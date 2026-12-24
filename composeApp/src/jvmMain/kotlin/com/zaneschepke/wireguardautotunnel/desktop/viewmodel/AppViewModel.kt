@@ -20,6 +20,7 @@ import com.zaneschepke.wireguardautotunnel.client.orchestration.AutoTunnelCoordi
 import com.zaneschepke.wireguardautotunnel.client.orchestration.DnsSettingsCoordinator
 import com.zaneschepke.wireguardautotunnel.client.orchestration.KillSwitchSync
 import com.zaneschepke.wireguardautotunnel.client.orchestration.LogCoordinator
+import com.zaneschepke.wireguardautotunnel.client.orchestration.RestoreResync
 import com.zaneschepke.wireguardautotunnel.client.service.BackendService
 import com.zaneschepke.wireguardautotunnel.client.service.DaemonService
 import com.zaneschepke.wireguardautotunnel.composeApp.BuildConfig
@@ -103,6 +104,7 @@ class AppViewModel(
     private val daemonRestarter: DaemonRestarter,
     private val lockdownRepository: LockdownSettingsRepository,
     private val killSwitchSync: KillSwitchSync,
+    private val restoreResync: RestoreResync,
     @Suppress("unused") private val autoTunnelCoordinator: AutoTunnelCoordinator,
     @Suppress("unused") private val logCoordinator: LogCoordinator,
     @Suppress("unused") private val dnsSettingsCoordinator: DnsSettingsCoordinator,
@@ -174,7 +176,11 @@ class AppViewModel(
                             postSideEffect(AppSideEffect.DismissToast(DAEMON_NOT_RUNNING_TOAST_ID))
                             // Older daemons reports the kill switch off until the restarter
                             // puts it back.
-                            if (!daemonRestarter.restarting.value) {
+                            if (restoreResync.pending) {
+                                restoreResync.run().onFailure {
+                                    log.w(it) { "Matching the daemon to the restore failed" }
+                                }
+                            } else if (!daemonRestarter.restarting.value) {
                                 killSwitchSync.syncFromDaemon().onFailure {
                                     log.w(it) { "Kill switch sync failed" }
                                 }

@@ -14,9 +14,10 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.MonitorHeart
 import androidx.compose.material.icons.outlined.PowerSettingsNew
 import androidx.compose.material.icons.outlined.RestartAlt
+import androidx.compose.material.icons.outlined.Save
+import androidx.compose.material.icons.outlined.SettingsBackupRestore
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.ViewHeadline
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -37,6 +38,9 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.advanc
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.advanced_desc
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.appearance
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.backend_mode
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.backup
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.backup_and_restore
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.backup_desc
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.dns_settings
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.general
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.kill_switch_desc
@@ -49,6 +53,8 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.monito
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.monitoring_and_recovery_desc
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.protect_on_startup
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.protect_on_startup_desc
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.restore
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.restore_desc
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.sdk
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.select
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.settings
@@ -68,11 +74,16 @@ import com.zaneschepke.wireguardautotunnel.desktop.ui.common.scroll.ScrollableCo
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.text.DescriptionText
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.tooltip.RequiresDaemonTooltip
 import com.zaneschepke.wireguardautotunnel.desktop.ui.navigation.Route
+import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.settings.backup.BackupDialog as BackupDialogContent
+import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.settings.backup.RestoreDialog
+import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.settings.backup.RestoreReadyDialog
 import com.zaneschepke.wireguardautotunnel.desktop.ui.sideeffects.AppSideEffect
 import com.zaneschepke.wireguardautotunnel.desktop.util.asDescription
 import com.zaneschepke.wireguardautotunnel.desktop.util.asIcon
 import com.zaneschepke.wireguardautotunnel.desktop.util.asTitleString
 import com.zaneschepke.wireguardautotunnel.desktop.util.desktopTunnelModes
+import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.BackupDialog
+import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.BackupViewModel
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.SettingsViewModel
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -80,12 +91,41 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(viewModel: SettingsViewModel = koinViewModel()) {
+fun SettingsScreen(
+    viewModel: SettingsViewModel = koinViewModel(),
+    backupViewModel: BackupViewModel = koinViewModel(),
+) {
     val navController = LocalNavController.current
     val toaster = LocalToaster.current
     val uiState by viewModel.collectAsState()
+    val backupState by backupViewModel.collectAsState()
+
+    backupViewModel.collectSideEffect { sideEffect ->
+        if (sideEffect is AppSideEffect.Toast) {
+            toaster.show(Toast(message = sideEffect.message, type = sideEffect.type))
+        }
+    }
+
+    when (val dialog = backupState.dialog) {
+        BackupDialog.None -> Unit
+        BackupDialog.Backup ->
+            BackupDialogContent(
+                busy = backupState.busy,
+                onConfirm = backupViewModel::backup,
+                onDismiss = backupViewModel::dismiss,
+            )
+        is BackupDialog.Restore ->
+            RestoreDialog(
+                encrypted = dialog.encrypted,
+                busy = backupState.busy,
+                wrongPassword = backupState.wrongPassword,
+                onConfirm = backupViewModel::restore,
+                onDismiss = backupViewModel::dismiss,
+            )
+        BackupDialog.RestoreReady ->
+            RestoreReadyDialog(onQuit = backupViewModel::quitToFinishRestore)
+    }
     var showModeMenu by rememberSaveable { mutableStateOf(false) }
 
     viewModel.collectSideEffect { sideEffect ->
@@ -245,7 +285,7 @@ fun SettingsScreen(viewModel: SettingsViewModel = koinViewModel()) {
                     },
                 )
             }
-            Column(modifier = Modifier.padding(bottom = 16.dp)) {
+            Column {
                 GroupLabel(
                     stringResource(Res.string.general),
                     modifier = Modifier.padding(horizontal = 16.dp),
@@ -277,6 +317,26 @@ fun SettingsScreen(viewModel: SettingsViewModel = koinViewModel()) {
                     title = stringResource(Res.string.startup),
                     description = { DescriptionText(stringResource(Res.string.startup_desc)) },
                     onClick = { navController.push(Route.Startup) },
+                )
+            }
+            Column(modifier = Modifier.padding(bottom = 16.dp)) {
+                GroupLabel(
+                    stringResource(Res.string.backup_and_restore),
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+                SurfaceRow(
+                    leading = { Icon(Icons.Outlined.Save, contentDescription = null) },
+                    title = stringResource(Res.string.backup),
+                    description = { DescriptionText(stringResource(Res.string.backup_desc)) },
+                    onClick = { backupViewModel.showBackup() },
+                )
+                SurfaceRow(
+                    leading = {
+                        Icon(Icons.Outlined.SettingsBackupRestore, contentDescription = null)
+                    },
+                    title = stringResource(Res.string.restore),
+                    description = { DescriptionText(stringResource(Res.string.restore_desc)) },
+                    onClick = { backupViewModel.pickRestoreFile() },
                 )
             }
         }

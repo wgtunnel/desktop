@@ -4,6 +4,7 @@ import com.zaneschepke.wireguardautotunnel.desktop.service.DaemonRestarter
 import com.zaneschepke.wireguardautotunnel.desktop.update.AppUpdater
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.AppViewModel
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.AutoTunnelViewModel
+import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.BackupViewModel
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.DnsViewModel
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.GlobalAmneziaViewModel
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.LoggerViewModel
@@ -31,6 +32,7 @@ val viewModelModule = module {
     viewModel { [id: Long] -> TunnelViewModel(get(), get(), get(), get(), get(), get(), id) }
     viewModelOf(::GlobalAmneziaViewModel)
     viewModelOf(::SettingsViewModel)
+    viewModelOf(::BackupViewModel)
     viewModelOf(::DnsViewModel)
     viewModelOf(::ProxyViewModel)
     viewModelOf(::MonitoringViewModel)

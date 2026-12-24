@@ -81,7 +81,8 @@ subprojects {
     // Signed dependency manifests (BouncyCastle, etc.) break GraalVM native-image
     // after they are merged into Nucleus's uber JAR. Pattern exclude() on zipTree
     // does not apply; a serializable Spec does.
-    tasks.withType<Jar>().configureEach {
+    // By the archive base type, Nucleus's uber JAR task is no longer a bundling.Jar
+    tasks.withType<AbstractArchiveTask>().configureEach {
         if (name.contains("UberJar", ignoreCase = true)) {
             exclude(GraalvmUberJarExcludeSpec())
             doLast(StripGraalvmUberJarAction())

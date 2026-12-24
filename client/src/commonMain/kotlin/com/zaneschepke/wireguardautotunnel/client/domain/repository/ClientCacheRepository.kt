@@ -11,6 +11,9 @@ interface ClientCacheRepository {
 
     suspend fun getLastStartedTunnelId(): Long?
 
+    /** After a restore the saved id can point at a different tunnel. */
+    suspend fun clearLastStartedTunnelId()
+
     suspend fun updateWindowBounds(bounds: WindowBounds)
 
     suspend fun getWindowBounds(): WindowBounds?

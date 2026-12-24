@@ -14,6 +14,7 @@ kotlin {
                 implementation(project(":keyring"))
                 api(project(":shared"))
                 implementation(libs.wgtunnel.backend)
+                api(libs.wgtunnel.backup)
                 implementation(libs.androidx.room3.runtime)
                 implementation(libs.androidx.sqlite.bundled)
 

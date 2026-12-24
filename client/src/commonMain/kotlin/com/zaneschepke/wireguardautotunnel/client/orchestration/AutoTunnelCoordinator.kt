@@ -92,6 +92,20 @@ class AutoTunnelCoordinator(
         }
     }
 
+    /**
+     * Turns auto-tunnel off in the daemon, keeping the saved setting, while a restore is staged.
+     */
+    suspend fun pause(): Result<Unit> =
+        daemonService.updateAutoTunnelConfig(AutoTunnelConfigDto(enabled = false)).onSuccess {
+            lastPushed = null
+        }
+
+    /** Pushes the saved plan again after [pause]. */
+    suspend fun resume(): Result<Unit> {
+        val plan = configToUpdate.value ?: return Result.success(Unit)
+        return daemonService.updateAutoTunnelConfig(plan).onSuccess { lastPushed = plan }
+    }
+
     private suspend fun buildConfig(
         settings: AutoTunnelSettings,
         tunnels: List<TunnelConfig>,

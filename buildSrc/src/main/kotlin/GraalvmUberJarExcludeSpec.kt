@@ -7,7 +7,7 @@ import org.gradle.api.Action
 import org.gradle.api.Task
 import org.gradle.api.file.FileTreeElement
 import org.gradle.api.specs.Spec
-import org.gradle.api.tasks.bundling.Jar
+import org.gradle.api.tasks.bundling.AbstractArchiveTask
 
 object GraalvmUberJarDrops {
     private val signatureExts = setOf("SF", "DSA", "RSA", "EC")
@@ -38,7 +38,7 @@ class GraalvmUberJarExcludeSpec : Spec<FileTreeElement>, Serializable {
 /** Nucleus copies the flattened zip with a child spec that ignores Copy `exclude()`. */
 class StripGraalvmUberJarAction : Action<Task>, Serializable {
     override fun execute(task: Task) {
-        val archive = (task as Jar).archiveFile.get().asFile
+        val archive = (task as AbstractArchiveTask).archiveFile.get().asFile
         if (!archive.isFile) return
         val tmp = File(archive.parentFile, "${archive.name}.stripped")
         ZipInputStream(archive.inputStream().buffered()).use { input ->
@@ -56,9 +56,5 @@ class StripGraalvmUberJarAction : Action<Task>, Serializable {
         }
         tmp.copyTo(archive, overwrite = true)
         tmp.delete()
-    }
-
-    companion object {
-        private const val serialVersionUID: Long = 1L
     }
 }

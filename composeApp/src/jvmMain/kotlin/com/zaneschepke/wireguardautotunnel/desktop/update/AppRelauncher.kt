@@ -14,6 +14,12 @@ import kotlin.system.exitProcess
 object AppRelauncher {
     private val log = Logger.withTag("AppRelauncher")
 
+    /** False when running from Gradle or a bare JVM, where there is no app to start again. */
+    fun canRelaunch(): Boolean = runCatching {
+        !currentExecutable().nameWithoutExtension.equals("java", ignoreCase = true)
+    }
+        .getOrDefault(false)
+
     fun relaunch() {
         val command =
             runCatching { launchCommand() }

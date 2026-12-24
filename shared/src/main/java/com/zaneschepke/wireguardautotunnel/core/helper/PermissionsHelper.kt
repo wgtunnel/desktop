@@ -285,6 +285,36 @@ object PermissionsHelper {
         }
     }
 
+    /**
+     * Creates the GUI data directory and restricts it to the calling account. Skipped on Windows,
+     * where AppData is already per user and the IPC key in this folder must stay readable by the
+     * daemon.
+     */
+    fun secureClientDataDirectory(): File =
+        FilePathsHelper.getDatabaseDir().apply {
+            mkdirs()
+            if (!isWindows) setOwnerOnly(toPath())
+        }
+
+    /**
+     * Writes a file only this user can read on Linux and macOS, as exports and backups can hold
+     * private keys. Created owner-only so the content is never readable by others.
+     */
+    suspend fun writeOwnerOnly(path: Path, bytes: ByteArray) =
+        withContext(Dispatchers.IO) {
+            if (!isWindows) {
+                val ownerOnly = PosixFilePermissions.fromString(OWNER_ONLY_PRIVATE_FILE)
+                if (Files.exists(path)) {
+                    // Can fail on someone else's file or a FAT drive, the write still works
+                    runCatching { Files.setPosixFilePermissions(path, ownerOnly) }
+                        .onFailure { log.w(it) { "Could not restrict permissions of $path" } }
+                } else {
+                    Files.createFile(path, PosixFilePermissions.asFileAttribute(ownerOnly))
+                }
+            }
+            Files.write(path, bytes)
+        }
+
     /** Restricts [path] to the calling account. GUI only. */
     fun setOwnerOnly(path: Path) {
         try {

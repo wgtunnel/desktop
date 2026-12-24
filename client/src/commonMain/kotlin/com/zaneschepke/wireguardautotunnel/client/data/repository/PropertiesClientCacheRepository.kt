@@ -12,7 +12,7 @@ import java.util.Properties
 private val log = Logger.withTag("ClientCache")
 
 class PropertiesClientCacheRepository(
-    private val baseCacheDir: Path = FilePathsHelper.getClientCacheDir().toPath(),
+    baseCacheDir: Path = FilePathsHelper.getClientCacheDir().toPath(),
 ) : ClientCacheRepository {
 
     private val lock = Any()
@@ -37,6 +37,12 @@ class PropertiesClientCacheRepository(
 
     override suspend fun getLastStartedTunnelId(): Long? =
         synchronized(lock) { props.getProperty(KEY_LAST_STARTED_TUNNEL_ID)?.toLongOrNull() }
+
+    override suspend fun clearLastStartedTunnelId() {
+        synchronized(lock) {
+            if (props.remove(KEY_LAST_STARTED_TUNNEL_ID) != null) persistLocked()
+        }
+    }
 
     override suspend fun updateWindowBounds(bounds: WindowBounds) {
         synchronized(lock) {
