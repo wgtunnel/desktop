@@ -109,7 +109,6 @@
     <string name="start">启动</string>
     <string name="auto_tunnel_running">自动隧道运行中</string>
     <string name="auto_tunnel_not_running">自动隧道未运行</string>
-    <string name="tunnel_monitoring">隧道监控</string>
     <string name="proxy">代理</string>
     <string name="backend_mode">应用模式</string>
     <string name="selected">选中的</string>
@@ -168,7 +167,6 @@ Wi-Fi</string>
     <string name="already_donated_description">禁用未来捐赠提示</string>
     <string name="mode">模式</string>
     <string name="network">网络</string>
-    <string name="view_configuration">查看配置</string>
     <string name="view_live_tunnel">查看实时隧道</string>
     <string name="ipv6_settings">IPv6配置</string>
     <string name="automation">自动化</string>
@@ -193,9 +191,6 @@ Wi-Fi</string>
     <string name="restore_auto_tunnel_at_login_desc">重新启用登录时自动隧道, 以决定何时开始</string>
     <string name="restore_auto_tunnel_at_login_locked_reason">首先在登录时关闭恢复隧道功能，这样自动隧道功能才会决定启动哪些进程</string>
     <string name="local_logging_desc">支持实时查看的本地日志存储</string>
-    <string name="tunnel_globals">全局隧道</string>
-    <string name="tunnel_globals_desc">针对所有隧道的全局配置覆盖</string>
-    <string name="tunnel_configuration">隧道配置</string>
     <string name="tunnel_recovery">隧道恢复</string>
     <string name="seamless_recovery">无缝隧道恢复</string>
     <string name="seamless_recovery_desc">从DDNS变化、网络开关和NAT问题恢复时保持保护</string>
@@ -344,7 +339,6 @@ Wi-Fi</string>
     <string name="wildcard_desc">为使用正则的网络启用高级匹配功能</string>
     <string name="wildcard_wifi_desc">支持使用 *、? 和 ! 进行黑名单设置</string>
     <string name="wildcard_bssid_desc">支持使用 * 和 ! 进行黑名单设置</string>
-    <string name="amnezia_configuration">Amnezia 配置</string>
     <string name="okay">好的</string>
     <string name="add_group">添加群组</string>
     <string name="group_name">群组名称</string>
