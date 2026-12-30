@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.CallMerge
+import androidx.compose.material.icons.automirrored.outlined.CallSplit
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Dns
@@ -36,6 +37,7 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.primar
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.restore_ipv6
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.restore_ipv6_desc
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.set_primary_tunnel
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.split_tunneling
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_fallback
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.view_live_tunnel
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.LocalNavController
@@ -50,6 +52,7 @@ import com.zaneschepke.wireguardautotunnel.desktop.ui.common.text.DescriptionTex
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.toast.showToast
 import com.zaneschepke.wireguardautotunnel.desktop.ui.navigation.Route
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.picker.TunnelPickerKind
+import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.appsplit.appSplitSummary
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.components.EditableTunnelTitle
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.failover.fallbackInactiveReason
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.failover.unreachableSummary
@@ -73,8 +76,17 @@ fun TunnelSettingsScreen(viewModel: TunnelViewModel) {
     }
 
     if (!uiState.isLoaded) return
-    val tunnel = uiState.currentConfig
-    val selectedEntry = uiState.userTunnels.firstOrNull { it.id == tunnel.entryTunnelId }
+    (
+        val id,
+        val name,
+        val isPrimaryTunnel,
+        val ipv6Enabled = preferIpv6,
+        val ipv6RestoreEnabled,
+        val isDdnsTunnel,
+        val entryTunnelId,
+        val appSplit) =
+        uiState.currentConfig
+    val selectedEntry = uiState.userTunnels.firstOrNull { it.id == entryTunnelId }
     val entryLabel = selectedEntry?.name ?: stringResource(Res.string.entry_tunnel_none)
 
     val requestApply =
@@ -86,7 +98,7 @@ fun TunnelSettingsScreen(viewModel: TunnelViewModel) {
     NestedSettingsScaffold(
         showSave = uiState.isDirty,
         onSave = requestApply,
-        titleContent = { EditableTunnelTitle(tunnel.name, viewModel::rename) },
+        titleContent = { EditableTunnelTitle(name, viewModel::rename) },
     ) { padding ->
         ScrollableColumn(
             horizontalAlignment = Alignment.Start,
@@ -101,13 +113,13 @@ fun TunnelSettingsScreen(viewModel: TunnelViewModel) {
                 SurfaceRow(
                     leading = { Icon(Icons.Outlined.Description, contentDescription = null) },
                     title = stringResource(Res.string.edit_configuration),
-                    onClick = { navController.push(Route.Config(tunnel.id)) },
+                    onClick = { navController.push(Route.Config(id)) },
                 )
                 if (uiState.activeConfig != null) {
                     SurfaceRow(
                         leading = { Icon(Icons.Outlined.Bolt, contentDescription = null) },
                         title = stringResource(Res.string.view_live_tunnel),
-                        onClick = { navController.push(Route.LiveConfig(tunnel.id)) },
+                        onClick = { navController.push(Route.LiveConfig(id)) },
                     )
                 }
             }
@@ -124,11 +136,29 @@ fun TunnelSettingsScreen(viewModel: TunnelViewModel) {
                     },
                     trailing = {
                         ThemedSwitch(
-                            checked = tunnel.isPrimaryTunnel,
+                            checked = isPrimaryTunnel,
                             onClick = { viewModel.togglePrimaryTunnel() },
                         )
                     },
                     onClick = { viewModel.togglePrimaryTunnel() },
+                )
+            }
+            Column {
+                GroupLabel(
+                    stringResource(Res.string.split_tunneling),
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+                SurfaceRow(
+                    leading = {
+                        Icon(Icons.AutoMirrored.Outlined.CallSplit, contentDescription = null)
+                    },
+                    title = stringResource(Res.string.split_tunneling),
+                    description = {
+                        DescriptionText(
+                            appSplitSummary(appSplit, uiState.isGlobalSplitEnabled),
+                        )
+                    },
+                    onClick = { navController.push(Route.AppSplit(id)) },
                 )
             }
             Column {
@@ -143,7 +173,7 @@ fun TunnelSettingsScreen(viewModel: TunnelViewModel) {
                     title = stringResource(Res.string.entry_tunnel),
                     description = { DescriptionText(entryLabel) },
                     onClick = {
-                        navController.push(Route.TunnelPicker(TunnelPickerKind.ENTRY, tunnel.id))
+                        navController.push(Route.TunnelPicker(TunnelPickerKind.ENTRY, id))
                     },
                 )
             }
@@ -157,14 +187,13 @@ fun TunnelSettingsScreen(viewModel: TunnelViewModel) {
                     title = stringResource(Res.string.prefer_ipv6),
                     trailing = {
                         ThemedSwitch(
-                            checked = tunnel.preferIpv6,
+                            checked = ipv6Enabled,
                             onClick = { viewModel.onIpv6Preferred(it) },
                         )
                     },
                     description = { DescriptionText(stringResource(Res.string.prefer_ipv6_desc)) },
-                    onClick = { viewModel.onIpv6Preferred(!tunnel.preferIpv6) },
+                    onClick = { viewModel.onIpv6Preferred(!ipv6Enabled) },
                 )
-                val ipv6Enabled = tunnel.preferIpv6
                 SurfaceRow(
                     leading = { Icon(Icons.Outlined.Restore, contentDescription = null) },
                     title = stringResource(Res.string.restore_ipv6),
@@ -172,12 +201,12 @@ fun TunnelSettingsScreen(viewModel: TunnelViewModel) {
                     description = { DescriptionText(stringResource(Res.string.restore_ipv6_desc)) },
                     trailing = {
                         ThemedSwitch(
-                            checked = tunnel.ipv6RestoreEnabled,
+                            checked = ipv6RestoreEnabled,
                             onClick = { viewModel.onIpv6Restore(it) },
                             enabled = ipv6Enabled,
                         )
                     },
-                    onClick = { viewModel.onIpv6Restore(!tunnel.ipv6RestoreEnabled) },
+                    onClick = { viewModel.onIpv6Restore(!ipv6RestoreEnabled) },
                 )
             }
             Column {
@@ -193,11 +222,11 @@ fun TunnelSettingsScreen(viewModel: TunnelViewModel) {
                     },
                     trailing = {
                         ThemedSwitch(
-                            checked = tunnel.isDdnsTunnel,
+                            checked = isDdnsTunnel,
                             onClick = { viewModel.onDdnsTunnel(it) },
                         )
                     },
-                    onClick = { viewModel.onDdnsTunnel(!tunnel.isDdnsTunnel) },
+                    onClick = { viewModel.onDdnsTunnel(!isDdnsTunnel) },
                 )
                 SurfaceRow(
                     leading = {
@@ -206,7 +235,7 @@ fun TunnelSettingsScreen(viewModel: TunnelViewModel) {
                     title = stringResource(Res.string.tunnel_fallback),
                     description = { DescriptionText(unreachableSummary(uiState)) },
                     inactiveReason = uiState.fallbackInactiveReason()?.let { stringResource(it) },
-                    onClick = { navController.push(Route.Failover(tunnel.id)) },
+                    onClick = { navController.push(Route.Failover(id)) },
                 )
             }
         }

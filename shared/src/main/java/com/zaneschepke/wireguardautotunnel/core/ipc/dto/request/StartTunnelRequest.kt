@@ -1,5 +1,6 @@
 package com.zaneschepke.wireguardautotunnel.core.ipc.dto.request
 
+import com.zaneschepke.wireguardautotunnel.core.ipc.dto.AppSplitDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.EntryHopDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.ProxyConfigDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.TunnelDnsConfigDto
@@ -24,4 +25,6 @@ data class StartTunnelRequest(
     val bootstrapDns: BootstrapDnsModeRequest? = null,
     // Applies to this and later starts. Null is the system default.
     val packetTtl: Int? = null,
+    // Per-app split tunneling. Null tunnels every app.
+    val appSplit: AppSplitDto? = null,
 )

@@ -64,7 +64,6 @@ internal fun accentColorScheme(
             it.copy(primary = primary, onPrimary = contentColorFor(primary))
         }
 
-
 private fun ColorScheme.withDarkBackground(shade: DarkBackground): ColorScheme {
     // The default dark keeps its lighter surface for rows
     val surface = if (shade == DarkBackground.DEFAULT) Shark else shade.color

@@ -4,7 +4,9 @@ import com.zaneschepke.wireguardautotunnel.core.crypto.Crypto
 import com.zaneschepke.wireguardautotunnel.core.helper.PermissionsHelper
 import com.zaneschepke.wireguardautotunnel.core.profile.AppVariant
 import java.io.File
+import java.nio.file.FileAlreadyExistsException
 import java.nio.file.Files
+import java.nio.file.Path
 import java.nio.file.Paths
 
 object IPC {
@@ -23,49 +25,79 @@ object IPC {
         get() = osName.contains("mac")
 
     // should be called by client ONLY
-    fun getIPCSecret(): String {
-        val ipcFile = ipcKeyFile()
-        if (!ipcFile.parentFile.exists()) ipcFile.parentFile.mkdirs()
+    fun getIPCSecret(): String =
+        synchronized(keyLock) {
+            val ipcFile = ipcKeyFile()
+            if (!ipcFile.exists()) return createKey(ipcFile)
 
-        if (!ipcFile.exists()) return createKey(ipcFile)
-
-        // 2.2.0 could leave a Windows key the daemon rejects: unreadable to this user (made
-        // elevated, so locked to Administrators) or with inherited permissions others can read.
-        // The daemon re-reads the secret on every request, so replace it (a new value, since the
-        // old one may have been exposed).
-        if (isWindows && keyNeedsReplacing(ipcFile) && ipcFile.delete()) {
-            return createKey(ipcFile)
+            // 2.2.0 could leave a Windows key the daemon rejects: unreadable to this user (made
+            // elevated, so locked to Administrators) or with inherited permissions others can
+            // read. The daemon re-reads the secret on every request, so replace it (a new value,
+            // since the old one may have been exposed).
+            if (isWindows && keyNeedsReplacing(ipcFile) && ipcFile.delete()) {
+                return createKey(ipcFile)
+            }
+            ipcFile.readText()
         }
-        return ipcFile.readText()
-    }
+
+    // A new key was checked before it took its name, by this process or by another of the app's
+    // that made it first.
+    private fun createKey(ipcFile: File): String =
+        readOrCreateKey(ipcFile).also { permissionsVerified = true }
 
     @Volatile private var permissionsVerified = false
 
     private fun keyNeedsReplacing(ipcFile: File): Boolean {
         if (!Files.isReadable(ipcFile.toPath())) return true
-        // Spawns icacls, so check once per process (this runs on every request).
+        // Checked once per process, as this runs on every request.
         if (permissionsVerified) return false
         permissionsVerified = PermissionsHelper.isOwnerOnly(ipcFile.toPath())
         return !permissionsVerified
     }
 
-    private fun createKey(ipcFile: File): String {
-        val secret = Crypto.generateRandomBase64(32)
-        ipcFile.writeText(secret)
-        PermissionsHelper.setOwnerOnly(ipcFile.toPath())
-        return secret
-    }
+    // Gives up after this many keys that couldn't be made private, rather than retrying on every
+    // request as the cause won't go away on its own.
+    private const val MAX_FAILED_KEYS = 3
+    @Volatile internal var failedKeys = 0
+
+    private val keyLock = Any()
+
+    internal fun readOrCreateKey(
+        file: File,
+        protect: (Path) -> Boolean = PermissionsHelper::makeKeyPrivate,
+    ): String =
+        synchronized(keyLock) {
+            if (file.exists()) return file.readText()
+            val dir = file.absoluteFile.parentFile.apply { mkdirs() }.toPath()
+            check(failedKeys < MAX_FAILED_KEYS) { notPrivateMessage(dir) }
+            // Private before it is visible under the key's name.
+            val tmp = Files.createTempFile(dir, "$KEY_FILE.", ".tmp")
+            try {
+                // Protected while still empty: on Windows a new file takes the folder's ACL. A key
+                // that isn't private is never published, as the daemon would reject it.
+                if (!protect(tmp)) {
+                    failedKeys++
+                    error(notPrivateMessage(dir))
+                }
+                Files.writeString(tmp, Crypto.generateRandomBase64(32))
+                try {
+                    Files.move(tmp, file.toPath())
+                } catch (_: FileAlreadyExistsException) {}
+            } finally {
+                Files.deleteIfExists(tmp)
+            }
+            file.readText()
+        }
+
+    private fun notPrivateMessage(dir: Path) =
+        "The IPC key can't be made private in $dir, so the daemon would reject it. Remove " +
+            "any access for Users, Everyone or Authenticated Users from that folder, then " +
+            "restart the app."
 
     // should be called by client ONLY
     fun getIpcKeyPath(): String {
         val keyFile = ipcKeyFile()
-        if (!keyFile.parentFile.exists()) keyFile.parentFile.mkdirs()
-
-        if (!keyFile.exists()) {
-            val secret = Crypto.generateRandomBase64(32)
-            keyFile.writeText(secret)
-            PermissionsHelper.setOwnerOnly(keyFile.toPath())
-        }
+        if (!keyFile.exists()) createKey(keyFile)
         return keyFile.canonicalPath
     }
 

@@ -156,6 +156,9 @@ fun StartTunnelRequest.toBackendMode(config: Config): CoreBackendMode {
     }
 }
 
+/** The status fingerprint of a tunnel whose app rules failed to apply. */
+const val UNAPPLIED_APP_SPLIT = "unapplied"
+
 fun ActiveTunnel.toDto(id: Int): TunnelStatus {
     val name = tunnel?.name ?: "tunnel-$id"
     val activeProxyConfig = (mode as? CoreBackendMode.Proxy)?.proxyConfig?.toDto()
@@ -169,6 +172,9 @@ fun ActiveTunnel.toDto(id: Int): TunnelStatus {
         activeProxyConfig = activeProxyConfig?.withoutSecrets(),
         recoveryAttempts = recoveryAttempts,
         uptime = uptime,
+        // Rules that failed to apply match nothing the client wants, so it sends them again
+        appSplitFingerprint =
+            if (appSplitFailed) UNAPPLIED_APP_SPLIT else tunnel?.appSplit?.toDto()?.fingerprint(),
     )
 }
 

@@ -4,7 +4,11 @@ import co.touchlab.kermit.Logger
 import com.wgtunnel.backend.Backend
 import com.wgtunnel.backend.event.TunnelEvent
 import com.wgtunnel.backend.exception.BackendException
+import com.wgtunnel.backend.split.DesktopAppSplit
+import com.wgtunnel.backend.state.BackendStatus as CoreBackendStatus
+import com.wgtunnel.backend.system.DesktopFirewall
 import com.zaneschepke.wireguardautotunnel.core.ipc.Routes
+import com.zaneschepke.wireguardautotunnel.core.ipc.dto.BackendStatus
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.request.BootstrapDnsModeRequest
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.request.KillSwitchRequest
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.request.LocalNetworksRequest
@@ -18,13 +22,25 @@ import io.ktor.server.routing.*
 import io.ktor.server.websocket.*
 import io.ktor.utils.io.CancellationException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.update
 
 private val log = Logger.withTag("BackendRoutes")
+
+/**
+ * The kill switch as the firewall enforces it, the one source of truth for both status routes. The
+ * backend's own flag changes before the firewall does and can be left behind by a failed request.
+ * Bumped after each kill switch request, so the stream reads the firewall again once it settled.
+ */
+private val killSwitchRequests = MutableStateFlow(0L)
+
+private fun CoreBackendStatus.toDtoFromFirewall(): BackendStatus =
+    toDto().copy(killSwitchEnabled = DesktopFirewall.killSwitchEnabled())
 
 fun Route.backendRoutes(
     backend: Backend,
@@ -50,6 +66,8 @@ fun Route.backendRoutes(
             }
     }
 
+    get(Routes.BACKEND_APP_SPLIT_SUPPORT) { call.respond(DesktopAppSplit.support().toDto()) }
+
     put(Routes.BACKEND_KILL_SWITCH) {
         val request = call.receive<KillSwitchRequest>()
         log.i { "Setting kill switch enabled=${request.enabled}" }
@@ -67,6 +85,7 @@ fun Route.backendRoutes(
                 backend.disableKillSwitch()
             }
 
+        killSwitchRequests.update { it + 1 }
         result
             .onSuccess {
                 cacheRepository.updateKillSwitchEnabled(request.enabled)
@@ -100,15 +119,13 @@ fun Route.backendRoutes(
     }
 
     get(Routes.BACKEND_STATUS) {
-        val status = backend.status.first()
-        call.respond(HttpStatusCode.OK, status.toDto())
+        call.respond(HttpStatusCode.OK, backend.status.first().toDtoFromFirewall())
     }
 
     webSocket(Routes.BACKEND_STATUS_WS) {
         log.i { "Client connected to backend status stream" }
         try {
-            backend.status
-                .map { it.toDto() }
+            combine(backend.status, killSwitchRequests) { status, _ -> status.toDtoFromFirewall() }
                 .distinctUntilChanged()
                 .collect { dto -> sendSerialized(dto) }
         } catch (e: Exception) {

@@ -2,6 +2,7 @@ package com.zaneschepke.wireguardautotunnel.daemon.data
 
 import co.touchlab.kermit.Logger
 import com.wgtunnel.backend.system.SystemSecret
+import com.wgtunnel.backend.system.WindowsSecurity
 import com.zaneschepke.wireguardautotunnel.core.helper.FilePathsHelper
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.AutoTunnelConfigDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.request.StartTunnelRequest
@@ -12,7 +13,6 @@ import java.nio.file.Path
 import java.nio.file.Paths
 import java.nio.file.StandardCopyOption
 import java.nio.file.attribute.PosixFilePermissions
-import java.util.concurrent.TimeUnit
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -56,6 +56,9 @@ class DaemonSessionStore(private val json: Json, private val path: Path = defaul
     }
 
     fun removeTunnel(id: Int) = update { it.copy(tunnels = it.tunnels - id) }
+
+    /** The request [id] is running with, or null when it isn't running. */
+    fun tunnel(id: Int): StartTunnelRequest? = synchronized(lock) { session.tunnels[id] }
 
     /** Keeps only [ids], the tunnels actually running when the daemon stops. */
     fun retainTunnels(ids: Set<Int>) = update {
@@ -119,23 +122,9 @@ class DaemonSessionStore(private val json: Json, private val path: Path = defaul
         return owner == "root" && perms == OWNER_ONLY
     }
 
+    // Only SYSTEM and Administrators, not inheriting the folder's entries.
     private fun restrictWindows(file: Path) {
-        val process =
-            ProcessBuilder(
-                    "icacls",
-                    file.toString(),
-                    "/inheritance:r",
-                    "/grant:r",
-                    "*S-1-5-18:F",
-                    "/grant:r",
-                    "*S-1-5-32-544:F",
-                )
-                .redirectErrorStream(true)
-                .start()
-        process.inputStream.readAllBytes()
-        check(process.waitFor(10, TimeUnit.SECONDS) && process.exitValue() == 0) {
-            "icacls could not restrict $file"
-        }
+        WindowsSecurity.setDacl(file.toString(), "D:(A;;FA;;;SY)(A;;FA;;;BA)", replace = true)
     }
 
     companion object {

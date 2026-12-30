@@ -8,6 +8,7 @@ import com.zaneschepke.wireguardautotunnel.client.data.service.UdsBackendService
 import com.zaneschepke.wireguardautotunnel.client.data.service.UdsDaemonService
 import com.zaneschepke.wireguardautotunnel.client.data.service.UdsTunnelService
 import com.zaneschepke.wireguardautotunnel.client.domain.error.ClientException
+import com.zaneschepke.wireguardautotunnel.client.orchestration.AppSplitSync
 import com.zaneschepke.wireguardautotunnel.client.orchestration.AutoTunnelCoordinator
 import com.zaneschepke.wireguardautotunnel.client.orchestration.DnsSettingsCoordinator
 import com.zaneschepke.wireguardautotunnel.client.orchestration.KillSwitchSync
@@ -172,12 +173,20 @@ fun serviceModule(appVersionLabel: String) = module {
     }
     single { KillSwitchSync(backendService = get(), lockdownRepository = get()) }
     single {
+        AppSplitSync(
+            backendService = get(),
+            tunnelRepository = get(),
+            settingsRepository = get(),
+            tunnelService = get(),
+            scope = get(),
+        )
+    }
+    single {
         TunnelBackendCoordinator(
             tunnelCoordinator = get(),
             backendService = get(),
             settingsRepository = get(),
             lockdownRepository = get(),
-            tunnelRepository = get(),
         )
     }
     single {

@@ -1,6 +1,7 @@
 package com.zaneschepke.wireguardautotunnel.core.helper
 
 import co.touchlab.kermit.Logger
+import com.wgtunnel.backend.system.WindowsSecurity
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
@@ -82,66 +83,17 @@ object SystemHomeDirectory {
 
     /**
      * Every registered profile (SID to directory), or null if unreadable. Not looked up by file
-     * owner, which is a group (with no profile) for files made by an elevated process.
+     * owner, which is a group (with no profile) for files made by an elevated process. Read through
+     * the native backend, so non-ASCII paths come back intact.
      */
     fun windowsProfiles(): Map<String, Path>? {
-        val queries =
-            listOf(
-                // chcp 65001: reg's default OEM output garbles non-ASCII names ("Ł" becomes "L").
-                // /s: cmd strips only the outer quotes.
-                arrayOf(
-                    "cmd",
-                    "/d",
-                    "/s",
-                    "/c",
-                    "\"chcp 65001 >nul & reg query \"$WINDOWS_PROFILE_LIST_KEY\" /s /v ProfileImagePath\"",
-                ),
-                // Fallback if cmd is unavailable (fine for ASCII paths).
-                arrayOf("reg", "query", WINDOWS_PROFILE_LIST_KEY, "/s", "/v", "ProfileImagePath"),
-            )
-        for (query in queries) {
-            val output = runCommand(*query) ?: continue
-            val profiles =
-                parseWindowsProfileList(output) { name ->
-                    System.getenv()
-                        .entries
-                        .firstOrNull { it.key.equals(name, ignoreCase = true) }
-                        ?.value
-                }
-            if (profiles.isNotEmpty()) return profiles
-        }
-        return null
+        val profiles =
+            WindowsSecurity.profiles()
+                ?.filterKeys { PROFILE_SID_KEY.matches(it) } // "<sid>.bak" keys are broken profiles
+                ?.mapNotNull { [sid, path] -> runCatching { sid to Paths.get(path) }.getOrNull() }
+                ?.toMap()
+        return profiles?.takeIf { it.isNotEmpty() }
     }
-
-    private const val WINDOWS_PROFILE_LIST_KEY =
-        "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\ProfileList"
 
     private val PROFILE_SID_KEY = Regex("^S-1-\\d+(?:-\\d+)+$")
-    private val PROFILE_IMAGE_PATH = Regex("^ProfileImagePath\\s+REG_(?:EXPAND_)?SZ\\s+(.+)$")
-    private val ENV_VAR = Regex("%([^%]+)%")
-
-    /**
-     * Parses `reg query <ProfileList> /s /v ProfileImagePath`. [env] expands `%NAME%`, which reg
-     * prints unexpanded for REG_EXPAND_SZ.
-     */
-    internal fun parseWindowsProfileList(
-        output: String,
-        env: (String) -> String?,
-    ): Map<String, Path> {
-        val profiles = mutableMapOf<String, Path>()
-        var currentSid: String? = null
-        for (raw in output.lines()) {
-            val line = raw.trim()
-            if (line.startsWith("HKEY_", ignoreCase = true)) {
-                // "<sid>.bak" keys are broken profiles.
-                currentSid = line.substringAfterLast('\\').takeIf { PROFILE_SID_KEY.matches(it) }
-                continue
-            }
-            val sid = currentSid ?: continue
-            val rawPath = PROFILE_IMAGE_PATH.find(line)?.groupValues?.get(1)?.trim() ?: continue
-            val expanded = ENV_VAR.replace(rawPath) { env(it.groupValues[1]) ?: it.value }
-            runCatching { Paths.get(expanded) }.getOrNull()?.let { profiles[sid] = it }
-        }
-        return profiles
-    }
 }

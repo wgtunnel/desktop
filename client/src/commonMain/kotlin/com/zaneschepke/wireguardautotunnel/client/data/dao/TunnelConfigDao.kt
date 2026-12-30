@@ -7,6 +7,7 @@ import androidx.room3.Query
 import androidx.room3.Update
 import androidx.room3.Upsert
 import com.zaneschepke.wireguardautotunnel.client.data.entity.TunnelConfig
+import com.zaneschepke.wireguardautotunnel.client.domain.model.AppIdentity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -49,6 +50,9 @@ interface TunnelConfigDao {
 
     @Query("SELECT * FROM tunnel_config WHERE name = :globalName LIMIT 1")
     fun getGlobalTunnelFlow(globalName: String): Flow<TunnelConfig?>
+
+    @Query("UPDATE tunnel_config SET app_split_mode = :mode, app_split_apps = :apps WHERE id = :id")
+    suspend fun updateAppSplit(id: Long, mode: Int, apps: List<AppIdentity>)
 
     @Query("UPDATE tunnel_config SET is_ddns_tunnel = :value WHERE id = :id")
     suspend fun setDdnsTunnel(id: Long, value: Boolean)

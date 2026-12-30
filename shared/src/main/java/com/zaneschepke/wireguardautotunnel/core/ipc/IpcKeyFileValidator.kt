@@ -74,8 +74,8 @@ object IpcKeyFileValidator {
             return Result.Rejected("Key file does not exist: $keyPath")
         }
 
-        // The Windows checks spawn icacls and reg, about 100ms per request.
-        // So we reuse while the file, its owner and its ACL are unchanged.
+        // The Windows checks read the ACL, the owner and the profile list. Reused while the file,
+        // its owner and its ACL are unchanged.
         val identity = if (isWindows) windowsFileIdentity(keyPath) else null
         val cached = identity?.let { verified[keyPath.toString()] }
         val reuse =
@@ -84,7 +84,7 @@ object IpcKeyFileValidator {
                 System.currentTimeMillis() - cached.atMillis < VERDICT_TTL_MS
         if (!reuse) {
             if (!PermissionsHelper.isOwnerOnly(keyPath)) {
-                return Result.Rejected("Key file permissions are not 0600: $keyPath")
+                return Result.Rejected("Key file isn't private to its owner: $keyPath")
             }
             val ownershipFailure =
                 if (isWindows) validateWindowsOwnership(keyPath)
@@ -173,7 +173,7 @@ object IpcKeyFileValidator {
         val profiles =
             SystemHomeDirectory.windowsProfiles()
                 ?: return Result.Rejected(
-                    "Could not read the registered Windows user profiles (reg query ProfileList failed)",
+                    "Could not read the registered Windows user profiles (ProfileList unreadable)",
                 )
 
         val profileSid =
@@ -204,7 +204,7 @@ object IpcKeyFileValidator {
      */
     internal fun matchProfileSid(keyPath: Path, profiles: Map<String, Path>): String? =
         profiles.entries
-            .firstOrNull { (_, profileDir) ->
+            .firstOrNull { [_, profileDir] ->
                 listOf("Roaming", "Local").any { appData ->
                     val expected =
                         expectedKeyPathUnder(profileDir.resolve("AppData").resolve(appData))

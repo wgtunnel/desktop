@@ -44,7 +44,7 @@ class SettingsViewModel(
                 combine(settingsStore.flow, tunnelRepository.globalTunnelFlow) { settings, global ->
                         settings to global
                     }
-                    .collect { (settings, global) ->
+                    .collect { [settings, global] ->
                         reduce {
                             state.copy(
                                 isLoaded = true,
@@ -93,6 +93,10 @@ class SettingsViewModel(
 
     fun onGlobalAmnezia(enabled: Boolean) = intent {
         settingsRepository.updateGlobalAmneziaEnabled(enabled)
+    }
+
+    fun onGlobalSplitTunnel(enabled: Boolean) = intent {
+        settingsRepository.updateGlobalSplitTunnelEnabled(enabled)
     }
 
     fun onSeamlessRecovery(enabled: Boolean) = intent {

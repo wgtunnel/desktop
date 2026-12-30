@@ -17,6 +17,7 @@ data class TunnelUiState(
     val isFallbackEnabled: Boolean = true,
     val isSeamlessRecoveryEnabled: Boolean = true,
     val killSwitchEnabled: Boolean = false,
+    val isGlobalSplitEnabled: Boolean = false,
 ) {
     val isRunning: Boolean
         get() = activeConfig != null

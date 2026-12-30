@@ -1,5 +1,6 @@
 package com.zaneschepke.wireguardautotunnel.client.domain.repository
 
+import com.zaneschepke.wireguardautotunnel.client.domain.model.AppSplitRules
 import com.zaneschepke.wireguardautotunnel.client.domain.model.TunnelConfig
 import kotlinx.coroutines.flow.Flow
 
@@ -37,6 +38,8 @@ interface TunnelRepository {
     suspend fun updateEthernetTunnel(tunnel: TunnelConfig?)
 
     suspend fun setDdnsTunnel(id: Long, enabled: Boolean)
+
+    suspend fun updateAppSplit(id: Long, rules: AppSplitRules)
 
     suspend fun ensureGlobalConfigExists()
 }

@@ -13,13 +13,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +36,7 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.no_tun
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.search
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.selected
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.button.SurfaceRow
+import com.zaneschepke.wireguardautotunnel.desktop.ui.common.icon.SelectedIcon
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.label.GroupLabel
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.scroll.ScrollbarThickness
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.scroll.appScrollbarStyle
@@ -190,13 +189,4 @@ fun TunnelPicker(
             )
         }
     }
-}
-
-@Composable
-private fun SelectedIcon() {
-    Icon(
-        Icons.Outlined.Check,
-        contentDescription = stringResource(Res.string.selected),
-        tint = MaterialTheme.colorScheme.primary,
-    )
 }

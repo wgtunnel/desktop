@@ -2,6 +2,8 @@ package com.zaneschepke.wireguardautotunnel.client.data.service
 
 import com.zaneschepke.wireguardautotunnel.client.service.TunnelService
 import com.zaneschepke.wireguardautotunnel.core.ipc.Routes
+import com.zaneschepke.wireguardautotunnel.core.ipc.dto.AppSplitDto
+import com.zaneschepke.wireguardautotunnel.core.ipc.dto.request.AppSplitRequest
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.request.StartTunnelRequest
 import io.ktor.client.*
 import io.ktor.client.request.*
@@ -30,4 +32,15 @@ class UdsTunnelService(private val client: HttpClient) : TunnelService {
             Unit
         }
     }
+
+    override suspend fun updateAppSplit(id: Long, appSplit: AppSplitDto?): Result<Unit> =
+        tunnelCommandMutex.withLock {
+            safeDaemonCall {
+                client.post(Routes.Tunnels.appSplit(id)) {
+                    contentType(ContentType.Application.Json)
+                    setBody(AppSplitRequest(appSplit))
+                }
+                Unit
+            }
+        }
 }

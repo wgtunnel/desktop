@@ -16,6 +16,7 @@ import com.zaneschepke.wireguardautotunnel.client.domain.repository.DisplaySetti
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.LockdownSettingsRepository
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.SettingsStore
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.TunnelRepository
+import com.zaneschepke.wireguardautotunnel.client.orchestration.AppSplitSync
 import com.zaneschepke.wireguardautotunnel.client.orchestration.AutoTunnelCoordinator
 import com.zaneschepke.wireguardautotunnel.client.orchestration.DnsSettingsCoordinator
 import com.zaneschepke.wireguardautotunnel.client.orchestration.KillSwitchSync
@@ -108,6 +109,7 @@ class AppViewModel(
     @Suppress("unused") private val autoTunnelCoordinator: AutoTunnelCoordinator,
     @Suppress("unused") private val logCoordinator: LogCoordinator,
     @Suppress("unused") private val dnsSettingsCoordinator: DnsSettingsCoordinator,
+    @Suppress("unused") private val appSplitSync: AppSplitSync,
     @Suppress("unused") private val macWifiNameCoordinator: MacWifiNameCoordinator,
 ) : OrbitContainerHost<AppUiState, AppUiState, AppSideEffect>, ViewModel() {
 

@@ -35,6 +35,8 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.passwo
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.passwords_do_not_match
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.quit
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.restore
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.restore_app_rules_cleared
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.restore_app_rules_cleared_unknown_os
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.restore_confirm_desc
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.restore_failed_wrong_password
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.restore_ready_desc
@@ -112,6 +114,7 @@ fun BackupDialog(busy: Boolean, onConfirm: (password: String?) -> Unit, onDismis
 @Composable
 fun RestoreDialog(
     encrypted: Boolean,
+    otherOs: String?,
     busy: Boolean,
     wrongPassword: Boolean,
     onConfirm: (password: String?) -> Unit,
@@ -130,6 +133,17 @@ fun RestoreDialog(
         body = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 DescriptionText(stringResource(Res.string.restore_confirm_desc))
+                if (otherOs != null) {
+                    DescriptionText(
+                        when (otherOs) {
+                            BackupArchive.OS_WINDOWS -> "Windows"
+                            BackupArchive.OS_MACOS -> "macOS"
+                            BackupArchive.OS_LINUX -> "Linux"
+                            else -> null
+                        }?.let { stringResource(Res.string.restore_app_rules_cleared, it) }
+                            ?: stringResource(Res.string.restore_app_rules_cleared_unknown_os),
+                    )
+                }
                 if (encrypted) {
                     PasswordField(
                         value = password,

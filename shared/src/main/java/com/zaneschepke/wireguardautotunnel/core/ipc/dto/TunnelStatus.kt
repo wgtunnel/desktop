@@ -15,4 +15,6 @@ data class TunnelStatus(
     val recoveryAttempts: Int = 0,
     val uptime: Long? = null,
     val activeProxyConfig: ProxyConfigDto? = null,
+    // Fingerprint of the app rules the tunnel carries, null when it has none
+    val appSplitFingerprint: String? = null,
 )

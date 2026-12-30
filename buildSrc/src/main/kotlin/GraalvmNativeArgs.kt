@@ -3,14 +3,22 @@ object GraalvmNativeArgs {
         osName: String,
         osArch: String = System.getProperty("os.arch").orEmpty(),
     ): List<String> = buildList {
+        addAll(common(osName, osArch))
+        // JNA reads its default charset from the Windows code page, and an image without
+        // the extended charsets can't load any of them. JNA then falls back to UTF-8 for
+        // ANSI calls. Costs about 6 MB, so the daemon (no JNA) goes without.
+        if (osName.lowercase().startsWith("windows")) add("-H:+AddAllCharsets")
+    }
+
+    fun daemon(osName: String, osArch: String = System.getProperty("os.arch").orEmpty()) =
+        common(osName, osArch) + listOf("-H:IncludeLocales=en")
+
+    private fun common(osName: String, osArch: String): List<String> = buildList {
         add("-H:+UnlockExperimentalVMOptions")
         add("-H:-IncludeMethodData")
         addAll(excludeForeignNatives(osName))
         addAll(excludeForeignArchNatives(osName, osArch))
     }
-
-    fun daemon(osName: String, osArch: String = System.getProperty("os.arch").orEmpty()) =
-        gui(osName, osArch) + listOf("-H:IncludeLocales=en")
 
     // Linux bundles natives for every arch, so we drop the ones not relevant to this image
     private fun excludeForeignArchNatives(osName: String, osArch: String): List<String> {

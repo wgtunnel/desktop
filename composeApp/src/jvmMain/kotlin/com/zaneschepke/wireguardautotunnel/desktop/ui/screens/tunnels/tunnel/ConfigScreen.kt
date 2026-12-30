@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Key
+import androidx.compose.material.icons.outlined.Lan
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -24,6 +25,8 @@ import com.dokar.sonner.ToastType
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.Res
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.config_actions
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.entry_tunnel
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.exclude_lan
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.exclude_lan_desc
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.exit_tunnel
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.live_configuration
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.no_active_tunnel_data
@@ -140,6 +143,8 @@ fun ConfigScreen(viewModel: TunnelViewModel, live: Boolean) {
             // Hidden while the text doesn't parse, since every action rewrites it
             val compatibilitySet =
                 if (live) null else remember(raw) { ConfigActions.isAmneziaCompatibilitySet(raw) }
+            val canExcludeLan =
+                if (live) null else remember(raw) { ConfigActions.canExcludeLan(raw) }
             if (compatibilitySet != null) {
                 Box {
                     CustomTooltip(text = stringResource(Res.string.config_actions)) {
@@ -165,6 +170,22 @@ fun ConfigScreen(viewModel: TunnelViewModel, live: Boolean) {
                                     description = stringResource(Res.string.rotate_keys_desc),
                                 ),
                             ) +
+                                (if (canExcludeLan == true) {
+                                    listOf(
+                                        PickerOption(
+                                            Icons.Outlined.Lan,
+                                            stringResource(Res.string.exclude_lan),
+                                            {
+                                                showActions = false
+                                                viewModel.onExcludeLan()
+                                            },
+                                            description =
+                                                stringResource(Res.string.exclude_lan_desc),
+                                        ),
+                                    )
+                                } else {
+                                    emptyList()
+                                }) +
                                 amneziaToolOptions(
                                     compatibilitySet = compatibilitySet,
                                     onToggleCompatibility = {

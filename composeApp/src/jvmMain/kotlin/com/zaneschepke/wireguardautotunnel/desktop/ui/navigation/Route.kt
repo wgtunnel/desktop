@@ -43,6 +43,12 @@ sealed class Route : NavKey {
 
     @Keep @Serializable data class Failover(val id: Long) : Route()
 
+    @Keep @Serializable data class AppSplit(val id: Long) : Route()
+
+    @Keep @Serializable data object GlobalAppSplit : Route()
+
+    @Keep @Serializable data object BlockedApps : Route()
+
     @Keep
     @Serializable
     data class TunnelPicker(val kind: TunnelPickerKind, val id: Long? = null) : Route()
@@ -100,7 +106,8 @@ enum class Tab(
                 is Route.Tunnel,
                 is Route.Config,
                 is Route.LiveConfig,
-                is Route.Failover -> TUNNELS
+                is Route.Failover,
+                is Route.AppSplit -> TUNNELS
                 is Route.TunnelPicker -> if (route.kind.isAutoTunnel) AUTOTUNNEL else TUNNELS
                 is Route.AutoTunnel,
                 Route.WifiPreferences,
@@ -110,6 +117,8 @@ enum class Tab(
                 Route.Dns,
                 Route.Advanced,
                 Route.GlobalAmnezia,
+                Route.GlobalAppSplit,
+                Route.BlockedApps,
                 Route.ProxySettings,
                 Route.Appearance,
                 Route.Display,
@@ -139,6 +148,9 @@ fun routeSerializersModule(): SerializersModule = SerializersModule {
         subclass(Route.Config::class, Route.Config.serializer())
         subclass(Route.LiveConfig::class, Route.LiveConfig.serializer())
         subclass(Route.Failover::class, Route.Failover.serializer())
+        subclass(Route.AppSplit::class, Route.AppSplit.serializer())
+        subclass(Route.GlobalAppSplit::class, Route.GlobalAppSplit.serializer())
+        subclass(Route.BlockedApps::class, Route.BlockedApps.serializer())
         subclass(Route.TunnelPicker::class, Route.TunnelPicker.serializer())
         subclass(Route.WifiRules::class, Route.WifiRules.serializer())
         subclass(Route.Settings::class, Route.Settings.serializer())

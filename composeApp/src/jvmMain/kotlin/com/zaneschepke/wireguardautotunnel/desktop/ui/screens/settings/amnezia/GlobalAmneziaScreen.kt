@@ -9,12 +9,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ContentPasteGo
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +31,7 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.copy_f
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.LocalToaster
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.button.SurfaceRow
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.dialog.InfoDialog
+import com.zaneschepke.wireguardautotunnel.desktop.ui.common.icon.SelectedIcon
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.menu.OptionPickerMenu
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.scaffold.NestedSettingsScaffold
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.text.DescriptionText
@@ -91,11 +90,7 @@ fun GlobalAmneziaScreen(viewModel: GlobalAmneziaViewModel = koinViewModel()) {
                             trailing =
                                 if (copySource == tunnel.id) {
                                     {
-                                        Icon(
-                                            Icons.Outlined.Check,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary,
-                                        )
+                                        SelectedIcon()
                                     }
                                 } else null,
                             onClick = { copySource = tunnel.id },

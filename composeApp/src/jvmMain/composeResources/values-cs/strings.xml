@@ -9,7 +9,7 @@
     <string name="expand_rail">Rozbalit panel</string>
     <string name="failed_to_read_conf_file">Nepodařilo se přečíst soubor .conf</string>
     <string name="failed_to_read_zip_archive">Nepodařilo se přečíst archiv .zip</string>
-    <string name="only_conf_or_zip_supported">Podporovány pouze soubory \'.conf\' nebo \'.zip\'</string>
+    <string name="only_conf_or_zip_supported">Podporovány pouze soubory '.conf' nebo '.zip'</string>
     <plurals name="import_failed_summary">
         <item quantity="one">Nepodařilo se importovat %1$d konfiguraci</item>
         <item quantity="few">Nepodařilo se importovat %1$d konfigurace</item>

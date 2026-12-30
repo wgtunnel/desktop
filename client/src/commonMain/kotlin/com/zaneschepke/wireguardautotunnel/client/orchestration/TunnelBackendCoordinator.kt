@@ -3,7 +3,6 @@ package com.zaneschepke.wireguardautotunnel.client.orchestration
 import com.zaneschepke.wireguardautotunnel.client.domain.enums.TunnelMode
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.GeneralSettingRepository
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.LockdownSettingsRepository
-import com.zaneschepke.wireguardautotunnel.client.domain.repository.TunnelRepository
 import com.zaneschepke.wireguardautotunnel.client.service.BackendService
 
 class TunnelBackendCoordinator(
@@ -11,7 +10,6 @@ class TunnelBackendCoordinator(
     private val backendService: BackendService,
     private val settingsRepository: GeneralSettingRepository,
     private val lockdownRepository: LockdownSettingsRepository,
-    private val tunnelRepository: TunnelRepository,
 ) {
 
     suspend fun changeMode(newMode: TunnelMode): Result<Unit> {
@@ -25,6 +23,11 @@ class TunnelBackendCoordinator(
         }
     }
 
+    /**
+     * A failed change sets the toggle to what the daemon enforces. The request may have failed
+     * after the daemon applied it, so the toggle goes back to its old value only when the daemon
+     * can't be asked.
+     */
     suspend fun setKillSwitchEnabled(enabled: Boolean): Result<Unit> {
         val lockdown = lockdownRepository.get()
         return runCatching {
@@ -37,6 +40,10 @@ class TunnelBackendCoordinator(
                 backendService.setKillSwitch(false).getOrThrow()
             }
         }
+            .onFailure {
+                val enforced = backendService.getStatus().getOrNull()?.killSwitchEnabled
+                lockdownRepository.updateEnabled(enforced ?: lockdown.enabled)
+            }
     }
 
     suspend fun setLocalNetworkSharing(enabled: Boolean): Result<Unit> {

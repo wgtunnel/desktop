@@ -4,6 +4,7 @@ import com.zaneschepke.wireguardautotunnel.client.domain.model.LockdownSettings
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.LockdownSettingsRepository
 import com.zaneschepke.wireguardautotunnel.client.orchestration.KillSwitchSync
 import com.zaneschepke.wireguardautotunnel.client.service.BackendService
+import com.zaneschepke.wireguardautotunnel.core.ipc.dto.AppSplitSupportDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.BackendStatus
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.KillSwitchConfigDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.TunnelEventDto
@@ -29,6 +30,9 @@ class KillSwitchSyncTest {
         override suspend fun setLocalNetworks(networks: Set<String>) = Result.success(Unit)
 
         override suspend fun getStatus() = status
+
+        override suspend fun getAppSplitSupport() =
+            Result.success(AppSplitSupportDto(supported = false))
 
         override fun statusFlow(): Flow<BackendStatus> = emptyFlow()
 
@@ -67,7 +71,7 @@ class KillSwitchSyncTest {
 
     @Test
     fun `turns the toggle off when the daemon no longer enforces it`() {
-        val (lockdown, result) =
+        val [lockdown, result] =
             sync(true, Result.success(BackendStatus(killSwitchEnabled = false)))
         assertTrue(result.getOrThrow())
         assertFalse(lockdown.flow.value.enabled)
@@ -77,7 +81,7 @@ class KillSwitchSyncTest {
 
     @Test
     fun `turns the toggle on when the daemon enforces it`() {
-        val (lockdown, result) =
+        val [lockdown, result] =
             sync(false, Result.success(BackendStatus(killSwitchEnabled = true)))
         assertTrue(result.getOrThrow())
         assertTrue(lockdown.flow.value.enabled)
@@ -85,14 +89,14 @@ class KillSwitchSyncTest {
 
     @Test
     fun `leaves a matching toggle alone`() {
-        val (lockdown, result) = sync(true, Result.success(BackendStatus(killSwitchEnabled = true)))
+        val [lockdown, result] = sync(true, Result.success(BackendStatus(killSwitchEnabled = true)))
         assertFalse(result.getOrThrow())
         assertEquals(0, lockdown.writes)
     }
 
     @Test
     fun `keeps the toggle when the daemon status can't be read`() {
-        val (lockdown, result) = sync(true, Result.failure(IllegalStateException("down")))
+        val [lockdown, result] = sync(true, Result.failure(IllegalStateException("down")))
         assertTrue(result.isFailure)
         assertTrue(lockdown.flow.value.enabled)
         assertEquals(0, lockdown.writes)

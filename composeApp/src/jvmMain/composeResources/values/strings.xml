@@ -231,8 +231,8 @@
     <string name="wifi">Wi-Fi</string>
     <string name="tunnel_mapping_description">Map tunnels as preferred by Wi-Fi name</string>
     <string name="monitoring">Monitoring</string>
-    <string name="local_network_sharing">Local network sharing</string>
-    <string name="local_network_sharing_desc">Keep local devices like printers reachable when the kill switch or a full tunnel blocks traffic</string>
+    <string name="local_network_sharing">Allow LAN traffic</string>
+    <string name="local_network_sharing_desc">While the kill switch is on, let local devices like printers through. To reach them while connected, use Exclude LAN in the tunnel's config</string>
     <string name="info">Info</string>
     <string name="already_donated">Already donated</string>
     <string name="already_donated_description">Disables future donation prompts</string>
@@ -426,7 +426,7 @@
     <string name="status_lowercase_template">status: %1$s</string>
     <string name="recovery_attempts_template">recovery attempts: %1$d</string>
     <string name="uptime_lowercase_template">uptime: %1$s</string>
-    <string name="allowed_ips_local_overlap_template">%1$s is also your local network, so that traffic stays off the tunnel</string>
+    <string name="allowed_ips_local_overlap_template">%1$s is also your local network. Your system won't send it through the tunnel, so it's blocked</string>
     <string name="socks5_proxy_lowercase_template">socks5 proxy: %1$s</string>
     <string name="socks5_proxy_protected_lowercase_template">socks5 proxy: %1$s (password protected)</string>
     <string name="http_proxy_lowercase_template">http proxy: %1$s</string>
@@ -500,7 +500,10 @@
     <string name="start_fresh_confirm">Delete and start fresh</string>
     <string name="effective_allowed_ips">Effective AllowedIPs: %1$s</string>
     <string name="effective_allowed_ips_peer">Peer %1$d effective AllowedIPs: %2$s</string>
-    <string name="disallowed_ips_tip">Tip: add DisallowedIPs = … under [Peer] to keep ranges, like your LAN, out of the tunnel.</string>
+    <string name="disallowed_ips_tip">Tip: use Exclude LAN in the menu, or add DisallowedIPs = … under [Peer], to keep ranges like your LAN out of the tunnel.</string>
+    <string name="disallowed_ips_kill_switch_note">While the kill switch is on, DisallowedIPs get through only where Allow LAN traffic covers them.</string>
+    <string name="exclude_lan">Exclude LAN</string>
+    <string name="exclude_lan_desc">Keep local networks out of the tunnel for printers, file shares and containers. With the kill switch on, also turn on Allow LAN traffic</string>
     <string name="clear">Clear</string>
     <string name="no_tunnels_match">No tunnels match</string>
     <string name="mapped_rules_count">Mapped rules: %1$d</string>
@@ -555,6 +558,8 @@
     <string name="backup_failed">Backup failed</string>
     <string name="restore_password_title">Encrypted backup</string>
     <string name="restore_confirm_desc">Restoring stops active tunnels and auto-tunnel, replaces all tunnels and settings, then restarts the app.</string>
+    <string name="restore_app_rules_cleared">This backup is from %1$s. Its split tunneling app lists and blocked apps don't apply on this computer, so they will be removed and every app will use the tunnel.</string>
+    <string name="restore_app_rules_cleared_unknown_os">This backup is from another computer. Its split tunneling app lists and blocked apps may not apply here, so they will be removed and every app will use the tunnel.</string>
     <string name="restore_failed">Restore failed</string>
     <string name="restore_failed_wrong_password">Wrong password</string>
     <string name="restore_failed_invalid_file">Select a valid WG Tunnel backup (.zip)</string>
@@ -565,4 +570,62 @@
     <string name="restore_ready_desc">Quit WG Tunnel and open it again to finish restoring. Tunnels and auto-tunnel stay off until then.</string>
     <string name="quit">Quit</string>
     <string name="restore_failed_daemon">Restore needs the WG Tunnel daemon running, so it can stop active tunnels first</string>
+    <string name="split_tunneling">Split tunneling</string>
+    <string name="split_tunneling_for_all_tunnels">Split tunneling for all tunnels</string>
+    <string name="split_tunneling_for_all_tunnels_desc">Use the same app split tunneling on every tunnel</string>
+    <string name="split_mode">Split mode</string>
+    <string name="split_mode_desc">Tunnel every app, or choose which apps to tunnel or bypass</string>
+    <string name="split_tunnel_all_label">Tunnel all</string>
+    <string name="split_tunnel_include_label">Tunnel</string>
+    <string name="split_tunnel_exclude_label">Bypass</string>
+    <string name="split_tunnel_all_desc">Every app uses this tunnel</string>
+    <string name="split_tunnel_include_desc">Selected apps will be tunneled while all other apps will bypass it</string>
+    <string name="split_tunnel_exclude_desc">Selected apps will be bypassed while all other apps are tunneled</string>
+    <string name="all_apps_tunneled">All apps tunneled</string>
+    <plurals name="apps_tunneled_count">
+        <item quantity="one">%1$d app tunneled</item>
+        <item quantity="other">%1$d apps tunneled</item>
+    </plurals>
+    <plurals name="apps_bypassed_count">
+        <item quantity="one">%1$d app bypassed</item>
+        <item quantity="other">%1$d apps bypassed</item>
+    </plurals>
+    <string name="managed_globally">Managed globally</string>
+    <string name="split_dns_notice">DNS doesn't follow app rules</string>
+    <string name="split_dns_notice_desc">Apps look up names through the system resolver, so lookups follow the tunnel's DNS settings, not the app's rule. With DNS set in the tunnel, every lookup goes through the tunnel, even for apps that bypass it.</string>
+    <string name="split_override_notice">This list is saved and unused until split tunneling for all tunnels is off.</string>
+    <string name="split_not_applied_proxy">Your app list is saved and applies again in VPN mode. In proxy mode, only apps set to use the proxy go through the tunnel.</string>
+    <string name="select_apps_to_include">Select apps to include</string>
+    <string name="select_apps_to_exclude">Select apps to exclude</string>
+    <string name="select_apps_to_block">Select apps to block</string>
+    <string name="blocked_apps">Blocked apps</string>
+    <string name="blocked_apps_desc">Apps that can't connect to anything while a VPN tunnel is up</string>
+    <string name="blocked_apps_notice">These apps can't connect while a VPN tunnel is up, in or outside the tunnel. Routes that skip the tunnel, like excluded local networks, aren't covered.</string>
+    <string name="blocked_apps_proxy">Your blocked apps are saved and apply again in VPN mode.</string>
+    <plurals name="apps_blocked_count">
+        <item quantity="one">%1$d app blocked</item>
+        <item quantity="other">%1$d apps blocked</item>
+    </plurals>
+    <string name="no_apps_blocked">No apps blocked</string>
+    <string name="app_split_applies_now">Saving applies right away. Apps that move into or out of the tunnel reconnect.</string>
+    <string name="app_split_saved">Changes saved</string>
+    <string name="app_split_saved_reconnect">Changes saved. Apps that moved into or out of the tunnel reconnect.</string>
+    <string name="app_split_add_program">Add a program</string>
+    <string name="app_split_add_program_desc">Choose a program file, such as an AppImage</string>
+    <string name="app_split_programs">Programs</string>
+    <string name="app_split_installed_apps">Installed apps</string>
+    <string name="app_split_loading_apps">Finding installed apps…</string>
+    <string name="app_split_no_apps_match">No apps match</string>
+    <string name="app_split_not_installed">Not installed</string>
+    <string name="app_split_flatpak">Flatpak</string>
+    <string name="app_split_snap">Snap</string>
+    <string name="app_split_remove">Remove</string>
+    <string name="app_split_script">%1$s is a script, so it can't be matched by its file. Choose its app from the list, or the program it starts.</string>
+    <string name="app_split_not_a_program">%1$s isn't a program</string>
+    <string name="app_split_interpreter_title">Add %1$s?</string>
+    <string name="app_split_interpreter_desc">%1$s runs other programs, so this matches everything it runs, not one app. To match one app, choose it from the list instead.</string>
+    <string name="app_split_add_anyway">Add anyway</string>
+    <string name="app_split_unsupported">Not available on this system</string>
+    <string name="app_split_unsupported_os">App split tunneling isn't available on this operating system yet.</string>
+    <string name="app_split_unsupported_unknown">This system can't enforce app split tunneling. The daemon log has the details.</string>
 </resources>

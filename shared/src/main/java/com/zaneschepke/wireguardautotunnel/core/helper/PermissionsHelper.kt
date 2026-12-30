@@ -5,6 +5,7 @@ import com.github.michaelbull.retry.policy.binaryExponentialBackoff
 import com.github.michaelbull.retry.policy.plus
 import com.github.michaelbull.retry.policy.stopAtAttempts
 import com.github.michaelbull.retry.retry
+import com.wgtunnel.backend.system.WindowsSecurity
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
@@ -33,24 +34,37 @@ object PermissionsHelper {
     const val OWNER_ONLY_PRIVATE_FILE = "rw-------"
     const val OWNER_ONLY_PRIVATE_DIR = "rwx------"
 
-    // windows universal SIDs
-    private const val SID_SYSTEM = "*S-1-5-18"
-    private const val SID_ADMINISTRATORS = "*S-1-5-32-544"
-    private const val SID_USERS = "*S-1-5-32-545"
+    private const val MODIFY_HEX = "0x1301bf"
+    private const val READ_EXECUTE_HEX = "0x1200a9"
+    private const val MODIFY = 0x1301bf
+    private const val FULL_CONTROL = 0x1f01ff
+    private const val GENERIC_ALL = 0x10000000
 
-    // windows permission flags
-    private const val WIN_DIR_READ_EXECUTE_INHERIT = ":(OI)(CI)(RX)"
-    private const val WIN_FULL_CONTROL_INHERIT = ":(OI)(CI)(F)"
-    private const val WIN_READY_ONLY = ":(R)"
-    private const val WIN_FULL_CONTROL = ":(F)"
-    private const val WIN_MODIFY = ":(M)"
+    // Windows access lists in SDDL. Each (A;flags;rights;;;SID) entry allows an account those
+    // rights, where FA is full control and FR is read. The OICI flags make a folder's entry apply
+    // to the files and folders created inside it too.
+    private const val DAEMON_DIR_DACL =
+        "D:(A;OICI;FA;;;${WindowsSid.SYSTEM})(A;OICI;FA;;;${WindowsSid.ADMINISTRATORS})"
+    private const val USERS_READ_EXECUTE_INHERIT =
+        "(A;OICI;$READ_EXECUTE_HEX;;;${WindowsSid.USERS})"
+    private const val RUNTIME_DIR_GRANTS =
+        "D:$USERS_READ_EXECUTE_INHERIT" +
+            "(A;OICI;FA;;;${WindowsSid.SYSTEM})(A;OICI;FA;;;${WindowsSid.ADMINISTRATORS})"
+    private const val SOCKET_GRANTS =
+        "D:(A;;$MODIFY_HEX;;;${WindowsSid.USERS})" +
+            "(A;;FA;;;${WindowsSid.SYSTEM})(A;;FA;;;${WindowsSid.ADMINISTRATORS})"
 
-    // windows icacls
-    private const val ICACLS = "icacls"
-    private const val WIN_GRANT = "/grant"
-    private const val WIN_GRANT_REPLACE = "/grant:r"
-    private const val WIN_INHERIT_REPLACE = "/inheritance:r"
-    private const val WIN_LINK = "/L"
+    /**
+     * Groups that must hold no access at all to the IPC key, because anyone in them could read the
+     * secret and sign requests to the daemon.
+     */
+    private val BROAD_GROUPS =
+        setOf(
+            WindowsSid.EVERYONE,
+            WindowsSid.USERS,
+            WindowsSid.GUESTS,
+            WindowsSid.AUTHENTICATED_USERS,
+        )
 
     fun setupDirectoryPermissionsUnix(runtimeDirPath: String) {
         val path = Paths.get(runtimeDirPath)
@@ -88,26 +102,19 @@ object PermissionsHelper {
         val pathString = path.toString()
         try {
             if (isWindows) {
-                val process =
-                    ProcessBuilder(
-                            ICACLS,
-                            pathString,
-                            WIN_INHERIT_REPLACE,
-                            WIN_GRANT_REPLACE,
-                            "$SID_SYSTEM$WIN_FULL_CONTROL_INHERIT",
-                            WIN_GRANT_REPLACE,
-                            "$SID_ADMINISTRATORS$WIN_FULL_CONTROL_INHERIT",
-                        )
-                        .start()
-
-                val exitCode = process.waitFor()
-                if (exitCode == 0) {
-                    log.d { "Successfully secured Windows directory: $pathString" }
-                    logWindowsACLs(pathString)
-                } else {
-                    val error = process.errorStream.bufferedReader().use { it.readText() }
-                    log.e { "Failed to secure Windows directory: $error" }
-                }
+                // Only SYSTEM and Administrators, without the parent's inherited entries. The
+                // whole list is replaced, which also drops the inheritable Users modify access
+                // that earlier releases left on this folder and that let any user replace the
+                // socket. When this folder also holds the socket, Users keep the read and execute
+                // access [setupRuntimeDirectoryPermissionsWindows] gives. Otherwise, the daemon,
+                // started for a firewall command while the service runs, would remove it and cut
+                // the app off from the socket.
+                val dacl =
+                    if (isRuntimeDir(path)) DAEMON_DIR_DACL + USERS_READ_EXECUTE_INHERIT
+                    else DAEMON_DIR_DACL
+                WindowsSecurity.setDacl(pathString, dacl, replace = true)
+                log.d { "Successfully secured Windows directory: $pathString" }
+                logWindowsACLs(pathString)
             } else {
                 try {
                     Files.setPosixFilePermissions(
@@ -134,33 +141,26 @@ object PermissionsHelper {
         }
     }
 
+    private fun isRuntimeDir(path: Path): Boolean = runCatching {
+        path
+            .toAbsolutePath()
+            .normalize()
+            .toString()
+            .equals(
+                FilePathsHelper.getDaemonRuntimeDir().toAbsolutePath().normalize().toString(),
+                ignoreCase = true,
+            )
+    }
+        .getOrDefault(false)
+
     /**
      * Locks down the daemon's runtime directory before the socket file exists in it: `Users` only
      * gets traverse/list rights, not create/delete. Only the daemon (System/Administrators) can
      * place or replace files there.
      */
     fun setupRuntimeDirectoryPermissionsWindows(runtimeDirPath: String) {
-        try {
-            val process =
-                ProcessBuilder(
-                        ICACLS,
-                        runtimeDirPath,
-                        WIN_GRANT,
-                        "$SID_USERS$WIN_DIR_READ_EXECUTE_INHERIT",
-                        WIN_GRANT,
-                        "$SID_SYSTEM$WIN_FULL_CONTROL_INHERIT",
-                        WIN_GRANT,
-                        "$SID_ADMINISTRATORS$WIN_FULL_CONTROL_INHERIT",
-                    )
-                    .start()
-
-            if (process.waitFor() != 0) {
-                val error = process.errorStream.bufferedReader().use { it.readText() }
-                log.e { "icacls runtime directory setup failed: $error" }
-            }
-        } catch (e: Exception) {
-            log.e(e) { "Failed to set Windows runtime directory ACLs" }
-        }
+        runCatching { WindowsSecurity.setDacl(runtimeDirPath, RUNTIME_DIR_GRANTS, replace = false) }
+            .onFailure { log.e(it) { "Failed to set Windows runtime directory ACLs" } }
     }
 
     /**
@@ -171,39 +171,21 @@ object PermissionsHelper {
      */
     fun setupSocketFilePermissionsWindows(socketPath: String): Boolean {
         try {
-            val process =
-                ProcessBuilder(
-                        ICACLS,
-                        socketPath,
-                        WIN_LINK,
-                        WIN_GRANT,
-                        "$SID_USERS$WIN_MODIFY",
-                        WIN_GRANT,
-                        "$SID_SYSTEM$WIN_FULL_CONTROL",
-                        WIN_GRANT,
-                        "$SID_ADMINISTRATORS$WIN_FULL_CONTROL",
-                    )
-                    .redirectErrorStream(true)
-                    .start()
-
-            val output = process.inputStream.bufferedReader().use { it.readText() }
-            if (process.waitFor() != 0) {
-                log.e { "icacls socket file setup failed: $output" }
-                return false
-            }
+            WindowsSecurity.setDacl(socketPath, SOCKET_GRANTS, replace = false)
         } catch (e: Exception) {
             log.e(e) { "Failed to set Windows socket file ACLs" }
             return false
         }
-        // An entry of our own, not the inherited (I) read the directory gives. Only the flags
-        // are matched as group names are translated.
-        val acls = readWindowsAcls(socketPath)
-        val applied =
-            acls.lineSequence().any {
-                it.contains(WIN_MODIFY, ignoreCase = true) && !it.contains("(I)")
-            }
+        // Confirms the entry set on the socket itself, not the read access it inherits from
+        // the folder.
+        val dacl = WindowsSecurity.dacl(socketPath).orEmpty()
+        val applied = dacl.any { (val allow, val inherited, val mask, val sid) ->
+            allow && !inherited && sid == WindowsSid.USERS && mask and MODIFY == MODIFY
+        }
         if (!applied) {
-            log.e { "Socket ACL was not applied, users cannot connect to the daemon: $acls" }
+            log.e {
+                "Socket ACL was not applied, users cannot connect to the daemon: ${describe(dacl)}"
+            }
         }
         return applied
     }
@@ -300,7 +282,7 @@ object PermissionsHelper {
      * Writes a file only this user can read on Linux and macOS, as exports and backups can hold
      * private keys. Created owner-only so the content is never readable by others.
      */
-    suspend fun writeOwnerOnly(path: Path, bytes: ByteArray) =
+    suspend fun writeOwnerOnly(path: Path, bytes: ByteArray): Unit =
         withContext(Dispatchers.IO) {
             if (!isWindows) {
                 val ownerOnly = PosixFilePermissions.fromString(OWNER_ONLY_PRIVATE_FILE)
@@ -314,6 +296,35 @@ object PermissionsHelper {
             }
             Files.write(path, bytes)
         }
+
+    private const val KEY_LOCKDOWN_ATTEMPTS = 3
+    private const val KEY_LOCKDOWN_RETRY_MS = 300L
+
+    /**
+     * Makes a new IPC key file private before it holds the secret, and on Windows checks it the way
+     * the daemon will. Tries a few times, as antivirus can hold a file it just saw created. Returns
+     * whether the key is private. Elsewhere, the permissions are set and trusted, as the file was
+     * created private.
+     */
+    fun makeKeyPrivate(path: Path): Boolean {
+        if (!isWindows) {
+            setOwnerOnly(path)
+            return true
+        }
+        repeat(KEY_LOCKDOWN_ATTEMPTS) { attempt ->
+            if (attempt > 0) Thread.sleep(KEY_LOCKDOWN_RETRY_MS)
+            val private = runCatching {
+                if (WindowsSecurity.available) applyWindowsOwnerOnlyPermissions(path)
+                else check(LegacyWindowsAcl.setOwnerOnly(path)) { "icacls failed" }
+                isOwnerOnlyWindows(path)
+            }
+                .onFailure { log.w(it) { "Making the IPC key private failed: $path" } }
+                .getOrDefault(false)
+            if (private) return true
+        }
+        log.e { "Could not make the IPC key private after $KEY_LOCKDOWN_ATTEMPTS tries: $path" }
+        return false
+    }
 
     /** Restricts [path] to the calling account. GUI only. */
     fun setOwnerOnly(path: Path) {
@@ -335,35 +346,26 @@ object PermissionsHelper {
     }
 
     private fun applyWindowsOwnerOnlyPermissions(path: Path) {
-        // By SID (not name) to avoid non-ASCII names. The token user, not the file owner as an
+        if (!WindowsSecurity.available) {
+            log.w { "Native backend unavailable, restricting $path with icacls" }
+            LegacyWindowsAcl.setOwnerOnly(path)
+            return
+        }
+        // By SID, so non-ASCII names don't matter. The token user, not the file owner, as an
         // elevated process's files are owned by Administrators.
-        val ownerPrincipal =
-            WindowsSid.currentUserSid()?.let { "*$it" }
-                ?: WindowsSid.ownerOf(path)?.let { "*$it" }
-                ?: System.getProperty("user.name")
-
+        val owner = WindowsSid.currentUserSid() ?: WindowsSid.ownerOf(path)
         try {
-            val process =
-                ProcessBuilder(
-                        ICACLS,
-                        path.toString(),
-                        WIN_INHERIT_REPLACE,
-                        WIN_GRANT_REPLACE,
-                        "$SID_SYSTEM$WIN_READY_ONLY",
-                        WIN_GRANT_REPLACE,
-                        "$SID_ADMINISTRATORS$WIN_READY_ONLY",
-                        WIN_GRANT_REPLACE,
-                        "$ownerPrincipal$WIN_FULL_CONTROL",
-                    )
-                    .start()
-
-            val exitCode = process.waitFor()
-            if (exitCode != 0) {
-                val error = process.errorStream.bufferedReader().use { it.readText() }
-                log.e { "icacls IPC key setup failed: $error" }
-            }
+            checkNotNull(owner) { "No SID to restrict $path to" }
+            WindowsSecurity.setDacl(
+                path.toString(),
+                "D:(A;;FR;;;${WindowsSid.SYSTEM})(A;;FR;;;${WindowsSid.ADMINISTRATORS})" +
+                    "(A;;FA;;;$owner)",
+                replace = true,
+            )
         } catch (e: Exception) {
-            log.e(e) { "Error applying read-only Windows perms to IPC key" }
+            // Same result through icacls, as an unrestricted key breaks the daemon connection.
+            log.e(e) { "Native owner-only ACL failed for $path, retrying with icacls" }
+            LegacyWindowsAcl.setOwnerOnly(path)
         }
     }
 
@@ -396,79 +398,41 @@ object PermissionsHelper {
         }
     }
 
-    // TODO: parses icacls text, so it never checks WHO holds access, ignores read grants
-    //  ("Everyone:(R)" passes) and only matches English group names. Fix: check
-    //  AclFileAttributeView entries against an allow-list (owner, SYSTEM, Administrators). Held
-    //  back because it could reject setups that work today.
     private fun isOwnerOnlyWindows(path: Path): Boolean {
-        return try {
-            val process = ProcessBuilder(ICACLS, path.toString()).start()
-            val output = process.inputStream.bufferedReader(Charsets.UTF_8).readText().trim()
-            val exitCode = process.waitFor()
+        if (!WindowsSecurity.available) return LegacyWindowsAcl.isOwnerOnly(path)
+        val dacl =
+            WindowsSecurity.dacl(path.toString())
+                ?: return false.also { log.w { "Could not read the ACL of $path" } }
+        val problem = keyDaclProblem(dacl)
+        if (problem != null) log.w { "IPC key $path isn't private: $problem" }
+        else log.d { "IPC key ownership verified successfully: $path" }
+        return problem == null
+    }
 
-            if (exitCode != 0) {
-                log.w { "icacls failed (exit $exitCode) checking $path" }
-                return false
-            }
-
-            val lowerOutput = output.lowercase()
-
-            // One principal user with full control
-            val hasFullControl = lowerOutput.contains(":(f)")
-
-            // Dangerous groups should have no access
-            val dangerousGroups =
-                listOf(
-                    "everyone",
-                    "s-1-1-0",
-                    "users",
-                    "builtin\\users",
-                    "s-1-5-32-545",
-                    "guests",
-                    "s-1-5-32-546",
-                    "authenticated users",
-                    "s-1-5-11",
-                )
-
-            val hasDangerousWrite = dangerousGroups.any { group ->
-                lowerOutput.contains(group) &&
-                    (lowerOutput.contains("$group:(f)") ||
-                        lowerOutput.contains("$group:(m)") ||
-                        lowerOutput.contains("$group:(w)"))
-            }
-
-            if (!hasFullControl) {
-                log.w { "IPC key has no principal with Full Control: $path" }
-            }
-            if (hasDangerousWrite) {
-                log.w { "Dangerous group has write access on IPC key: $path" }
-            }
-
-            val isValid = hasFullControl && !hasDangerousWrite
-
-            if (isValid) {
-                log.d { "IPC key ownership verified successfully: $path" }
-            }
-
-            isValid
-        } catch (e: Exception) {
-            log.w(e) { "Windows ACL check failed for $path" }
-            false
+    /**
+     * Why a key with [dacl] isn't private, or null if it is: someone must hold full control, and no
+     * broad group may hold any access, as reading the key is enough to sign requests.
+     */
+    internal fun keyDaclProblem(dacl: List<WindowsSecurity.Ace>): String? {
+        val allows = dacl.filter { it.allow }
+        val hasFullControl = allows.any {
+            it.mask and FULL_CONTROL == FULL_CONTROL || it.mask and GENERIC_ALL != 0
         }
+        if (!hasFullControl) return "no principal has full control"
+        val broad = allows.firstOrNull { (val mask, val sid) -> sid in BROAD_GROUPS && mask != 0 }
+        if (broad != null) {
+            return "${broad.sid} has access 0x${broad.mask.toUInt().toString(16)}"
+        }
+        return null
     }
 
     private fun logWindowsACLs(path: String) {
-        log.i { "Final ACLs for $path: ${readWindowsAcls(path)}" }
+        log.i { "Final ACLs for $path: ${describe(WindowsSecurity.dacl(path).orEmpty())}" }
     }
 
-    // /L, or icacls shows the target of a socket and not the socket itself
-    private fun readWindowsAcls(path: String): String = runCatching {
-        ProcessBuilder(ICACLS, path, WIN_LINK)
-            .redirectErrorStream(true)
-            .start()
-            .inputStream
-            .bufferedReader()
-            .use { it.readText() }
-    }
-        .getOrDefault("")
+    private fun describe(dacl: List<WindowsSecurity.Ace>): String =
+        dacl.joinToString(", ") { (val allow, val inherited, val mask, val sid) ->
+            "${if (allow) "allow" else "deny"} $sid 0x${mask.toUInt().toString(16)}" +
+                if (inherited) " (inherited)" else ""
+        }
 }

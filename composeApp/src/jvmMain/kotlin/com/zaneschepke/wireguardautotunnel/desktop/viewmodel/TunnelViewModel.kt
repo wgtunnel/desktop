@@ -8,6 +8,7 @@ import com.wgtunnel.parser.AmneziaPresets.Mimic
 import com.wgtunnel.parser.Config
 import com.zaneschepke.wireguardautotunnel.client.domain.model.TunnelConfig
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.AutoTunnelSettingsRepository
+import com.zaneschepke.wireguardautotunnel.client.domain.repository.GeneralSettingRepository
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.MonitoringSettingsRepository
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.TunnelGroupRepository
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.TunnelRepository
@@ -37,6 +38,7 @@ class TunnelViewModel(
     private val groupRepository: TunnelGroupRepository,
     private val autoTunnelRepository: AutoTunnelSettingsRepository,
     private val monitoringRepository: MonitoringSettingsRepository,
+    private val settingsRepository: GeneralSettingRepository,
     val tunnelId: Long,
 ) : OrbitContainerHost<TunnelUiState, TunnelUiState, AppSideEffect>, ViewModel() {
 
@@ -61,6 +63,11 @@ class TunnelViewModel(
                 }
             }
             intent { groupRepository.flow.collect { reduce { state.copy(groups = it) } } }
+            intent {
+                settingsRepository.flow.collect {
+                    reduce { state.copy(isGlobalSplitEnabled = it.isGlobalSplitTunnelEnabled) }
+                }
+            }
             intent {
                 autoTunnelRepository.flow.collect {
                     (val isAutoTunnelEnabled, val isTunnelFallbackEnabled) ->
@@ -116,6 +123,14 @@ class TunnelViewModel(
 
     fun onToggleAmneziaCompatibility() = intent {
         runCatching { ConfigActions.toggleAmneziaCompatibility(state.editedConfig.quickConfig) }
+            .onSuccess { onConfigUpdate(it) }
+            .onFailure {
+                postSideEffect(AppSideEffect.Toast(it.toConfigErrorMessage(), ToastType.Error))
+            }
+    }
+
+    fun onExcludeLan() = intent {
+        runCatching { ConfigActions.excludeLan(state.editedConfig.quickConfig) }
             .onSuccess { onConfigUpdate(it) }
             .onFailure {
                 postSideEffect(AppSideEffect.Toast(it.toConfigErrorMessage(), ToastType.Error))
@@ -306,10 +321,12 @@ class TunnelViewModel(
                     )
                     return@onSuccess
                 }
+                // App rules are saved on their own screen, so keep the stored ones
                 val toSave =
                     sanitizedConfig.copy(
                         name = name,
                         quickConfig = parsed.withName(name).asQuickString(),
+                        appSplit = state.currentConfig.appSplit,
                     )
                 val wasRunning = state.isRunning
                 tunnelRepository.save(toSave)

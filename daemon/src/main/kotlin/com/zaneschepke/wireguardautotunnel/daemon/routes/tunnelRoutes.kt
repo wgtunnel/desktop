@@ -5,6 +5,7 @@ import com.wgtunnel.backend.Backend
 import com.wgtunnel.backend.exception.BackendException
 import com.wgtunnel.parser.Config
 import com.zaneschepke.wireguardautotunnel.core.ipc.Routes
+import com.zaneschepke.wireguardautotunnel.core.ipc.dto.request.AppSplitRequest
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.request.StartTunnelRequest
 import com.zaneschepke.wireguardautotunnel.daemon.autotunnel.AutoTunnelSupervisor
 import com.zaneschepke.wireguardautotunnel.daemon.data.DaemonCacheRepository
@@ -117,6 +118,37 @@ fun Route.tunnelRoutes(
                     call.respond(
                         HttpStatusCode.InternalServerError,
                         error.message ?: "Failed to stop tunnel $id due to internal error.",
+                    )
+                }
+        }
+    }
+
+    // Applies new app rules to a running tunnel in place with no restart, so its connections stay
+    // up except those of the apps that moved, which native enforcement closes
+    post(Routes.Tunnels.APP_SPLIT_TEMPLATE) {
+        autoTunnelSupervisor.tunnelActionMutex.withLock {
+            val id =
+                call.parameters["id"]?.toIntOrNull()
+                    ?: return@post call.respond(HttpStatusCode.BadRequest, "Missing or invalid id")
+            val request = call.receive<AppSplitRequest>()
+            val running =
+                backend.status.value.activeTunnels[id]?.tunnel as? RunningTunnel
+                    ?: // Not running, so the next start carries the rules
+                    return@post call.respond(HttpStatusCode.OK, "Tunnel $id is not running")
+            log.i { "Updating app split for tunnel $id: ${request.appSplit?.mode ?: "off"}" }
+            backend
+                .updateTunnel(running.withAppSplit(request.appSplit?.toCore()))
+                .onSuccess {
+                    sessionStore.tunnel(id)?.let {
+                        sessionStore.putTunnel(id, it.copy(appSplit = request.appSplit))
+                    }
+                    call.respond(HttpStatusCode.OK, "Tunnel $id app split updated")
+                }
+                .onFailure { error ->
+                    log.e(error) { "Failed to update app split for tunnel $id" }
+                    call.respond(
+                        HttpStatusCode.InternalServerError,
+                        error.message ?: "Failed to update app split for tunnel $id",
                     )
                 }
         }

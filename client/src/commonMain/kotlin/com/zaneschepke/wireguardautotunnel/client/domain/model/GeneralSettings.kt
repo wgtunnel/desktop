@@ -12,6 +12,8 @@ data class GeneralSettings(
     val isGlobalAmneziaEnabled: Boolean = false,
     val packetTtl: Int? = null,
     val lastNotifiedUpdateVersion: String? = null,
+    val isGlobalSplitTunnelEnabled: Boolean = false,
+    val blockedApps: List<AppIdentity> = emptyList(),
 ) {
     val selectableTunnelMode: TunnelMode
         get() =

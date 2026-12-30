@@ -1,6 +1,7 @@
 package com.zaneschepke.wireguardautotunnel.daemon.util
 
 import co.touchlab.kermit.Logger
+import com.wgtunnel.backend.system.WindowsSecurity
 import java.io.File
 import java.util.concurrent.TimeUnit
 
@@ -29,20 +30,9 @@ object BootId {
             "${it.groupValues[1]}.${it.groupValues[2]}"
         }
 
-    // Windows counts boots in BootId, a DWORD the kernel increments on every start.
-    private fun windows(): String? =
-        Regex("BootId\\s+REG_DWORD\\s+(0x[0-9a-fA-F]+)")
-            .find(
-                run(
-                    "reg",
-                    "query",
-                    "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters",
-                    "/v",
-                    "BootId",
-                ),
-            )
-            ?.groupValues
-            ?.get(1)
+    // Windows counts boots in BootId, a DWORD the kernel increments on every start. Formatted
+    // as reg.exe prints it, as earlier releases saved it, so their sessions still match.
+    private fun windows(): String? = WindowsSecurity.bootId()?.let { "0x${it.toString(16)}" }
 
     private fun run(vararg cmd: String): String {
         val process = ProcessBuilder(*cmd).redirectErrorStream(true).start()

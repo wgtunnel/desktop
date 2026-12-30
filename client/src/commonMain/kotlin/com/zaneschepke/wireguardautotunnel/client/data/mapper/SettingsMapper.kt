@@ -18,6 +18,8 @@ fun GeneralEntity.toDomain(): GeneralSettings =
         isGlobalAmneziaEnabled = isGlobalAmneziaEnabled,
         packetTtl = packetTtl,
         lastNotifiedUpdateVersion = lastNotifiedUpdateVersion,
+        isGlobalSplitTunnelEnabled = isGlobalSplitTunnelEnabled,
+        blockedApps = blockedApps,
     )
 
 fun DisplayEntity.toDomain(): DisplaySettings =

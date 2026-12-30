@@ -4,14 +4,7 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.ContextMenuArea
 import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -22,57 +15,26 @@ import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.rounded.Circle
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.*
 import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.input.pointer.isCtrlPressed
-import androidx.compose.ui.input.pointer.isMetaPressed
-import androidx.compose.ui.input.pointer.isShiftPressed
 import androidx.compose.ui.input.pointer.pointerHoverIcon
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.zaneschepke.wireguardautotunnel.client.domain.model.TunnelConfig
 import com.zaneschepke.wireguardautotunnel.client.domain.model.TunnelGroup
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.Res
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.collapse_group
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.delete
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.delete_group
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.delete_group_and_tunnels
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.delete_selected
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.details
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.exit_selection_mode
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.expand_group
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.export
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.export_group
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.export_selected
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.group_active_count
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.group_tunnel_count
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.move_to_group
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.rename
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.rename_group
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.select_tunnels
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.ungroup
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.via_entry
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.*
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.LocalNavController
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.button.SurfaceRow
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.button.SwitchWithDivider
+import com.zaneschepke.wireguardautotunnel.desktop.ui.common.input.PressKeys
+import com.zaneschepke.wireguardautotunnel.desktop.ui.common.input.onPressKeys
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.menu.PickerOption
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.scroll.ScrollbarThickness
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.scroll.appScrollbarStyle
@@ -90,9 +52,6 @@ import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
-@OptIn(
-    ExperimentalMaterial3Api::class,
-)
 @Composable
 fun TunnelList(
     uiState: TunnelsUiState,
@@ -122,7 +81,7 @@ fun TunnelList(
         remember(uiState.tunnelItems) {
             uiState.tunnelItems.associate { it.config.id to it.config.name }
         }
-    val windowInfo = LocalWindowInfo.current
+    var pressKeys by remember { mutableStateOf(PressKeys.None) }
     // Where a Shift-click range starts from, the last tunnel picked by a plain or Ctrl-click
     var anchorId by remember { mutableStateOf<Long?>(null) }
     // The row whose name is being edited in place
@@ -401,6 +360,7 @@ fun TunnelList(
                                                 else Modifier,
                                             )
                                             .pointerHoverIcon(PointerIcon.Hand)
+                                            .onPressKeys { pressKeys = it }
                                             .onKeyEvent {
                                                 if (
                                                     it.key == Key.F2 &&
@@ -415,10 +375,10 @@ fun TunnelList(
                                                 if (isDragging) Modifier.zIndex(1f) else Modifier,
                                             ),
                                     onClick = {
-                                        val keys = windowInfo.keyboardModifiers
-                                        val additive = keys.isCtrlPressed || keys.isMetaPressed
+                                        (val shift, val additive) = pressKeys
+                                        pressKeys = PressKeys.None
                                         when {
-                                            keys.isShiftPressed && anchorId != null -> {
+                                            shift && anchorId != null -> {
                                                 val ids = visibleTunnels.map { it.id }
                                                 val from = ids.indexOf(anchorId)
                                                 val to = ids.indexOf(item.config.id)

@@ -67,14 +67,15 @@ class AutoTunnelCoordinator(
             combine(
                     autoTunnelRepository.flow,
                     tunnelRepository.userTunnelsFlow,
+                    tunnelRepository.globalTunnelFlow,
                     runtimeSettings,
-                ) { settings, tunnels, snapshot ->
-                    Triple(settings, tunnels, snapshot)
+                ) { settings, tunnels, global, snapshot ->
+                    PlanInputs(settings, tunnels, global, snapshot)
                 }
                 .distinctUntilChanged()
                 .debounce(300.milliseconds)
-                .collectLatest { [settings, tunnels, _] ->
-                    configToUpdate.value = buildConfig(settings, tunnels)
+                .collectLatest { inputs ->
+                    configToUpdate.value = buildConfig(inputs.settings, inputs.tunnels)
                 }
         }
         scope.launch {
@@ -105,6 +106,13 @@ class AutoTunnelCoordinator(
         val plan = configToUpdate.value ?: return Result.success(Unit)
         return daemonService.updateAutoTunnelConfig(plan).onSuccess { lastPushed = plan }
     }
+
+    private data class PlanInputs(
+        val settings: AutoTunnelSettings,
+        val tunnels: List<TunnelConfig>,
+        val global: TunnelConfig?,
+        val snapshot: TunnelCoordinator.RuntimeSettingsSnapshot,
+    )
 
     private suspend fun buildConfig(
         settings: AutoTunnelSettings,

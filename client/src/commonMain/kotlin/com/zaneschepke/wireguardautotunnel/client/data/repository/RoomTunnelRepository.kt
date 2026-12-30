@@ -3,6 +3,7 @@ package com.zaneschepke.wireguardautotunnel.client.data.repository
 import com.zaneschepke.wireguardautotunnel.client.data.dao.TunnelConfigDao
 import com.zaneschepke.wireguardautotunnel.client.data.mapper.toDomain
 import com.zaneschepke.wireguardautotunnel.client.data.mapper.toEntity
+import com.zaneschepke.wireguardautotunnel.client.domain.model.AppSplitRules
 import com.zaneschepke.wireguardautotunnel.client.domain.model.TunnelConfig as Domain
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.TunnelRepository
 import kotlinx.coroutines.flow.firstOrNull
@@ -79,6 +80,10 @@ class RoomTunnelRepository(private val tunnelConfigDao: TunnelConfigDao) : Tunne
 
     override suspend fun setDdnsTunnel(id: Long, enabled: Boolean) {
         tunnelConfigDao.setDdnsTunnel(id, enabled)
+    }
+
+    override suspend fun updateAppSplit(id: Long, rules: AppSplitRules) {
+        tunnelConfigDao.updateAppSplit(id, rules.mode.ordinal, rules.apps)
     }
 
     override suspend fun ensureGlobalConfigExists() {

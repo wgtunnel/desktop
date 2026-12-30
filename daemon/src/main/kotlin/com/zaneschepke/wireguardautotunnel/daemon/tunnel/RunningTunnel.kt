@@ -2,9 +2,10 @@ package com.zaneschepke.wireguardautotunnel.daemon.tunnel
 
 import co.touchlab.kermit.Logger
 import com.wgtunnel.backend.Tunnel
+import com.wgtunnel.backend.model.split.AppSplit
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.EntryHopDto
-import com.zaneschepke.wireguardautotunnel.core.ipc.dto.TunnelFeaturesDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.request.StartTunnelRequest
+import com.zaneschepke.wireguardautotunnel.daemon.dto.toCore
 
 private val log = Logger.withTag("RunningTunnel")
 
@@ -16,16 +17,32 @@ class RunningTunnel(
     override val ipStrategy: Tunnel.IpStrategy,
     override val features: Set<Tunnel.Feature>,
     private val entryHop: EntryHopDto? = null,
+    override val appSplit: AppSplit? = null,
 ) : Tunnel {
 
     override val entryIpStrategy: Tunnel.IpStrategy
-        get() = entryHop?.let { ipStrategyOf(it.preferIpv6, it.ipv6RestoreEnabled) } ?: ipStrategy
+        get() =
+            entryHop?.let { (val preferIpv6, val ipv6RestoreEnabled) ->
+                ipStrategyOf(preferIpv6, ipv6RestoreEnabled)
+            } ?: ipStrategy
 
     override val entryDynamicDnsRecovery: Boolean
         get() = entryHop?.dynamicDnsRecovery == true
 
     override val id: Int
         get() = tunnelId
+
+    fun withAppSplit(appSplit: AppSplit?) =
+        RunningTunnel(
+            tunnelId,
+            name,
+            isMetered,
+            scriptsEnabled,
+            ipStrategy,
+            features,
+            entryHop,
+            appSplit,
+        )
 
     override fun updateState(state: Tunnel.State) {
         log.i { "Tunnel $id ($name) state changed → $state" }
@@ -62,30 +79,12 @@ class RunningTunnel(
                 ipStrategy = strategy,
                 features = features,
                 entryHop = request.entryHop,
+                appSplit = request.appSplit?.toCore(),
             )
         }
 
         private fun ipStrategyOf(preferIpv6: Boolean, restore: Boolean): Tunnel.IpStrategy =
             if (preferIpv6) Tunnel.IpStrategy.PreferIpv6(recoveryEnabled = restore)
             else Tunnel.IpStrategy.Ipv4Only
-
-        fun fromFeatures(
-            id: Int,
-            name: String,
-            features: TunnelFeaturesDto = TunnelFeaturesDto(),
-            preferIpv6: Boolean = false,
-            ipv6RestoreEnabled: Boolean = false,
-        ): RunningTunnel {
-            return fromRequest(
-                id,
-                StartTunnelRequest(
-                    name = name,
-                    quickConfig = "",
-                    features = features,
-                    preferIpv6 = preferIpv6,
-                    ipv6RestoreEnabled = ipv6RestoreEnabled,
-                ),
-            )
-        }
     }
 }

@@ -10,6 +10,7 @@ import androidx.room3.RoomDatabaseConstructor
 import androidx.room3.migration.AutoMigrationSpec
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
+import com.zaneschepke.wireguardautotunnel.client.data.converter.AppIdentityListConverter
 import com.zaneschepke.wireguardautotunnel.client.data.converter.AppKeyringConverter
 import com.zaneschepke.wireguardautotunnel.client.data.converter.StringListConverter
 import com.zaneschepke.wireguardautotunnel.client.data.dao.AutoTunnelSettingsDao
@@ -44,7 +45,7 @@ import com.zaneschepke.wireguardautotunnel.client.data.entity.TunnelGroup
             AutoTunnelSettings::class,
             DisplaySettings::class,
         ],
-    version = 10,
+    version = 11,
     exportSchema = true,
     autoMigrations =
         [
@@ -56,9 +57,14 @@ import com.zaneschepke.wireguardautotunnel.client.data.entity.TunnelGroup
             AutoMigration(from = 6, to = 7),
             AutoMigration(from = 8, to = 9),
             AutoMigration(from = 9, to = 10, spec = AppDatabase.ThemeSplitMigration::class),
+            AutoMigration(from = 10, to = 11),
         ],
 )
-@ColumnTypeConverters(AppKeyringConverter::class, StringListConverter::class)
+@ColumnTypeConverters(
+    AppKeyringConverter::class,
+    StringListConverter::class,
+    AppIdentityListConverter::class,
+)
 @ConstructedBy(AppDatabaseConstructor::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun tunnelConfigDao(): TunnelConfigDao

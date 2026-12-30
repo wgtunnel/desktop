@@ -59,7 +59,16 @@ fun OptionPickerMenu(
             }
             HorizontalDivider()
         }
-        options.forEachIndexed { index, (val leadingIcon, val label, val onClick, val selected, val description1 = description, val enabled, val inactiveReason) ->
+        options.forEachIndexed {
+            index,
+            (
+                val leadingIcon,
+                val label,
+                val onClick,
+                val selected,
+                val description1 = description,
+                val enabled,
+                val inactiveReason) ->
             SurfaceRow(
                 title = label,
                 onClick = onClick,

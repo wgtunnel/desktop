@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import co.touchlab.kermit.Logger
 import com.dokar.sonner.ToastType
 import com.wgtunnel.backup.BackupArchive
+import com.zaneschepke.wireguardautotunnel.client.data.backup.BackupOs
 import com.zaneschepke.wireguardautotunnel.client.data.backup.DatabaseBackup
 import com.zaneschepke.wireguardautotunnel.client.data.backup.RestoreStage
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.ClientCacheRepository
@@ -26,6 +27,7 @@ import com.zaneschepke.wireguardautotunnel.desktop.ui.sideeffects.AppSideEffect
 import com.zaneschepke.wireguardautotunnel.desktop.update.AppRelauncher
 import com.zaneschepke.wireguardautotunnel.desktop.util.FileDialogs
 import com.zaneschepke.wireguardautotunnel.desktop.util.FileUtils
+import com.zaneschepke.wireguardautotunnel.desktop.util.runSuspendCatching
 import io.github.vinceglb.filekit.dialogs.FileKitType
 import io.github.vinceglb.filekit.name
 import io.github.vinceglb.filekit.readBytes
@@ -33,7 +35,10 @@ import io.github.vinceglb.filekit.size
 import java.io.ByteArrayOutputStream
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.system.exitProcess
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.orbitmvi.orbit.OrbitContainerHost
@@ -45,7 +50,12 @@ sealed interface BackupDialog {
 
     data object Backup : BackupDialog
 
-    class Restore(val bytes: ByteArray, val name: String, val encrypted: Boolean) : BackupDialog
+    class Restore(
+        val bytes: ByteArray,
+        val name: String,
+        val encrypted: Boolean,
+        val otherOs: String? = null,
+    ) : BackupDialog
 
     data object RestoreReady : BackupDialog
 }
@@ -92,7 +102,7 @@ class BackupViewModel(
             )
             return@intent
         }
-        runCatching {
+        runSuspendCatching {
             val out = ByteArrayOutputStream()
             databaseBackup.write(out, password)
             PermissionsHelper.writeOwnerOnly(handle.file.toPath(), out.toByteArray())
@@ -130,7 +140,7 @@ class BackupViewModel(
             fail(Res.string.restore_failed_invalid_file)
             return@intent
         }
-        val bytes = runCatching { file.readBytes() }.getOrNull()
+        val bytes = runSuspendCatching { file.readBytes() }.getOrNull()
         if (bytes == null) {
             fail(Res.string.restore_failed)
             return@intent
@@ -142,6 +152,14 @@ class BackupViewModel(
                         bytes,
                         file.name,
                         BackupArchive.isEncrypted(bytes, file.name),
+                        // Read without the password, only to warn; the restore decides again
+                        // from the authenticated manifest
+                        BackupArchive.peekManifest(bytes, file.name)
+                            ?.takeIf {
+                                it.platform == BackupArchive.PLATFORM_DESKTOP &&
+                                    !BackupOs.appRulesApply(it.os)
+                            }
+                            ?.let { it.os.orEmpty() },
                     ),
             )
         }
@@ -165,22 +183,29 @@ class BackupViewModel(
             RestoreStage.Failed -> return@intent fail(Res.string.restore_failed)
         }
         // Auto-tunnel would start a tunnel from the old settings before the restart
-        val stopped = runCatching {
-            autoTunnelCoordinator.pause().getOrThrow()
-            tunnelCoordinator.stopActiveTunnels().getOrThrow()
-            // Stopping reports success even when a stop failed, so we check what is still running
-            val running = backendService.getStatus().getOrThrow().activeTunnels
-            check(running.isEmpty()) { "${running.size} tunnels still running" }
-        }
+        val stopped =
+            try {
+                runSuspendCatching {
+                    autoTunnelCoordinator.pause().getOrThrow()
+                    tunnelCoordinator.stopActiveTunnels().getOrThrow()
+                    // Stopping reports success even when a stop failed, so we check what is still
+                    // running
+                    val running = backendService.getStatus().getOrThrow().activeTunnels
+                    check(running.isEmpty()) { "${running.size} tunnels still running" }
+                }
+            } catch (e: CancellationException) {
+                // Leaving the screen mid-stop would otherwise leave auto-tunnel paused
+                withContext(NonCancellable) { cancelRestore() }
+                throw e
+            }
         if (stopped.isFailure) {
             log.e(stopped.exceptionOrNull()) { "Stopping tunnels for the restore failed" }
-            databaseBackup.cancelStaged()
-            autoTunnelCoordinator.resume()
+            cancelRestore()
             fail(Res.string.restore_failed_stop_tunnels)
             return@intent
         }
         // The id would name a different tunnel, or none, in the restored database
-        runCatching { clientCacheRepository.clearLastStartedTunnelId() }
+        runSuspendCatching { clientCacheRepository.clearLastStartedTunnelId() }
             .onFailure { log.w(it) { "Could not clear the last started tunnel" } }
         if (AppRelauncher.canRelaunch()) AppRelauncher.relaunch()
         // Only reached when the relaunch couldn't start, the restore applies on the next start
@@ -189,6 +214,11 @@ class BackupViewModel(
 
     fun quitToFinishRestore() {
         exitProcess(0)
+    }
+
+    private suspend fun cancelRestore() {
+        databaseBackup.cancelStaged()
+        autoTunnelCoordinator.resume()
     }
 
     private suspend fun Syntax<BackupUiState, AppSideEffect>.fail(

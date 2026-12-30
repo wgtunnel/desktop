@@ -74,6 +74,7 @@ class DatabaseBackup(
                         platform = BackupArchive.PLATFORM_DESKTOP,
                         schemaVersion = version,
                         appVersionName = appVersion,
+                        os = BackupOs.current,
                     )
                 BackupArchive.write(out, bytes, manifest, password)
             }
@@ -101,20 +102,27 @@ class DatabaseBackup(
                     log.e(e) { "Reading the backup failed" }
                     return@withContext RestoreStage.Failed
                 }
-            val databaseBytes =
+            val backup =
                 when (decoded) {
-                    is DecodedBackup.Ok -> decoded.database
+                    is DecodedBackup.Ok -> decoded
                     DecodedBackup.WrongPassword -> return@withContext RestoreStage.WrongPassword
                     DecodedBackup.Invalid -> return@withContext RestoreStage.InvalidFile
                     DecodedBackup.NewerVersion -> return@withContext RestoreStage.NewerVersion
                     DecodedBackup.WrongPlatform -> return@withContext RestoreStage.WrongPlatform
                 }
+            val manifest = backup.manifest
             runCatching {
                 withScratchDir { dir ->
                     val restored = File(dir, "restored.db")
-                    restored.writeBytes(databaseBytes)
+                    restored.writeBytes(backup.database)
                     BundledSQLiteDriver().open(restored.absolutePath).use { connection ->
                         check(connection.quickCheck()) { "restored database is corrupt" }
+                        if (!BackupOs.appRulesApply(manifest?.os)) {
+                            log.i {
+                                "Backup is from ${manifest?.os ?: "another system"}, clearing app rules"
+                            }
+                            connection.clearAppRules()
+                        }
                         connection.transformEncryptedColumns {
                             Crypto.encryptWithMasterKey(it, secretKey)
                         }
@@ -198,7 +206,7 @@ private fun SQLiteConnection.transformEncryptedColumns(transform: (String) -> St
                 }
             }
             prepare("UPDATE $table SET $column = ? WHERE rowid = ?").use { statement ->
-                rows.forEach { (rowId, value) ->
+                rows.forEach { [rowId, value] ->
                     statement.bindText(1, transform(value))
                     statement.bindLong(2, rowId)
                     statement.step()
@@ -210,6 +218,20 @@ private fun SQLiteConnection.transformEncryptedColumns(transform: (String) -> St
     } catch (error: Throwable) {
         execSQL("ROLLBACK")
         throw error
+    }
+}
+
+/**
+ * Turns split tunneling off for every tunnel and empties the block list, so every app uses the
+ * tunnel. For backups from another system, whose app rules would never match a program here.
+ */
+internal fun SQLiteConnection.clearAppRules() {
+    // Older schemas may not have app rules yet
+    if (hasColumn("tunnel_config", "app_split_mode")) {
+        execSQL("UPDATE tunnel_config SET app_split_mode = 0, app_split_apps = '[]'")
+    }
+    if (hasColumn("general_settings", "blocked_apps")) {
+        execSQL("UPDATE general_settings SET blocked_apps = ''")
     }
 }
 

@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.CallSplit
+import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.HdrAuto
 import androidx.compose.material.icons.outlined.Route
@@ -26,12 +28,17 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.Res
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.advanced
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.amnezia_for_all_tunnels
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.amnezia_for_all_tunnels_desc
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.blocked_apps
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.blocked_apps_desc
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.packet_ttl
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.packet_ttl_hint
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.packet_ttl_hotspot
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.privacy_and_censorship
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.save
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.select
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.split_tunneling
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.split_tunneling_for_all_tunnels
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.split_tunneling_for_all_tunnels_desc
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.system_default
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.LocalNavController
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.button.SurfaceRow
@@ -46,6 +53,7 @@ import com.zaneschepke.wireguardautotunnel.desktop.ui.common.textbox.Configurati
 import com.zaneschepke.wireguardautotunnel.desktop.ui.navigation.Route
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.settings.advanced.components.HOTSPOT_TTL
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.settings.advanced.components.PacketTtlMenu
+import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.appsplit.blockedAppsSummary
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.SettingsViewModel
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -100,6 +108,43 @@ fun AdvancedScreen(viewModel: SettingsViewModel = koinViewModel()) {
             verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.Top),
             modifier = Modifier.fillMaxSize().padding(padding),
         ) {
+            Column {
+                GroupLabel(
+                    stringResource(Res.string.split_tunneling),
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+                SurfaceRow(
+                    leading = {
+                        Icon(Icons.AutoMirrored.Outlined.CallSplit, contentDescription = null)
+                    },
+                    title = stringResource(Res.string.split_tunneling_for_all_tunnels),
+                    trailing = { modifier ->
+                        SwitchWithDivider(
+                            checked = uiState.settings.isGlobalSplitTunnelEnabled,
+                            onClick = viewModel::onGlobalSplitTunnel,
+                            modifier = modifier,
+                        )
+                    },
+                    description = {
+                        DescriptionText(
+                            stringResource(Res.string.split_tunneling_for_all_tunnels_desc),
+                        )
+                    },
+                    onClick = { navController.push(Route.GlobalAppSplit) },
+                )
+                SurfaceRow(
+                    leading = { Icon(Icons.Outlined.Block, contentDescription = null) },
+                    title = stringResource(Res.string.blocked_apps),
+                    description = {
+                        DescriptionText(
+                            stringResource(Res.string.blocked_apps_desc) +
+                                " · " +
+                                blockedAppsSummary(uiState.settings.blockedApps),
+                        )
+                    },
+                    onClick = { navController.push(Route.BlockedApps) },
+                )
+            }
             Column {
                 GroupLabel(
                     stringResource(Res.string.privacy_and_censorship),

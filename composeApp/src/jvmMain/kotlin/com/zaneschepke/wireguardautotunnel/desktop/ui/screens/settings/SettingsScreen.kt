@@ -118,6 +118,7 @@ fun SettingsScreen(
         is BackupDialog.Restore ->
             RestoreDialog(
                 encrypted = dialog.encrypted,
+                otherOs = dialog.otherOs,
                 busy = backupState.busy,
                 wrongPassword = backupState.wrongPassword,
                 onConfirm = backupViewModel::restore,
@@ -224,24 +225,6 @@ fun SettingsScreen(
                     description = { DescriptionText(stringResource(Res.string.advanced_desc)) },
                     onClick = { navController.push(Route.Advanced) },
                 )
-                SurfaceRow(
-                    leading = { Icon(Icons.Outlined.Lan, contentDescription = null) },
-                    title = stringResource(Res.string.local_network_sharing),
-                    description = {
-                        DescriptionText(stringResource(Res.string.local_network_sharing_desc))
-                    },
-                    enabled = uiState.daemonConnected,
-                    trailing = {
-                        RequiresDaemonTooltip(daemonConnected = uiState.daemonConnected) {
-                            ThemedSwitch(
-                                checked = uiState.lockdown.bypassLan,
-                                enabled = uiState.daemonConnected,
-                                onClick = { viewModel.onBypassLan(it) },
-                            )
-                        }
-                    },
-                    onClick = { viewModel.onBypassLan(!uiState.lockdown.bypassLan) },
-                )
             }
             Column {
                 GroupLabel(
@@ -263,6 +246,24 @@ fun SettingsScreen(
                         }
                     },
                     onClick = { viewModel.onKillSwitchEnabled(!uiState.lockdownEnabled) },
+                )
+                SurfaceRow(
+                    leading = { Icon(Icons.Outlined.Lan, contentDescription = null) },
+                    title = stringResource(Res.string.local_network_sharing),
+                    description = {
+                        DescriptionText(stringResource(Res.string.local_network_sharing_desc))
+                    },
+                    enabled = uiState.lockdownEnabled && uiState.daemonConnected,
+                    trailing = {
+                        RequiresDaemonTooltip(daemonConnected = uiState.daemonConnected) {
+                            ThemedSwitch(
+                                checked = uiState.lockdown.bypassLan,
+                                enabled = uiState.lockdownEnabled && uiState.daemonConnected,
+                                onClick = { viewModel.onBypassLan(it) },
+                            )
+                        }
+                    },
+                    onClick = { viewModel.onBypassLan(!uiState.lockdown.bypassLan) },
                 )
                 SurfaceRow(
                     leading = { Icon(Icons.Outlined.RestartAlt, contentDescription = null) },

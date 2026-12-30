@@ -127,6 +127,11 @@ import dev.nucleusframework.tray.Tray
 import dev.nucleusframework.window.material.MaterialDecoratedWindow
 import dev.nucleusframework.window.material.MaterialTitleBar
 import dev.nucleusframework.window.newFullscreenControls
+import java.awt.GraphicsEnvironment
+import java.awt.Rectangle
+import java.nio.file.Paths
+import javax.crypto.SecretKey
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
@@ -143,11 +148,6 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.dsl.koinConfiguration
 import org.orbitmvi.orbit.compose.collectAsState
-import java.awt.GraphicsEnvironment
-import java.awt.Rectangle
-import java.nio.file.Paths
-import javax.crypto.SecretKey
-import kotlin.time.Duration.Companion.milliseconds
 
 private val DEFAULT_WINDOW_SIZE = DpSize(900.dp, 650.dp)
 
@@ -164,10 +164,10 @@ private fun loadInitialWindowState(): InitialWindowState {
             WindowPosition.PlatformDefault,
             WindowPlacement.Floating,
         )
-    (val width, val height, val x, val y, val isMaximized) = runCatching { runBlocking { PropertiesClientCacheRepository().getWindowBounds() } }
-        .getOrNull() ?: return default
-    val savedRect =
-        Rectangle(x.toInt(), y.toInt(), width.toInt(), height.toInt())
+    (val width, val height, val x, val y, val isMaximized) =
+        runCatching { runBlocking { PropertiesClientCacheRepository().getWindowBounds() } }
+            .getOrNull() ?: return default
+    val savedRect = Rectangle(x.toInt(), y.toInt(), width.toInt(), height.toInt())
     // If the saved position doesn't land on any currently connected screen, fallback to default
     val onScreen = runCatching {
         GraphicsEnvironment.getLocalGraphicsEnvironment().screenDevices.any {
@@ -229,7 +229,8 @@ fun main(args: Array<String>) {
 
             var themeConfig by remember { mutableStateOf(ThemeConfig()) }
 
-            (val size1 = size, val position1 = position, val placement) = remember { loadInitialWindowState() }
+            (val size1 = size, val position1 = position, val placement) =
+                remember { loadInitialWindowState() }
             val windowState =
                 rememberWindowState(
                     size = size1,
@@ -344,7 +345,9 @@ fun main(args: Array<String>) {
             val daemonService = koinInject<DaemonService>()
             val backendService = koinInject<BackendService>()
             val trayStatus by remember {
-                combine(daemonService.alive, backendService.statusFlow()) { alive, (val killSwitchEnabled, val activeTunnels) ->
+                combine(daemonService.alive, backendService.statusFlow()) {
+                    alive,
+                    (val killSwitchEnabled, val activeTunnels) ->
                     if (alive) activeTunnels to killSwitchEnabled
                     else emptyList<TunnelStatus>() to false
                 }

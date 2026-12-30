@@ -2,6 +2,8 @@ package com.zaneschepke.wireguardautotunnel.desktop.di
 
 import com.zaneschepke.wireguardautotunnel.desktop.service.DaemonRestarter
 import com.zaneschepke.wireguardautotunnel.desktop.update.AppUpdater
+import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.AppListTarget
+import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.AppSplitViewModel
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.AppViewModel
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.AutoTunnelViewModel
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.BackupViewModel
@@ -29,8 +31,9 @@ val viewModelModule = module {
     viewModelOf(::AppViewModel)
     viewModelOf(::TunnelsViewModel)
     viewModelOf(::TunnelPickerViewModel)
-    viewModel { [id: Long] -> TunnelViewModel(get(), get(), get(), get(), get(), get(), id) }
+    viewModel { [id: Long] -> TunnelViewModel(get(), get(), get(), get(), get(), get(), get(), id) }
     viewModelOf(::GlobalAmneziaViewModel)
+    viewModel { [target: AppListTarget] -> AppSplitViewModel(get(), get(), get(), target) }
     viewModelOf(::SettingsViewModel)
     viewModelOf(::BackupViewModel)
     viewModelOf(::DnsViewModel)

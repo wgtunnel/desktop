@@ -5,6 +5,7 @@ import com.zaneschepke.wireguardautotunnel.client.domain.repository.LockdownSett
 import com.zaneschepke.wireguardautotunnel.client.service.BackendService
 import com.zaneschepke.wireguardautotunnel.client.service.DaemonService
 import com.zaneschepke.wireguardautotunnel.core.ipc.Routes
+import com.zaneschepke.wireguardautotunnel.core.ipc.dto.AppSplitSupportDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.BackendStatus
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.KillSwitchConfigDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.TunnelEventDto
@@ -72,6 +73,10 @@ class UdsBackendService(
     override suspend fun getStatus(): Result<BackendStatus> = runCatching {
         val response = client.get(Routes.BACKEND_STATUS)
         response.body<BackendStatus>()
+    }
+
+    override suspend fun getAppSplitSupport(): Result<AppSplitSupportDto> = runCatching {
+        client.get(Routes.BACKEND_APP_SPLIT_SUPPORT).body<AppSplitSupportDto>()
     }
 
     override fun statusFlow(): Flow<BackendStatus> = status

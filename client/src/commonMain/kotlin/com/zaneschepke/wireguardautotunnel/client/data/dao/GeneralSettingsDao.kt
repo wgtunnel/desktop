@@ -3,6 +3,7 @@ package com.zaneschepke.wireguardautotunnel.client.data.dao
 import androidx.room3.Dao
 import androidx.room3.Query
 import com.zaneschepke.wireguardautotunnel.client.data.entity.GeneralSettings
+import com.zaneschepke.wireguardautotunnel.client.domain.model.AppIdentity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -22,6 +23,12 @@ interface GeneralSettingsDao {
 
     @Query("UPDATE general_settings SET global_amnezia_enabled = :enabled WHERE id = 1")
     suspend fun updateGlobalAmneziaEnabled(enabled: Boolean)
+
+    @Query("UPDATE general_settings SET global_split_tunnel_enabled = :enabled WHERE id = 1")
+    suspend fun updateGlobalSplitTunnelEnabled(enabled: Boolean)
+
+    @Query("UPDATE general_settings SET blocked_apps = :apps WHERE id = 1")
+    suspend fun updateBlockedApps(apps: List<AppIdentity>)
 
     @Query("UPDATE general_settings SET packet_ttl = :ttl WHERE id = 1")
     suspend fun updatePacketTtl(ttl: Int?)

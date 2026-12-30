@@ -29,6 +29,7 @@ object Routes {
     const val BACKEND_KILL_SWITCH = "$BACKEND_BASE/kill-switch"
     const val BACKEND_LOCAL_NETWORKS = "$BACKEND_BASE/local-networks"
     const val BACKEND_BOOTSTRAP_DNS = "$BACKEND_BASE/bootstrap-dns"
+    const val BACKEND_APP_SPLIT_SUPPORT = "$BACKEND_BASE/app-split/support"
 
     object Tunnels {
         private const val BASE = "/tunnel"
@@ -36,9 +37,12 @@ object Routes {
         // for server
         const val START_TEMPLATE = "$BASE/{id}/start"
         const val STOP_TEMPLATE = "$BASE/{id}/stop"
+        const val APP_SPLIT_TEMPLATE = "$BASE/{id}/app-split"
 
         fun start(id: Long) = "$BASE/$id/start"
 
         fun stop(id: Long) = "$BASE/$id/stop"
+
+        fun appSplit(id: Long) = "$BASE/$id/app-split"
     }
 }

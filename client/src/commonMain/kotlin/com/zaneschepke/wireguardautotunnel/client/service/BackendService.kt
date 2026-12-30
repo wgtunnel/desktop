@@ -1,5 +1,6 @@
 package com.zaneschepke.wireguardautotunnel.client.service
 
+import com.zaneschepke.wireguardautotunnel.core.ipc.dto.AppSplitSupportDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.BackendStatus
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.KillSwitchConfigDto
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.TunnelEventDto
@@ -15,6 +16,9 @@ interface BackendService {
     suspend fun setLocalNetworks(networks: Set<String>): Result<Unit>
 
     suspend fun getStatus(): Result<BackendStatus>
+
+    /** Whether the daemon's host can enforce per-app split tunneling. */
+    suspend fun getAppSplitSupport(): Result<AppSplitSupportDto>
 
     fun statusFlow(): Flow<BackendStatus>
 

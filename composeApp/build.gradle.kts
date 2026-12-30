@@ -153,6 +153,8 @@ kotlin {
             implementation(libs.nucleus.updater.runtime)
             implementation(libs.nucleus.autolaunch)
             implementation(libs.nucleus.service.management.macos)
+            // Windows registry, Store packages and program icons for the split tunneling picker
+            implementation(libs.jna.platform)
             implementation(project(":daemon"))
         }
     }

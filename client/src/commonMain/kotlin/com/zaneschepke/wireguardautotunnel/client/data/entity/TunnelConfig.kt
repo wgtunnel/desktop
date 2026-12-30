@@ -9,6 +9,7 @@ import androidx.room3.PrimaryKey
 import com.zaneschepke.wireguardautotunnel.client.data.converter.AppKeyringConverter
 import com.zaneschepke.wireguardautotunnel.client.data.converter.StringListConverter
 import com.zaneschepke.wireguardautotunnel.client.data.model.EncryptedField
+import com.zaneschepke.wireguardautotunnel.client.domain.model.AppIdentity
 
 @Entity(
     tableName = "tunnel_config",
@@ -56,4 +57,7 @@ data class TunnelConfig(
     @ColumnInfo(name = "fallback_tunnel_ids", defaultValue = "") val fallbackTunnelIds: String = "",
     @ColumnInfo(name = "fallback_group_id", defaultValue = "NULL")
     val fallbackGroupId: Long? = null,
+    @ColumnInfo(name = "app_split_mode", defaultValue = "0") val appSplitMode: Int = 0,
+    @ColumnInfo(name = "app_split_apps", defaultValue = "[]")
+    val appSplitApps: List<AppIdentity> = emptyList(),
 )

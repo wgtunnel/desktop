@@ -73,7 +73,7 @@ class TunnelDaemon(
         daemonLog.i { "Daemon starting on ${osName()}" }
 
         runBlocking {
-            // Applies whenever the firewall blocks, for the kill switch or a full tunnel
+            // A kill switch setting: with it off, only the tunnel config decides what stays outside
             val localNetworks =
                 cacheRepository.getLocalNetworks()
                     ?: cacheRepository.getKillSwitchConfig()?.allowedIps.orEmpty()
@@ -108,7 +108,7 @@ class TunnelDaemon(
                 daemonLog.i { "Restored auto-tunnel after a daemon restart" }
                 return@launch
             }
-            session.tunnels.forEach { (id, request) ->
+            session.tunnels.forEach { [id, request] ->
                 daemonLog.i { "Restoring tunnel ${request.name} after a daemon restart" }
                 // Bootstrap waits for a network and retries on its own, so one start is enough.
                 autoTunnelSupervisor.tunnelActionMutex

@@ -4,9 +4,7 @@ import co.touchlab.kermit.CommonWriter
 import co.touchlab.kermit.Logger
 import com.wgtunnel.backend.TunnelBackend
 import com.wgtunnel.backend.system.DesktopFirewall
-import com.wgtunnel.backend.system.FileOwner
 import com.zaneschepke.wireguardautotunnel.core.helper.FilePathsHelper
-import com.zaneschepke.wireguardautotunnel.core.helper.WindowsSid
 import com.zaneschepke.wireguardautotunnel.core.profile.AppVariant
 import com.zaneschepke.wireguardautotunnel.daemon.autotunnel.AutoTunnelSupervisor
 import com.zaneschepke.wireguardautotunnel.daemon.data.DaemonSessionStore
@@ -33,7 +31,6 @@ fun main(args: Array<String>) {
     AppVariant.applyProcessDefaults()
     initLogger()
     log.i { "Daemon variant=${AppVariant.current.id} packaged=${AppVariant.isPackaged()}" }
-    WindowsSid.ownerSidLookup = { path -> FileOwner.sidOf(path.toString()) }
 
     val json = Json {
         ignoreUnknownKeys = true

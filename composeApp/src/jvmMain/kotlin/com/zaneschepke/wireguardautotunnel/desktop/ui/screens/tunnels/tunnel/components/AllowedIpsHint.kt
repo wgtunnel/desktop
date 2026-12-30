@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.wgtunnel.parser.Config
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.Res
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.disallowed_ips_kill_switch_note
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.disallowed_ips_tip
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.effective_allowed_ips
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.effective_allowed_ips_peer
@@ -41,7 +42,7 @@ fun AllowedIpsHint(rawConfig: String, modifier: Modifier = Modifier) {
             effective.isNotEmpty() ->
                 SelectionContainer {
                     Column {
-                        effective.forEach { (index, ips) ->
+                        effective.forEach { [index, ips] ->
                             val shown = ips.ifEmpty { "-" }
                             Text(
                                 if (peers.size > 1) {
@@ -57,6 +58,11 @@ fun AllowedIpsHint(rawConfig: String, modifier: Modifier = Modifier) {
                                 color = color,
                             )
                         }
+                        Text(
+                            stringResource(Res.string.disallowed_ips_kill_switch_note),
+                            style = style,
+                            color = color,
+                        )
                     }
                 }
             fullTunnel ->

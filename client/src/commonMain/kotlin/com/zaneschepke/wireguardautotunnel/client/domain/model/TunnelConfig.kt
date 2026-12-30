@@ -27,6 +27,7 @@ data class TunnelConfig(
     val failoverTiming: FailoverTiming = FailoverTiming.AfterRecovery,
     val fallbackTunnelIds: List<Long> = emptyList(),
     val fallbackGroupId: Long? = null,
+    val appSplit: AppSplitRules = AppSplitRules.Off,
 ) {
 
     fun resolveFallbacks(tunnels: List<TunnelConfig>): List<TunnelConfig> {

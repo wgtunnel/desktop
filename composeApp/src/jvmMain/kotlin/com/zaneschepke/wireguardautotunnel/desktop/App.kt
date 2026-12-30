@@ -1,22 +1,9 @@
 package com.zaneschepke.wireguardautotunnel.desktop
 
+import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuOpen
 import androidx.compose.material.icons.filled.Bolt
@@ -24,38 +11,13 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.outlined.Router
 import androidx.compose.material.icons.outlined.VpnKey
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.WideNavigationRail
-import androidx.compose.material3.WideNavigationRailItem
-import androidx.compose.material3.WideNavigationRailValue
-import androidx.compose.material3.rememberWideNavigationRailState
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.PointerButton
-import androidx.compose.ui.input.pointer.PointerEvent
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.*
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -70,14 +32,7 @@ import com.dokar.sonner.TextToastAction
 import com.dokar.sonner.Toast
 import com.dokar.sonner.ToasterState
 import com.zaneschepke.wireguardautotunnel.client.domain.enums.TunnelMode
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.Res
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.auto_tunnel_active
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.collapse_rail
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.connecting_to_daemon
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.daemon_connected
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.expand_rail
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.kill_switch_on
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.syncing_with_daemon
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.*
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.LocalNavController
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.LocalToaster
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.label.StatusLed
@@ -111,6 +66,7 @@ import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.TunnelsScr
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.picker.TunnelPickerScreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.ConfigScreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.TunnelSettingsScreen
+import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.appsplit.AppSplitScreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.tunnel.failover.FailoverScreen
 import com.zaneschepke.wireguardautotunnel.desktop.ui.sideeffects.AppSideEffect
 import com.zaneschepke.wireguardautotunnel.desktop.ui.state.AppUiState
@@ -122,6 +78,8 @@ import com.zaneschepke.wireguardautotunnel.desktop.update.AppUpdater
 import com.zaneschepke.wireguardautotunnel.desktop.update.UpdateState
 import com.zaneschepke.wireguardautotunnel.desktop.util.asTitleString
 import com.zaneschepke.wireguardautotunnel.desktop.util.toClipEntry
+import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.AppListTarget
+import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.AppSplitViewModel
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.AppViewModel
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.TunnelViewModel
 import io.github.sudarshanmhasrup.localina.api.LocalinaApp
@@ -132,7 +90,6 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import org.orbitmvi.orbit.compose.collectSideEffect
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun App(uiState: AppUiState, viewModel: AppViewModel, toaster: ToasterState) {
     val backStack = rememberNavBackStack(listOf<NavKey>(Route.Tunnels))
@@ -379,6 +336,17 @@ fun App(uiState: AppUiState, viewModel: AppViewModel, toaster: ToasterState) {
                                             koinViewModel(parameters = { parametersOf(it.id) })
                                         FailoverScreen(viewModel)
                                     }
+                                    entry<Route.AppSplit> {
+                                        AppSplitScreen(
+                                            appListViewModel(AppListTarget.Tunnel(it.id)),
+                                        )
+                                    }
+                                    entry<Route.GlobalAppSplit> {
+                                        AppSplitScreen(appListViewModel(AppListTarget.GlobalSplit))
+                                    }
+                                    entry<Route.BlockedApps> {
+                                        AppSplitScreen(appListViewModel(AppListTarget.Blocked))
+                                    }
                                     entry<Route.TunnelPicker> { (val kind, val id) ->
                                         TunnelPickerScreen(kind, id)
                                     }
@@ -475,3 +443,7 @@ private fun StatusFooter(uiState: AppUiState) {
 @OptIn(ExperimentalComposeUiApi::class)
 private val PointerEvent.isBackButtonPress: Boolean
     get() = type == PointerEventType.Press && button == PointerButton.Back
+
+@Composable
+private fun appListViewModel(target: AppListTarget): AppSplitViewModel =
+    koinViewModel(key = target.toString(), parameters = { parametersOf(target) })

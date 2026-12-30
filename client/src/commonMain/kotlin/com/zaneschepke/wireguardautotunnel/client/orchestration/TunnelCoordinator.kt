@@ -143,18 +143,16 @@ class TunnelCoordinator(
     ): StartTunnelRequest {
         var config = AmneziaConfigNormalizer.ensureAmneziaCompatibility(tunnelConfig.asConfig())
         val dnsSettings = dnsSettingsRepository.get()
+        // splitTunnel copies the global tunnel's app lists in the config text, which only Android
+        // uses. Desktop's app rules are in the database and resolved separately
         val policy =
             ConfigReconciler.ConfigReconcilePolicy(
                 dns = dnsSettings.isGlobalTunnelConfigDnsEnabled,
                 splitTunnel = false,
                 amnezia = snapshot.general.isGlobalAmneziaEnabled,
             )
-        val globalConfig =
-            if (policy.hasAnyOverrides) {
-                tunnelRepository.globalTunnelFlow.firstOrNull()?.asConfig()
-            } else {
-                null
-            }
+        val globalTunnel = tunnelRepository.globalTunnelFlow.firstOrNull()
+        val globalConfig = if (policy.hasAnyOverrides) globalTunnel?.asConfig() else null
         if (policy.hasAnyOverrides) {
             config = ConfigReconciler.reconcileConfig(config, globalConfig, policy)
         }
@@ -198,6 +196,7 @@ class TunnelCoordinator(
             bootstrapDns = dnsSettings.toBootstrapDnsModeRequest(),
             // Read directly, so a restart right after saving gets the new value
             packetTtl = settingsRepository.get().packetTtl,
+            appSplit = AppSplitResolver.resolve(tunnelConfig, globalTunnel, snapshot.general),
         )
     }
 

@@ -7,11 +7,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -27,6 +25,7 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.langua
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.selected
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.LocalNavController
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.button.SurfaceRow
+import com.zaneschepke.wireguardautotunnel.desktop.ui.common.icon.SelectedIcon
 import com.zaneschepke.wireguardautotunnel.desktop.util.LocaleUtil
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.AppViewModel
 import java.text.Collator
@@ -82,11 +81,7 @@ fun LanguageScreen(appViewModel: AppViewModel) {
                     trailing =
                         if (uiState.locale == null) {
                             { _ ->
-                                Icon(
-                                    Icons.Outlined.Check,
-                                    contentDescription = stringResource(Res.string.selected),
-                                    tint = MaterialTheme.colorScheme.primary,
-                                )
+                                SelectedIcon()
                             }
                         } else null,
                     onClick = { appViewModel.setLocale(null) },
@@ -104,11 +99,7 @@ fun LanguageScreen(appViewModel: AppViewModel) {
                     trailing =
                         if (isSelected) {
                             { _ ->
-                                Icon(
-                                    Icons.Outlined.Check,
-                                    contentDescription = stringResource(Res.string.selected),
-                                    tint = MaterialTheme.colorScheme.primary,
-                                )
+                                SelectedIcon()
                             }
                         } else null,
                     onClick = { appViewModel.setLocale(tag) },

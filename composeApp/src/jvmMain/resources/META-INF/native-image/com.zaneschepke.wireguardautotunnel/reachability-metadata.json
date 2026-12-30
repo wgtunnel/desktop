@@ -2,11 +2,21 @@
   "reflection": [
     {
       "type": "sun.net.www.protocol.http.Handler",
-      "methods": [{ "name": "<init>", "parameterTypes": [] }]
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
     },
     {
       "type": "sun.net.www.protocol.https.Handler",
-      "methods": [{ "name": "<init>", "parameterTypes": [] }]
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
     },
     {
       "type": "java.util.Locale",
@@ -16,6 +26,145 @@
           "parameterTypes": [
             "java.util.Locale$Category"
           ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.sun.jna.platform.win32.GDI32"
+        ]
+      }
+    },
+    {
+      "type": "com.sun.jna.platform.win32.GDI32",
+      "jniAccessible": true,
+      "allPublicMethods": true
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.sun.jna.platform.win32.Advapi32"
+        ]
+      }
+    },
+    {
+      "type": "com.sun.jna.platform.win32.Advapi32",
+      "jniAccessible": true,
+      "allPublicMethods": true
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.sun.jna.platform.win32.User32"
+        ]
+      }
+    },
+    {
+      "type": "com.sun.jna.platform.win32.User32",
+      "jniAccessible": true,
+      "allPublicMethods": true
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.sun.jna.platform.win32.Shell32"
+        ]
+      }
+    },
+    {
+      "type": "com.sun.jna.platform.win32.Shell32",
+      "jniAccessible": true,
+      "allPublicMethods": true
+    },
+    {
+      "type": "com.sun.jna.platform.win32.WinReg$HKEY",
+      "allPublicConstructors": true
+    },
+    {
+      "type": "com.sun.jna.platform.win32.WinReg$HKEYByReference",
+      "allPublicConstructors": true
+    },
+    {
+      "type": "com.sun.jna.platform.win32.WinDef$HICON",
+      "allPublicConstructors": true
+    },
+    {
+      "type": "com.sun.jna.platform.win32.WinNT$HANDLE",
+      "allPublicConstructors": true
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.zaneschepke.wireguardautotunnel.desktop.apps.WinStoreApps$ShlwapiExt"
+        ]
+      }
+    },
+    {
+      "type": "com.zaneschepke.wireguardautotunnel.desktop.apps.WinStoreApps$ShlwapiExt",
+      "jniAccessible": true,
+      "allPublicMethods": true
+    },
+    {
+      "type": "com.sun.jna.platform.win32.WinGDI$ICONINFO",
+      "allDeclaredFields": true,
+      "allPublicFields": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "com.sun.jna.platform.win32.WinGDI$BITMAPINFO",
+      "allDeclaredFields": true,
+      "allPublicFields": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "com.sun.jna.platform.win32.WinGDI$BITMAPINFOHEADER",
+      "allDeclaredFields": true,
+      "allPublicFields": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "com.sun.jna.platform.win32.WinGDI$RGBQUAD",
+      "allDeclaredFields": true,
+      "allPublicFields": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "com.sun.jna.platform.win32.WinDef$HBITMAP",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.sun.jna.platform.win32.WinDef$HDC",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.zaneschepke.wireguardautotunnel.desktop.apps.WinStoreApps$Kernel32Ext"
+        ]
+      }
+    },
+    {
+      "type": "com.zaneschepke.wireguardautotunnel.desktop.apps.WinStoreApps$Kernel32Ext",
+      "jniAccessible": true,
+      "allPublicMethods": true
+    },
+    {
+      "type": "com.sun.jna.ptr.IntByReference",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
         }
       ]
     }
