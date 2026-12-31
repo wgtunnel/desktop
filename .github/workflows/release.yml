@@ -158,7 +158,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Dispatch update for homebrew tap
-        uses: peter-evans/repository-dispatch@v4.0.1
+        uses: peter-evans/repository-dispatch@v4.0.2
         with:
           token: ${{ secrets.PAT }}
           repository: wgtunnel/homebrew-wgtunnel
