@@ -52,6 +52,11 @@ workflows:
         - 'vedantmgoyal9/winget-releaser@v2'
     '.github/workflows/release.yml':
         - 'peter-evans/repository-dispatch@v4.0.2'
+    '.github/workflows/screenshots.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'actions/setup-go@v7.1.0'
+        - 'actions/setup-java@v6.3.0'
+        - 'actions/upload-artifact@v7.0.2'
 dependencies:
     'actions/checkout@v7.0.1':
         ref: 'v7.0.1'

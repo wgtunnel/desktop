@@ -31,7 +31,6 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.automa
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.black
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.bootstrap_system_dns_desc
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.dark
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.hide
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.darker
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.darkest
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.default_dns_desc
@@ -47,8 +46,8 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.dot
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.dot_desc
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.encrypted_dns
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.encrypted_dns_desc
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.hide
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.light
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.show
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.local_proxy
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.local_proxy_desc
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.minutes_template
@@ -56,6 +55,7 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.plain_
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.plain_dns_desc
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.proxy
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.seconds_template
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.show
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.split_dns
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.split_dns_desc
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.split_suffix_target_desc_system

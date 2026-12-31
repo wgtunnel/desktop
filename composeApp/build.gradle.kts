@@ -157,6 +157,7 @@ kotlin {
             implementation(libs.jna.platform)
             implementation(project(":daemon"))
         }
+        jvmTest.dependencies { implementation(libs.compose.ui.test) }
     }
     compilerOptions {
         freeCompilerArgs.addAll(
@@ -834,3 +835,20 @@ afterEvaluate {
 }
 
 tasks.named("copyNonXmlValueResourcesForJvmMain") { dependsOn("exportLibraryDefinitions") }
+
+// Renders the README and website screenshots, see ScreenshotTest. Everything the app writes stays
+// in build/screenshots, so a real install is never touched.
+tasks.register<Test>("screenshots") {
+    description = "Renders the screenshots into assets/screenshots"
+    group = "documentation"
+    val jvmTest = tasks.named<Test>("jvmTest").get()
+    testClassesDirs = jvmTest.testClassesDirs
+    classpath = jvmTest.classpath
+    filter { includeTestsMatching("*.ScreenshotTest") }
+    val run = layout.buildDirectory.dir("screenshots").get().asFile
+    environment("XDG_DATA_HOME", run.resolve("data").path)
+    environment("XDG_CACHE_HOME", run.resolve("cache").path)
+    systemProperty("screenshots.out", rootProject.file("assets/screenshots").path)
+    outputs.upToDateWhen { false }
+    doFirst { run.deleteRecursively() }
+}

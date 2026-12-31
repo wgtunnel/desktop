@@ -1,0 +1,61 @@
+name: screenshots
+
+# Run by hand after UI changes. The website gallery reads the committed screenshots from master.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Read JDK version
+        id: jdk
+        run: |
+          JDK_VERSION=$(sed -nE 's/^jvm[[:space:]]*=[[:space:]]*"([0-9]+)".*/\1/p' gradle/libs.versions.toml)
+          echo "version=$JDK_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Set up JDK
+        uses: actions/setup-java@v6.3.0
+        with:
+          distribution: 'temurin'
+          java-version: ${{ steps.jdk.outputs.version }}
+          cache: gradle
+
+      # Builds the keyring library
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version: "1.27.5"
+
+      - name: Generate screenshots
+        run: ./gradlew :composeApp:screenshots
+
+      - name: Shrink screenshots
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends oxipng
+          oxipng -q -o 4 --strip safe assets/screenshots/*.png
+
+      - name: Upload failure details
+        if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: screenshot-failure
+          path: composeApp/build/reports/tests/screenshots/
+
+      - name: Commit screenshots
+        run: |
+          git add -A assets/screenshots
+          if git diff --cached --quiet; then
+            echo "Screenshots unchanged"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'docs: update screenshots'
+          git push

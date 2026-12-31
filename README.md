@@ -29,7 +29,12 @@ Auto-tunneling, multihop, a tunnel-independent kill switch, encrypted and split 
 ## Screenshots
 
 <p>
-<img src="assets/screenshots/main_screen.png" width="800" alt="Main">
+<img src="assets/screenshots/1_tunnels.png" width="800" alt="Tunnels">
+</p>
+<p>
+<img src="assets/screenshots/3_live_tunnel.png" width="264" alt="Live tunnel">
+<img src="assets/screenshots/4_auto_tunnel.png" width="264" alt="Auto-tunnel">
+<img src="assets/screenshots/5_settings.png" width="264" alt="Settings">
 </p>
 
 ## Supported Platforms
