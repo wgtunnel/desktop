@@ -120,10 +120,12 @@ import dev.nucleusframework.application.nucleusApplication
 import dev.nucleusframework.autolaunch.AutoLaunch
 import dev.nucleusframework.autolaunch.AutoLaunchConfig
 import dev.nucleusframework.autolaunch.AutoLaunchResult
+import dev.nucleusframework.core.runtime.Platform
 import dev.nucleusframework.core.runtime.SingleInstanceManager
 import dev.nucleusframework.darkmodedetector.isSystemInDarkMode
 import dev.nucleusframework.energymanager.EnergyManager
 import dev.nucleusframework.tray.Tray
+import dev.nucleusframework.tray.utils.isMenuBarInDarkMode
 import dev.nucleusframework.window.material.MaterialDecoratedWindow
 import dev.nucleusframework.window.material.MaterialTitleBar
 import dev.nucleusframework.window.newFullscreenControls
@@ -384,11 +386,15 @@ fun main(args: Array<String>) {
 
             // Tray renders iconContent offscreen and only re-renders when its inputs change
             val currentTrayBadgeState by rememberUpdatedState(trayBadgeState)
+            // The macOS menu bar follows the wallpaper, so it can be dark in light mode
+            val isTrayBarDark =
+                if (Platform.Current == Platform.MacOS) isMenuBarInDarkMode()
+                else isSystemInDarkMode()
             Tray(
                 iconContent = {
                     val useLightIcon =
                         when (trayIconAppearance) {
-                            TrayIconAppearance.AUTOMATIC -> isSystemInDarkMode()
+                            TrayIconAppearance.AUTOMATIC -> isTrayBarDark
                             TrayIconAppearance.LIGHT -> true
                             TrayIconAppearance.DARK -> false
                         }
