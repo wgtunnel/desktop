@@ -2,6 +2,7 @@ package com.zaneschepke.wireguardautotunnel.client.domain.repository
 
 import com.zaneschepke.wireguardautotunnel.client.data.model.DarkBackground
 import com.zaneschepke.wireguardautotunnel.client.data.model.Theme
+import com.zaneschepke.wireguardautotunnel.client.data.model.TitleBarMode
 import com.zaneschepke.wireguardautotunnel.client.data.model.TrayIconAppearance
 import com.zaneschepke.wireguardautotunnel.client.domain.enums.MainScreenItem
 import com.zaneschepke.wireguardautotunnel.client.domain.model.DisplaySettings
@@ -23,6 +24,8 @@ interface DisplaySettingsRepository {
     suspend fun updateDarkBackground(background: DarkBackground)
 
     suspend fun updateTrayIconAppearance(appearance: TrayIconAppearance)
+
+    suspend fun updateTitleBar(mode: TitleBarMode)
 
     suspend fun updateMainScreenItem(item: MainScreenItem, visible: Boolean)
 

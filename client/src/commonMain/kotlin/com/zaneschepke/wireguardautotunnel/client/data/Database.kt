@@ -45,7 +45,7 @@ import com.zaneschepke.wireguardautotunnel.client.data.entity.TunnelGroup
             AutoTunnelSettings::class,
             DisplaySettings::class,
         ],
-    version = 11,
+    version = 12,
     exportSchema = true,
     autoMigrations =
         [
@@ -58,6 +58,7 @@ import com.zaneschepke.wireguardautotunnel.client.data.entity.TunnelGroup
             AutoMigration(from = 8, to = 9),
             AutoMigration(from = 9, to = 10, spec = AppDatabase.ThemeSplitMigration::class),
             AutoMigration(from = 10, to = 11),
+            AutoMigration(from = 11, to = 12),
         ],
 )
 @ColumnTypeConverters(

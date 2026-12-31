@@ -67,6 +67,7 @@ import com.dokar.sonner.rememberToasterState
 import com.wgtunnel.backend.BackendLog
 import com.wgtunnel.backend.LogLevel
 import com.zaneschepke.wireguardautotunnel.client.data.EncryptedDataReset
+import com.zaneschepke.wireguardautotunnel.client.data.model.TitleBarMode
 import com.zaneschepke.wireguardautotunnel.client.data.model.TrayIconAppearance
 import com.zaneschepke.wireguardautotunnel.client.data.repository.PropertiesClientCacheRepository
 import com.zaneschepke.wireguardautotunnel.client.di.databaseModule
@@ -113,6 +114,7 @@ import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.WGTunnelTheme
 import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.WarningAmber
 import com.zaneschepke.wireguardautotunnel.desktop.util.TrayHost
 import com.zaneschepke.wireguardautotunnel.desktop.util.gpuSummary
+import com.zaneschepke.wireguardautotunnel.desktop.util.isTilingWindowManager
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.AppViewModel
 import dev.nucleusframework.application.NucleusWindow
 import dev.nucleusframework.application.SingleInstanceRestoreEffect
@@ -152,6 +154,9 @@ import org.koin.dsl.koinConfiguration
 import org.orbitmvi.orbit.compose.collectAsState
 
 private val DEFAULT_WINDOW_SIZE = DpSize(900.dp, 650.dp)
+
+// The session never changes while the app runs
+private val isTilingSession by lazy { isTilingWindowManager() }
 
 private data class InitialWindowState(
     val size: DpSize,
@@ -343,6 +348,15 @@ fun main(args: Array<String>) {
                 displaySettingsRepository.flow.map { it.trayIconAppearance }
             }
                 .collectAsState(TrayIconAppearance.AUTOMATIC)
+            val titleBarMode by remember { displaySettingsRepository.flow.map { it.titleBar } }
+                .collectAsState(TitleBarMode.AUTOMATIC)
+            val showTitleBar =
+                Platform.Current != Platform.Linux ||
+                    when (titleBarMode) {
+                        TitleBarMode.AUTOMATIC -> !isTilingSession
+                        TitleBarMode.SHOW -> true
+                        TitleBarMode.HIDE -> false
+                    }
 
             val daemonService = koinInject<DaemonService>()
             val backendService = koinInject<BackendService>()
@@ -545,23 +559,27 @@ fun main(args: Array<String>) {
                         }
                     }
 
-                    MaterialTitleBar(modifier = Modifier.newFullscreenControls()) { _ ->
-                        Row(
-                            modifier = Modifier.align(Alignment.Start).padding(horizontal = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Image(
-                                painter = painterResource(Res.drawable.titleicon),
-                                contentDescription = null,
-                                modifier = Modifier.size(20.dp),
-                                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface),
-                            )
-                            Text(
-                                text = appName,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
+                    if (showTitleBar) {
+                        MaterialTitleBar(modifier = Modifier.newFullscreenControls()) { _ ->
+                            Row(
+                                modifier =
+                                    Modifier.align(Alignment.Start).padding(horizontal = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Image(
+                                    painter = painterResource(Res.drawable.titleicon),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp),
+                                    colorFilter =
+                                        ColorFilter.tint(MaterialTheme.colorScheme.onSurface),
+                                )
+                                Text(
+                                    text = appName,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                            }
                         }
                     }
 

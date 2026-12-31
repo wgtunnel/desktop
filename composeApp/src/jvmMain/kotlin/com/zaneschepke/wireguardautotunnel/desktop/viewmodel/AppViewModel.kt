@@ -9,6 +9,7 @@ import com.dokar.sonner.ToastType
 import com.materialkolor.ktx.themeColor
 import com.zaneschepke.wireguardautotunnel.client.data.model.DarkBackground
 import com.zaneschepke.wireguardautotunnel.client.data.model.Theme
+import com.zaneschepke.wireguardautotunnel.client.data.model.TitleBarMode
 import com.zaneschepke.wireguardautotunnel.client.data.model.TrayIconAppearance
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.AutoTunnelSettingsRepository
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.ClientCacheRepository
@@ -142,6 +143,7 @@ class AppViewModel(
                             restoreTunnelOnBoot = general.restoreTunnelOnBoot,
                             launchAtLogin = general.launchAtLogin,
                             trayIconAppearance = display.trayIconAppearance,
+                            titleBar = display.titleBar,
                             tunnelMode = general.tunnelMode,
                         )
                     }
@@ -338,6 +340,8 @@ class AppViewModel(
     fun setTrayIconAppearance(appearance: TrayIconAppearance) = intent {
         displayRepository.updateTrayIconAppearance(appearance)
     }
+
+    fun setTitleBar(mode: TitleBarMode) = intent { displayRepository.updateTitleBar(mode) }
 
     // Only called when isWindows or isSystemdActive.
     private fun daemonStartCommand(): String =

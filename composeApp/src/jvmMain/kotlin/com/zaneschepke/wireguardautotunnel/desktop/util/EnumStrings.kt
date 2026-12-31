@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import com.wgtunnel.backend.model.dns.DnsValidationError
 import com.zaneschepke.wireguardautotunnel.client.data.model.DarkBackground
 import com.zaneschepke.wireguardautotunnel.client.data.model.Theme
+import com.zaneschepke.wireguardautotunnel.client.data.model.TitleBarMode
 import com.zaneschepke.wireguardautotunnel.client.data.model.TrayIconAppearance
 import com.zaneschepke.wireguardautotunnel.client.domain.enums.BootstrapDnsProtocol
 import com.zaneschepke.wireguardautotunnel.client.domain.enums.SeamlessRecoveryBounceDelay
@@ -30,6 +31,7 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.automa
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.black
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.bootstrap_system_dns_desc
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.dark
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.hide
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.darker
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.darkest
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.default_dns_desc
@@ -46,6 +48,7 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.dot_de
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.encrypted_dns
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.encrypted_dns_desc
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.light
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.show
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.local_proxy
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.local_proxy_desc
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.minutes_template
@@ -259,4 +262,12 @@ fun TrayIconAppearance.asLabel(): String =
         TrayIconAppearance.AUTOMATIC -> stringResource(Res.string.automatic)
         TrayIconAppearance.LIGHT -> stringResource(Res.string.light)
         TrayIconAppearance.DARK -> stringResource(Res.string.dark)
+    }
+
+@Composable
+fun TitleBarMode.asLabel(): String =
+    when (this) {
+        TitleBarMode.AUTOMATIC -> stringResource(Res.string.automatic)
+        TitleBarMode.SHOW -> stringResource(Res.string.show)
+        TitleBarMode.HIDE -> stringResource(Res.string.hide)
     }

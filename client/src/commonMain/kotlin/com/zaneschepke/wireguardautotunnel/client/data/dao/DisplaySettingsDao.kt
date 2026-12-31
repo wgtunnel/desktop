@@ -29,6 +29,9 @@ interface DisplaySettingsDao {
     @Query("UPDATE display_settings SET tray_icon_appearance = :appearance WHERE id = 1")
     suspend fun updateTrayIconAppearance(appearance: String)
 
+    @Query("UPDATE display_settings SET title_bar = :mode WHERE id = 1")
+    suspend fun updateTitleBar(mode: String)
+
     @Query("UPDATE display_settings SET show_status = :visible WHERE id = 1")
     suspend fun updateShowStatus(visible: Boolean)
 

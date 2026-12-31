@@ -150,6 +150,11 @@
     <string name="tray">Tray</string>
     <string name="tray_icon_color">Tray icon color</string>
     <string name="automatic">Automatic</string>
+    <string name="show">Show</string>
+    <string name="hide">Hide</string>
+    <string name="window">Window</string>
+    <string name="title_bar">Title bar</string>
+    <string name="title_bar_auto_desc">Automatic hides it on tiling window managers</string>
     <string name="tunnel">Tunnel</string>
     <string name="start">Start</string>
     <string name="auto_tunnel_running">Auto-tunnel is running</string>

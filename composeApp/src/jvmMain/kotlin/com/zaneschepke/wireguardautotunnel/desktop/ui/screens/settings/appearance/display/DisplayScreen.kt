@@ -22,6 +22,7 @@ import androidx.compose.material.icons.outlined.DesktopWindows
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.WebAsset
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -52,6 +53,7 @@ import com.dokar.sonner.Toast
 import com.dokar.sonner.ToastType
 import com.zaneschepke.wireguardautotunnel.client.data.model.DarkBackground
 import com.zaneschepke.wireguardautotunnel.client.data.model.Theme
+import com.zaneschepke.wireguardautotunnel.client.data.model.TitleBarMode
 import com.zaneschepke.wireguardautotunnel.client.data.model.TrayIconAppearance
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.Res
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.accent_color
@@ -62,9 +64,12 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.dark_b
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.display_theme
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.not_applied_in_light_mode
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.theme
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.title_bar
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.title_bar_auto_desc
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tray
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tray_icon_color
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.use_system_colors
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.window
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.LocalNavController
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.LocalToaster
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.button.SurfaceRow
@@ -73,6 +78,7 @@ import com.zaneschepke.wireguardautotunnel.desktop.ui.common.dialog.AccentColorP
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.dropdown.LabeledDropdown
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.label.GroupLabel
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.scroll.ScrollableColumn
+import com.zaneschepke.wireguardautotunnel.desktop.ui.common.text.DescriptionText
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.tooltip.CustomTooltip
 import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.AccentPresets
 import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.ThemeConfig
@@ -81,6 +87,7 @@ import com.zaneschepke.wireguardautotunnel.desktop.util.FileDialogs
 import com.zaneschepke.wireguardautotunnel.desktop.util.asLabel
 import com.zaneschepke.wireguardautotunnel.desktop.util.decodeImageBitmap
 import com.zaneschepke.wireguardautotunnel.desktop.viewmodel.AppViewModel
+import dev.nucleusframework.core.runtime.Platform
 import io.github.vinceglb.filekit.dialogs.FileKitType
 import io.github.vinceglb.filekit.readBytes
 import kotlinx.coroutines.Dispatchers
@@ -221,6 +228,25 @@ fun DisplayScreen(appViewModel: AppViewModel) {
                     options = TrayIconAppearance.entries,
                     optionToString = { (it ?: TrayIconAppearance.AUTOMATIC).asLabel() },
                 )
+            }
+            if (Platform.Current == Platform.Linux) {
+                Column {
+                    GroupLabel(
+                        stringResource(Res.string.window),
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    )
+                    LabeledDropdown(
+                        title = stringResource(Res.string.title_bar),
+                        description = {
+                            DescriptionText(stringResource(Res.string.title_bar_auto_desc))
+                        },
+                        leading = { Icon(Icons.Outlined.WebAsset, contentDescription = null) },
+                        currentValue = uiState.titleBar,
+                        onSelected = { selected -> selected?.let { appViewModel.setTitleBar(it) } },
+                        options = TitleBarMode.entries,
+                        optionToString = { (it ?: TitleBarMode.AUTOMATIC).asLabel() },
+                    )
+                }
             }
         }
     }

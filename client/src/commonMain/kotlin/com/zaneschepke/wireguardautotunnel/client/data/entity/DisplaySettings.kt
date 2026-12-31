@@ -16,6 +16,7 @@ data class DisplaySettings(
     @ColumnInfo(name = "custom_seed_color") val customSeedColor: Int? = null,
     @ColumnInfo(name = "tray_icon_appearance", defaultValue = "AUTOMATIC")
     val trayIconAppearance: String = "AUTOMATIC",
+    @ColumnInfo(name = "title_bar", defaultValue = "AUTOMATIC") val titleBar: String = "AUTOMATIC",
     @ColumnInfo(name = "show_status", defaultValue = "1") val showStatus: Boolean = true,
     @ColumnInfo(name = "show_uptime", defaultValue = "1") val showUptime: Boolean = true,
     @ColumnInfo(name = "show_peer_details", defaultValue = "1") val showPeerDetails: Boolean = true,

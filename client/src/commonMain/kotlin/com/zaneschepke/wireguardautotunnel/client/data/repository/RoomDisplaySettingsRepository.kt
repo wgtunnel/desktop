@@ -5,6 +5,7 @@ import com.zaneschepke.wireguardautotunnel.client.data.entity.DisplaySettings as
 import com.zaneschepke.wireguardautotunnel.client.data.mapper.toDomain
 import com.zaneschepke.wireguardautotunnel.client.data.model.DarkBackground
 import com.zaneschepke.wireguardautotunnel.client.data.model.Theme
+import com.zaneschepke.wireguardautotunnel.client.data.model.TitleBarMode
 import com.zaneschepke.wireguardautotunnel.client.data.model.TrayIconAppearance
 import com.zaneschepke.wireguardautotunnel.client.domain.enums.MainScreenItem
 import com.zaneschepke.wireguardautotunnel.client.domain.model.DisplaySettings as Domain
@@ -32,6 +33,8 @@ class RoomDisplaySettingsRepository(private val dao: DisplaySettingsDao) :
 
     override suspend fun updateTrayIconAppearance(appearance: TrayIconAppearance) =
         dao.updateTrayIconAppearance(appearance.name)
+
+    override suspend fun updateTitleBar(mode: TitleBarMode) = dao.updateTitleBar(mode.name)
 
     override suspend fun updateMainScreenItem(item: MainScreenItem, visible: Boolean) =
         when (item) {

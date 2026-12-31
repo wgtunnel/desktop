@@ -2,6 +2,7 @@ package com.zaneschepke.wireguardautotunnel.client.domain.model
 
 import com.zaneschepke.wireguardautotunnel.client.data.model.DarkBackground
 import com.zaneschepke.wireguardautotunnel.client.data.model.Theme
+import com.zaneschepke.wireguardautotunnel.client.data.model.TitleBarMode
 import com.zaneschepke.wireguardautotunnel.client.data.model.TrayIconAppearance
 import com.zaneschepke.wireguardautotunnel.client.domain.enums.MainScreenItem
 import kotlinx.serialization.Serializable
@@ -16,6 +17,8 @@ data class DisplaySettings(
     // ARGB of the chosen accent, null for the default Aqua
     val customSeedColor: Int? = null,
     val trayIconAppearance: TrayIconAppearance = TrayIconAppearance.AUTOMATIC,
+    // Linux only, other platforms always show it
+    val titleBar: TitleBarMode = TitleBarMode.AUTOMATIC,
     val showStatus: Boolean = true,
     val showUptime: Boolean = true,
     val showPeerDetails: Boolean = true,

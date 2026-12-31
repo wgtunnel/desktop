@@ -4,6 +4,7 @@ import com.zaneschepke.wireguardautotunnel.client.data.entity.DisplaySettings as
 import com.zaneschepke.wireguardautotunnel.client.data.entity.GeneralSettings as GeneralEntity
 import com.zaneschepke.wireguardautotunnel.client.data.model.DarkBackground
 import com.zaneschepke.wireguardautotunnel.client.data.model.Theme
+import com.zaneschepke.wireguardautotunnel.client.data.model.TitleBarMode
 import com.zaneschepke.wireguardautotunnel.client.data.model.TrayIconAppearance
 import com.zaneschepke.wireguardautotunnel.client.domain.enums.TunnelMode
 import com.zaneschepke.wireguardautotunnel.client.domain.model.DisplaySettings
@@ -35,6 +36,9 @@ fun DisplayEntity.toDomain(): DisplaySettings =
         trayIconAppearance =
             runCatching { TrayIconAppearance.valueOf(trayIconAppearance.uppercase()) }
                 .getOrDefault(TrayIconAppearance.AUTOMATIC),
+        titleBar =
+            runCatching { TitleBarMode.valueOf(titleBar.uppercase()) }
+                .getOrDefault(TitleBarMode.AUTOMATIC),
         showStatus = showStatus,
         showUptime = showUptime,
         showPeerDetails = showPeerDetails,

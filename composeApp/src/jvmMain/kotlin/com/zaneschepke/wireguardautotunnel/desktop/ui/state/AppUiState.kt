@@ -1,5 +1,6 @@
 package com.zaneschepke.wireguardautotunnel.desktop.ui.state
 
+import com.zaneschepke.wireguardautotunnel.client.data.model.TitleBarMode
 import com.zaneschepke.wireguardautotunnel.client.data.model.TrayIconAppearance
 import com.zaneschepke.wireguardautotunnel.client.domain.enums.TunnelMode
 import com.zaneschepke.wireguardautotunnel.core.ipc.dto.TunnelStatus
@@ -17,6 +18,7 @@ data class AppUiState(
     val isLoaded: Boolean = false,
     val themeConfig: ThemeConfig = ThemeConfig(),
     val trayIconAppearance: TrayIconAppearance = TrayIconAppearance.AUTOMATIC,
+    val titleBar: TitleBarMode = TitleBarMode.AUTOMATIC,
     val daemonStatus: DaemonConnectionStatus = DaemonConnectionStatus.DISCONNECTED,
     // Null means Automatic
     val locale: String? = null,
