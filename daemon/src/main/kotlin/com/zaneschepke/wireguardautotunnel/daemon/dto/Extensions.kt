@@ -37,7 +37,7 @@ fun Tunnel.State.toDto(bootstrap: BootstrapState = BootstrapState.None): TunnelS
         Tunnel.State.Starting -> TunnelState.STARTING
         Tunnel.State.Stopping -> TunnelState.STOPPING
         is Tunnel.State.Up.Healthy -> TunnelState.HEALTHY
-        is Tunnel.State.Up.HandshakeFailure -> TunnelState.HANDSHAKE_FAILURE
+        is Tunnel.State.Up.Unhealthy -> TunnelState.FAILING
     }
 }
 

@@ -43,7 +43,6 @@
     <string name="tunnel_state_starting">Avvio in corso</string>
     <string name="tunnel_state_stopping">Arresto in corso</string>
     <string name="tunnel_state_healthy">Funzionante</string>
-    <string name="tunnel_state_handshake_failure">Handshake non riuscito</string>
     <string name="tunnel_state_resolving_dns">Risoluzione DNS</string>
     <string name="tunnel_state_establishing_connection">Connessione in corso</string>
     <string name="tunnel_state_connected">Connesso</string>

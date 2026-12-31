@@ -13,7 +13,6 @@
     <string name="tunnel_state_starting">Iniciando</string>
     <string name="tunnel_state_stopping">Parando</string>
     <string name="tunnel_state_healthy">Estável</string>
-    <string name="tunnel_state_handshake_failure">Falha no handshake</string>
     <string name="tunnel_state_resolving_dns">Resolvendo DNS</string>
     <string name="tunnel_state_establishing_connection">Estabelecendo conexão</string>
     <string name="tunnel_state_connected">Conectado</string>

@@ -362,7 +362,7 @@ fun main(args: Array<String>) {
             val trayExitLabel = stringResource(Res.string.tray_exit)
             val trayKillSwitchOnLabel = stringResource(Res.string.kill_switch_on)
             val trayTunnelStatus =
-                trayTunnelStatuses.firstOrNull { it.state == TunnelState.HANDSHAKE_FAILURE }
+                trayTunnelStatuses.firstOrNull { it.state == TunnelState.FAILING }
                     ?: trayTunnelStatuses.firstOrNull {
                         it.state == TunnelState.RESOLVING_DNS ||
                             it.state == TunnelState.STOPPING ||

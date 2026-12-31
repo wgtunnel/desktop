@@ -6,7 +6,7 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.Res
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_state_connected
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_state_disconnected
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_state_establishing_connection
-import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_state_handshake_failure
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_state_failing
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_state_healthy
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_state_resolving_dns
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_state_starting
@@ -21,7 +21,7 @@ fun TunnelState.asColor(): Color {
     return when (this) {
         TunnelState.DOWN -> Color.Gray
         TunnelState.HEALTHY -> HealthyGreen
-        TunnelState.HANDSHAKE_FAILURE -> ErrorRed
+        TunnelState.FAILING -> ErrorRed
         TunnelState.RESOLVING_DNS,
         TunnelState.STARTING,
         TunnelState.STOPPING -> WarningAmber
@@ -35,7 +35,7 @@ fun TunnelState.asTooltipMessage(): String {
         TunnelState.STARTING -> stringResource(Res.string.tunnel_state_starting)
         TunnelState.STOPPING -> stringResource(Res.string.tunnel_state_stopping)
         TunnelState.HEALTHY -> stringResource(Res.string.tunnel_state_healthy)
-        TunnelState.HANDSHAKE_FAILURE -> stringResource(Res.string.tunnel_state_handshake_failure)
+        TunnelState.FAILING -> stringResource(Res.string.tunnel_state_failing)
         TunnelState.RESOLVING_DNS -> stringResource(Res.string.tunnel_state_resolving_dns)
     }
 }
@@ -49,6 +49,6 @@ fun TunnelState.asStatusLabel(): String? {
         TunnelState.STARTING -> stringResource(Res.string.tunnel_state_establishing_connection)
         TunnelState.RESOLVING_DNS -> stringResource(Res.string.tunnel_state_resolving_dns)
         TunnelState.HEALTHY -> stringResource(Res.string.tunnel_state_connected)
-        TunnelState.HANDSHAKE_FAILURE -> stringResource(Res.string.tunnel_state_handshake_failure)
+        TunnelState.FAILING -> stringResource(Res.string.tunnel_state_failing)
     }
 }

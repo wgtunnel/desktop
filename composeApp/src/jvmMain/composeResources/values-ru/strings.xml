@@ -13,7 +13,6 @@
     <string name="tunnel_state_starting">запуск</string>
     <string name="tunnel_state_stopping">Останавливается</string>
     <string name="tunnel_state_healthy">Норма</string>
-    <string name="tunnel_state_handshake_failure">ошибка подключения</string>
     <string name="tunnel_state_resolving_dns">сопоставление DNS</string>
     <string name="tunnel_state_establishing_connection">установка соединения</string>
     <string name="tunnel_state_connected">подключён</string>

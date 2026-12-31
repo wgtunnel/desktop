@@ -43,7 +43,7 @@
     <string name="tunnel_state_starting">Starting</string>
     <string name="tunnel_state_stopping">Stopping</string>
     <string name="tunnel_state_healthy">Healthy</string>
-    <string name="tunnel_state_handshake_failure">Handshake failure</string>
+    <string name="tunnel_state_failing">Failing</string>
     <string name="tunnel_state_resolving_dns">Resolving DNS</string>
     <string name="tunnel_state_establishing_connection">Establishing connection</string>
     <string name="tunnel_state_connected">Connected</string>
@@ -435,6 +435,14 @@
     <string name="peer_template">peer: %1$s</string>
     <string name="last_handshake_template">last handshake: %1$s</string>
     <string name="endpoint_lowercase_template">endpoint: %1$s</string>
+    <string name="peer_failing_reason">failing (%1$s)</string>
+    <string name="peer_reason_no_response">no response</string>
+    <string name="peer_reason_unreachable">unreachable</string>
+    <string name="peer_reason_address_family">address family not supported</string>
+    <string name="peer_reason_blocked">blocked</string>
+    <string name="peer_reason_send_failed">send failed</string>
+    <string name="peer_reason_rejected">rejected</string>
+    <string name="peer_reason_busy">server busy</string>
     <string name="statistics">Statistics</string>
     <string name="live_tunnel_statistics">Live tunnel statistics</string>
     <string name="refresh_rate">Refresh rate</string>

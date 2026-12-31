@@ -45,7 +45,6 @@
     <string name="tunnel_state_starting">Spouštění</string>
     <string name="tunnel_state_stopping">Zastavování</string>
     <string name="tunnel_state_healthy">V pořádku</string>
-    <string name="tunnel_state_handshake_failure">Selhání handshaku</string>
     <string name="tunnel_state_resolving_dns">Překládání DNS</string>
     <string name="tunnel_state_establishing_connection">Navazování spojení</string>
     <string name="tunnel_state_connected">Připojeno</string>

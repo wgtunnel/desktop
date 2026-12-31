@@ -13,7 +13,6 @@
     <string name="tunnel_state_starting">Wird gestartet</string>
     <string name="tunnel_state_stopping">Wird gestoppt</string>
     <string name="tunnel_state_healthy">Gesund</string>
-    <string name="tunnel_state_handshake_failure">Handshake Fehler</string>
     <string name="tunnel_state_resolving_dns">DNS auflösen</string>
     <string name="tunnel_state_establishing_connection">Verbindung wird hergestellt</string>
     <string name="tunnel_state_connected">Verbunden</string>
