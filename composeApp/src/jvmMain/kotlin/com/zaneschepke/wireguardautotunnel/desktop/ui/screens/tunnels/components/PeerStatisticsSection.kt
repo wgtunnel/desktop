@@ -20,7 +20,9 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.peer_r
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.peer_reason_send_failed
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.peer_reason_unreachable
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.peer_template
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.speed_per_second
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.status_lowercase_template
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.transfer_with_speed
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_state_failing
 import com.zaneschepke.wireguardautotunnel.desktop.ui.theme.ErrorRed
 import com.zaneschepke.wireguardautotunnel.desktop.util.abbreviateKey
@@ -33,8 +35,8 @@ fun PeerStatisticsSection(peer: ActivePeer, now: Long, display: DisplaySettings)
     val style = MaterialTheme.typography.bodySmall
     val color = MaterialTheme.colorScheme.outline
 
-    val rx = (peer.rxBytes ?: 0L).formatFileSize()
-    val tx = (peer.txBytes ?: 0L).formatFileSize()
+    val rx = transferText(peer.rxBytes ?: 0L, peer.rxBytesPerSecond)
+    val tx = transferText(peer.txBytes ?: 0L, peer.txBytesPerSecond)
     val handshake =
         peer.lastHandshakeSeconds.toAgoDisplay(now) ?: stringResource(Res.string.never).lowercase()
 
@@ -87,4 +89,13 @@ private fun ActivePeer.failingLabel(): String {
             else -> raw
         }
     return stringResource(Res.string.peer_failing_reason, reason)
+}
+
+/** A byte total, followed by the current speed once it's known. */
+@Composable
+private fun transferText(bytes: Long, bytesPerSecond: Long?): String {
+    val total = bytes.formatFileSize()
+    bytesPerSecond ?: return total
+    val speed = stringResource(Res.string.speed_per_second, bytesPerSecond.formatFileSize())
+    return stringResource(Res.string.transfer_with_speed, total, speed)
 }
