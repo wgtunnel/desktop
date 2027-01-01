@@ -7,9 +7,6 @@
     <string name="dismiss">Dismiss</string>
     <string name="collapse_rail">Collapse rail</string>
     <string name="expand_rail">Expand rail</string>
-    <string name="failed_to_read_conf_file">Failed to read .conf file</string>
-    <string name="failed_to_read_zip_archive">Failed to read .zip archive</string>
-    <string name="only_conf_or_zip_supported">Only '.conf' or '.zip' files supported</string>
     <plurals name="import_failed_summary">
         <item quantity="one">%1$d config not imported</item>
         <item quantity="other">%1$d configs not imported</item>
@@ -65,8 +62,6 @@
     <string name="addresses">Addresses</string>
     <string name="dns_servers">DNS servers</string>
     <string name="endpoint">Endpoint</string>
-    <string name="name">Name</string>
-    <string name="seconds">Seconds</string>
     <string name="cancel">Cancel</string>
     <string name="unknown_error">Unknown error occurred</string>
     <string name="tunnel_on_wifi">Tunnel on Wi-Fi</string>
@@ -145,7 +140,6 @@
     <string name="accent_color">Accent color</string>
     <string name="choose_from_image">Choose from image</string>
     <string name="theme_from_image_failed">Could not extract a color from that image.</string>
-    <string name="select_image">Select image</string>
     <string name="choose_accent_color">Choose accent color</string>
     <string name="tray">Tray</string>
     <string name="tray_icon_color">Tray icon color</string>
@@ -235,14 +229,10 @@
     <string name="network_name">Network: </string>
     <string name="wifi">Wi-Fi</string>
     <string name="tunnel_mapping_description">Map tunnels as preferred by Wi-Fi name</string>
-    <string name="monitoring">Monitoring</string>
     <string name="local_network_sharing">Allow LAN traffic</string>
     <string name="local_network_sharing_desc">While the kill switch is on, let local devices like printers through. To reach them while connected, use Exclude LAN in the tunnel's config</string>
-    <string name="info">Info</string>
     <string name="already_donated">Already donated</string>
     <string name="already_donated_description">Disables future donation prompts</string>
-    <string name="mode">Mode</string>
-    <string name="network">Network</string>
     <string name="edit_configuration">Edit configuration</string>
     <string name="view_live_tunnel">View live tunnel</string>
     <string name="ipv6_settings">IPv6 settings</string>
@@ -298,7 +288,7 @@
     <string name="speed_per_second">%1$s/s</string>
     <string name="transfer_with_speed">%1$s · %2$s</string>
     <string name="detail_recovery_attempts">Recovery attempts</string>
-    <string name="detail_recovery_attempts_desc">How many times seamless recovery has restarted the tunnel. Shown after the first</string>
+    <string name="detail_recovery_attempts_desc">How many times seamless recovery has restarted the tunnel. Shown after the first restart</string>
     <string name="detail_peer">Peer details</string>
     <string name="detail_peer_desc">Each peer's shortened public key, data transferred and last handshake</string>
     <string name="detail_endpoint_desc">The server address each peer connects to. Hidden until clicked</string>
@@ -324,7 +314,7 @@
     <string name="default_dns_desc">Standard plain DNS through the tunnel using the tunnel DNS servers</string>
     <string name="encrypted_dns_desc">Encrypted DNS through the tunnel using a custom server</string>
     <string name="split_dns_desc">Split resolution by domain suffix between system DNS and tunnel DNS</string>
-    <string name="system_dns_only_desc">All DNS queries are send to the system's DNS servers and bypass the tunnel</string>
+    <string name="system_dns_only_desc">All DNS queries are sent to the system's DNS servers and bypass the tunnel</string>
     <string name="protocol">Protocol</string>
     <string name="protocol_desc">The transport used for DNS requests through the tunnel</string>
     <string name="tunnel_dns_mode">Tunnel DNS mode</string>
@@ -339,7 +329,7 @@
     <string name="split_suffix_target_desc_tunnel">Domain suffixes routed to tunnel DNS. All other queries use system DNS.</string>
     <string name="split_suffix_target_with_search_domains">%1$s, plus the tunnel's search domains</string>
     <string name="transit_dns_policy">Transit DNS requests</string>
-    <string name="transit_dns_policy_desc">How to handle plain DNS request sent to a server different from the tunnel DNS servers</string>
+    <string name="transit_dns_policy_desc">How to handle plain DNS requests sent to a server different from the tunnel DNS servers</string>
     <string name="transit_dns_redirect">Redirect</string>
     <string name="transit_dns_redirect_desc">Intercepts and redirects these requests to the configured tunnel DNS servers and protocol</string>
     <string name="transit_dns_block">Block</string>
@@ -385,14 +375,13 @@
     <string name="protect_on_startup_desc">Blocks all traffic from the moment the daemon starts at boot, before you log in</string>
     <string name="restore_tunnel_at_login">Restore tunnel at login</string>
     <string name="restore_tunnel_at_login_desc">Restores the last active tunnel at login</string>
-    <string name="launch_at_login">Launch app login</string>
+    <string name="launch_at_login">Launch app at login</string>
     <string name="launch_at_login_desc">App starts in the system tray at login</string>
     <string name="launch_at_login_locked_reason">Required while restore tunnel or auto-tunnel at login is enabled</string>
     <string name="autolaunch_update_failed">Failed to update launch at login setting</string>
     <string name="copied_to_clipboard">Copied to clipboard: %1$s</string>
     <string name="invalid_config_template">Invalid Config: %1$s</string>
     <string name="details">Details</string>
-    <string name="install_update">Install update</string>
     <string name="checking_for_updates">Checking for updates…</string>
     <string name="update_available_version">Update %1$s is available.</string>
     <string name="up_to_date">You're up to date</string>
@@ -403,7 +392,6 @@
     <string name="restart_and_install">Restart &amp; Install</string>
     <string name="ready_to_install_version">Update %1$s is ready. Restart to install.</string>
     <string name="installing_update">Installing…</string>
-    <string name="update_install_failed">Update install failed.</string>
     <string name="socks5_proxy">SOCKS5 proxy</string>
     <string name="socks5_bind_address">SOCKS5 bind address</string>
     <string name="http_proxy">HTTP proxy</string>
@@ -421,7 +409,6 @@
     <string name="logs_empty_hint">Logs appear here while local logging is on.</string>
     <string name="add_a_tunnel">Add a tunnel</string>
     <string name="select_all">Select all</string>
-    <string name="colors">Colors</string>
     <string name="theme">Theme</string>
     <string name="dark_background">Dark background</string>
     <string name="darker">Darker</string>
@@ -478,7 +465,6 @@
     <string name="no_active_tunnel_data">No active tunnel data</string>
     <string name="tunnel_name_empty">Tunnel name cannot be empty</string>
     <string name="tunnel_name_taken">A tunnel named "%1$s" already exists</string>
-    <string name="add">Add</string>
     <string name="bssid" translatable="false">BSSID</string>
     <string name="trusted_bssid">Trusted BSSID</string>
     <string name="trusted_bssid_desc">Access points that disable the tunnel</string>
@@ -537,7 +523,7 @@
     <string name="fallback_to">Fall back to</string>
     <string name="fallback_to_desc">Where auto-tunnel switches to</string>
     <string name="fallback_tunnels">Tunnels</string>
-    <string name="fallback_tunnels_desc">Up to 3, tried in order. Tap a tunnel to add or remove it.</string>
+    <string name="fallback_tunnels_desc">Up to 3, tried in order. Click a tunnel to add or remove it.</string>
     <string name="fallback_position">Fallback %1$d</string>
     <string name="fallback_tunnels_none">None chosen</string>
     <string name="fallback_chosen_tunnels">Tunnels you choose</string>
@@ -574,7 +560,6 @@
     <string name="passwords_do_not_match">Passwords do not match</string>
     <string name="backup_saved_template">Backup saved to %1$s</string>
     <string name="backup_failed">Backup failed</string>
-    <string name="restore_password_title">Encrypted backup</string>
     <string name="restore_confirm_desc">Restoring stops active tunnels and auto-tunnel, replaces all tunnels and settings, then restarts the app.</string>
     <string name="restore_app_rules_cleared">This backup is from %1$s. Its split tunneling app lists and blocked apps don't apply on this computer, so they will be removed and every app will use the tunnel.</string>
     <string name="restore_app_rules_cleared_unknown_os">This backup is from another computer. Its split tunneling app lists and blocked apps may not apply here, so they will be removed and every app will use the tunnel.</string>
