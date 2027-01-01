@@ -22,10 +22,24 @@ private val tilingDesktops =
         "leftwm",
         "spectrwm",
         "dwl",
+        "umbriel",
+        "mango",
+        "miracle-wm",
+        "jay",
+        "pinnacle",
+        "fht-compositor",
+        "scroll",
     )
 
 private val tilingSockets =
-    listOf("HYPRLAND_INSTANCE_SIGNATURE", "SWAYSOCK", "I3SOCK", "NIRI_SOCKET")
+    listOf(
+        "HYPRLAND_INSTANCE_SIGNATURE",
+        "SWAYSOCK",
+        "I3SOCK",
+        "NIRI_SOCKET",
+        "UMBRIEL_SOCKET",
+        "FHTC_SOCKET_PATH",
+    )
 
 /** Whether the session looks like a tiling window manager, where a title bar has no use. */
 fun isTilingWindowManager(): Boolean {
