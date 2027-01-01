@@ -259,6 +259,8 @@
     <string name="ping_servers">Pingowanie serwerów</string>
     <string name="pinging_servers">Pingowanie serwerów…</string>
     <string name="ping_unreachable">nieosiągalny</string>
+    <string name="speed_per_second">%1$s/s</string>
+    <string name="transfer_with_speed">%1$s · %2$s</string>
     <string name="detail_recovery_attempts">Próby odzyskania</string>
     <string name="detail_recovery_attempts_desc">Ile razy bezproblemowe odzyskiwanie ponownie uruchomiło tunel. Wyświetlane po pierwszym</string>
     <string name="detail_peer">Szczegóły peera</string>
