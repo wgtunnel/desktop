@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_from_scratch">Vytvoriť od začiatku</string>
+    <string name="copy_public_key">Skopírovať verejný kľúč</string>
+    <string name="rotate_keys">Otočiť kľúče</string>
+    <string name="tunnels">Tunely</string>
+    <string name="privacy_policy">Zobraziť zásady ochrany osobných údajov</string>
+    <string name="thank_you">Ďakujeme, že používate WG Tunnel!</string>
+    <string name="config_changes_saved">Zmeny konfigurácie boli uložené.</string>
+    <string name="addresses">Adresy</string>
+    <string name="dns_servers">Adresy DNS serverov</string>
+    <string name="endpoint">Koncový bod</string>
+    <string name="name">Meno</string>
+    <string name="seconds">Sekundy</string>
+    <string name="cancel">Zrušiť</string>
+    <string name="unknown_error">Došlo k neznámej chybe</string>
+    <string name="tunnel_on_wifi">Tunel na nedôveryhodnej wifi</string>
+    <string name="email_subject">Podpora tunela WG</string>
+    <string name="docs_description">Prečítajte si dokumentáciu</string>
+    <string name="email_description">Pošlite mi e-mail</string>
+    <string name="delete_tunnel">Vymazanie tunela</string>
+    <string name="delete_tunnel_message">Naozaj chcete tieto tunely odstrániť?</string>
+    <string name="yes">Áno</string>
+    <string name="set_primary_tunnel">Tunel použitý v prípade nekonfigurovaného preferovaného tunela</string>
+    <string name="support">Podpora</string>
+    <string name="never">Nikdy</string>
+    <string name="appearance">Vzhľad</string>
+    <string name="light">Svetlá</string>
+    <string name="dark">Tmavá</string>
+    <string name="display_theme">Motív zobrazenia</string>
+    <string name="language">Jazyk</string>
+    <string name="primary_tunnel">Predvolený tunel</string>
+    <string name="learn_more">Zistiť viac</string>
+    <string name="okay">Dobre</string>
+    <string name="fallback_tunnels">Tunely</string>
+</resources>
