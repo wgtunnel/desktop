@@ -40,6 +40,7 @@
     <string name="tunnel_state_starting">Avvio in corso</string>
     <string name="tunnel_state_stopping">Arresto in corso</string>
     <string name="tunnel_state_healthy">Funzionante</string>
+    <string name="tunnel_state_failing">Non funzionante</string>
     <string name="tunnel_state_resolving_dns">Risoluzione DNS</string>
     <string name="tunnel_state_establishing_connection">Connessione in corso</string>
     <string name="tunnel_state_connected">Connesso</string>
@@ -88,7 +89,7 @@
     <string name="donate_action">Donazioni</string>
     <string name="donation_prompt_message">Grazie per aver scelto WG Tunnel! Se puoi, valuta di sostenere il progetto per mantenerlo gratuito e migliorarlo.</string>
     <string name="local_logging">Monitor dei log locali</string>
-    <string name="stop_on_no_internet">Arresta in assenza di connessione internet</string>
+    <string name="stop_on_no_internet">Ferma in assenza di rete</string>
     <string name="stop">Ferma</string>
     <string name="auto_tunnel">Tunnel automatico</string>
     <string name="save">Salva</string>
@@ -132,6 +133,11 @@
     <string name="tray">Area di notifica</string>
     <string name="tray_icon_color">Colore dell\'icona nell\'area di notifica</string>
     <string name="automatic">Automatico</string>
+    <string name="show">Mostra</string>
+    <string name="hide">Nascondi</string>
+    <string name="window">Finestra</string>
+    <string name="title_bar">Barra del titolo</string>
+    <string name="title_bar_auto_desc">Automatico la nasconde nei window manager a tiling</string>
     <string name="tunnel">Tunnel</string>
     <string name="start">Avvia</string>
     <string name="auto_tunnel_running">Tunnel automatico attivo</string>
@@ -186,6 +192,7 @@
     <string name="wifi">Wi-Fi</string>
     <string name="tunnel_mapping_description">Associa i tunnel preferiti in base al nome Wi-Fi</string>
     <string name="local_network_sharing">Abilita traffico LAN</string>
+    <string name="local_network_sharing_desc">Mentre il kill switch è attivo, lascia passare i dispositivi locali come le stampanti. Per raggiungerli mentre sei connesso, usa Escludi la LAN nella configurazione del tunnel</string>
     <string name="already_donated">Già donato</string>
     <string name="already_donated_description">Disattiva le richieste di donazioni future</string>
     <string name="edit_configuration">Modifica configurazione</string>
@@ -220,8 +227,8 @@
     <string name="packet_ttl_custom">Personalizzato</string>
     <string name="packet_ttl_custom_value">Personalizzato (%1$d)</string>
     <string name="system_default">Predefinito del sistema</string>
-    <string name="monitoring_and_recovery">Monitoraggio e ripristino</string>
-    <string name="monitoring_and_recovery_desc">Statistiche, ripristino del tunnel</string>
+    <string name="monitoring_and_recovery">Monitoraggio e recupero</string>
+    <string name="monitoring_and_recovery_desc">Statistiche, recupero del tunnel</string>
     <string name="advanced">Avanzate</string>
     <string name="advanced_desc">Privacy e censura</string>
     <string name="privacy_and_censorship">Privacy e censura</string>
@@ -240,13 +247,16 @@
     <string name="ping_servers">Ping dei server</string>
     <string name="pinging_servers">Ping dei server in corso…</string>
     <string name="ping_unreachable">irraggiungibile</string>
+    <string name="speed_per_second">%1$s/s</string>
+    <string name="transfer_with_speed">%1$s · %2$s</string>
     <string name="detail_recovery_attempts">Tentativi di recupero</string>
+    <string name="detail_recovery_attempts_desc">Quante volte il recupero senza interruzioni ha riavviato il tunnel. Mostrato dopo la prima volta</string>
     <string name="detail_peer">Dettagli dei peer</string>
     <string name="detail_peer_desc">Chiave pubblica abbreviata di ogni peer, dati trasferiti e ultimo handshake</string>
     <string name="detail_endpoint_desc">L\'indirizzo del server a cui si connette ogni peer. Nascosto finché non fai clic</string>
     <string name="detail_proxy">Indirizzi proxy</string>
     <string name="detail_proxy_desc">Gli indirizzi locali del proxy SOCKS5 e HTTP, in modalità proxy</string>
-    <string name="seamless_recovery_attempt_message">Rilevato un problema di connessione. Ripristino di %1$s in corso…</string>
+    <string name="seamless_recovery_attempt_message">Rilevato un problema di connessione. Recupero di %1$s in corso…</string>
     <string name="ipv4_fallback_message">%1$s è passato alla connettività IPv4</string>
     <string name="ipv6_recovery_message">%1$s ha ripristinato la connettività IPv6</string>
     <string name="dynamic_dns_message">%1$s aggiornato dopo la modifica del DNS dinamico</string>
@@ -266,6 +276,7 @@
     <string name="default_dns_desc">DNS standard in chiaro attraverso il tunnel, con i server DNS del tunnel</string>
     <string name="encrypted_dns_desc">DNS cifrato attraverso il tunnel, con un server personalizzato</string>
     <string name="split_dns_desc">Dividi la risoluzione tra DNS di sistema e DNS del tunnel in base al suffisso di dominio</string>
+    <string name="system_dns_only_desc">Tutte le richieste DNS vengono inviate ai server DNS di sistema, aggirando il tunnel</string>
     <string name="protocol">Protocollo</string>
     <string name="protocol_desc">Il trasporto usato per le richieste DNS attraverso il tunnel</string>
     <string name="tunnel_dns_mode">Modalità DNS del tunnel</string>
@@ -280,6 +291,7 @@
     <string name="split_suffix_target_desc_tunnel">I suffissi di dominio vengono instradati al DNS del tunnel. Tutte le altre richieste usano il DNS di sistema.</string>
     <string name="split_suffix_target_with_search_domains">%1$s, più i domini di ricerca del tunnel</string>
     <string name="transit_dns_policy">Richieste DNS in transito</string>
+    <string name="transit_dns_policy_desc">Come gestire le richieste DNS in chiaro inviate a un server diverso dai server DNS del tunnel</string>
     <string name="transit_dns_redirect">Reindirizza</string>
     <string name="transit_dns_redirect_desc">Intercetta queste richieste e le reindirizza ai server DNS e al protocollo configurati per il tunnel</string>
     <string name="transit_dns_block">Blocca</string>
@@ -325,6 +337,7 @@
     <string name="protect_on_startup_desc">Blocca tutto il traffico dal momento in cui il daemon parte all\'avvio, prima che tu acceda</string>
     <string name="restore_tunnel_at_login">Ripristina il tunnel all\'accesso</string>
     <string name="restore_tunnel_at_login_desc">Ripristina l\'ultimo tunnel attivo all\'accesso</string>
+    <string name="launch_at_login">Avvia l\'app all\'accesso</string>
     <string name="launch_at_login_desc">L\'app si avvia nell\'area di notifica all\'accesso</string>
     <string name="launch_at_login_locked_reason">Necessario finché è attivo il ripristino del tunnel o del tunnel automatico all\'accesso</string>
     <string name="autolaunch_update_failed">Impossibile aggiornare l\'impostazione di avvio all\'accesso</string>
@@ -372,6 +385,7 @@
     <string name="status_lowercase_template">stato: %1$s</string>
     <string name="recovery_attempts_template">tentativi di recupero: %1$d</string>
     <string name="uptime_lowercase_template">attivo da: %1$s</string>
+    <string name="allowed_ips_local_overlap_template">%1$s è anche la tua rete locale. Il sistema non lo invierà attraverso il tunnel, quindi viene bloccato</string>
     <string name="socks5_proxy_lowercase_template">proxy socks5: %1$s</string>
     <string name="socks5_proxy_protected_lowercase_template">proxy socks5: %1$s (protetto da password)</string>
     <string name="http_proxy_lowercase_template">proxy http: %1$s</string>
@@ -380,7 +394,14 @@
     <string name="peer_template">peer: %1$s</string>
     <string name="last_handshake_template">ultimo handshake: %1$s</string>
     <string name="endpoint_lowercase_template">endpoint: %1$s</string>
+    <string name="peer_failing_reason">non funzionante (%1$s)</string>
+    <string name="peer_reason_no_response">nessuna risposta</string>
     <string name="peer_reason_unreachable">irraggiungibile</string>
+    <string name="peer_reason_address_family">famiglia di indirizzi non supportata</string>
+    <string name="peer_reason_blocked">bloccato</string>
+    <string name="peer_reason_send_failed">invio non riuscito</string>
+    <string name="peer_reason_rejected">rifiutato</string>
+    <string name="peer_reason_busy">server occupato</string>
     <string name="statistics">Statistiche</string>
     <string name="live_tunnel_statistics">Statistiche del tunnel in tempo reale</string>
     <string name="refresh_rate">Frequenza di aggiornamento</string>
@@ -439,11 +460,14 @@
     <string name="retry">Riprova</string>
     <string name="start_fresh">Inizia da zero</string>
     <string name="start_fresh_title">Eliminare i tuoi tunnel salvati?</string>
-    <string name="start_fresh_desc">Fai questo solo se le chiavi non sono recuperabili, ad esempio dopo che il portachiavi è stato resettato. Tutti i tunnel salvati e le credenziali proxy saranno permanentemente cancellate e non potranno essere recuperate, quindi dovrai importare nuovamente i tuoi tunnel. Le altre tue impostazioni saranno mantenute.</string>
+    <string name="start_fresh_desc">Fallo solo se la chiave non può essere recuperata, ad esempio dopo il ripristino del portachiavi. Tutti i tunnel salvati e le credenziali proxy verranno eliminati definitivamente e non potranno essere recuperati, quindi dovrai importare di nuovo i tuoi tunnel. Le altre impostazioni vengono mantenute.</string>
     <string name="start_fresh_confirm">Cancella e inizia da zero</string>
     <string name="effective_allowed_ips">AllowedIPs effettivi: %1$s</string>
     <string name="effective_allowed_ips_peer">AllowedIPs effettivi del peer %1$d: %2$s</string>
+    <string name="disallowed_ips_tip">Suggerimento: usa Escludi la LAN nel menu, oppure aggiungi DisallowedIPs = … sotto [Peer], per tenere fuori dal tunnel intervalli come la tua LAN.</string>
+    <string name="disallowed_ips_kill_switch_note">Mentre il kill switch è attivo, i DisallowedIPs passano solo dove sono coperti da Abilita traffico LAN.</string>
     <string name="exclude_lan">Escludi la LAN</string>
+    <string name="exclude_lan_desc">Tieni le reti locali fuori dal tunnel per stampanti, condivisioni di file e container. Con il kill switch attivo, attiva anche Abilita traffico LAN</string>
     <string name="clear">Svuota</string>
     <string name="no_tunnels_match">Nessun tunnel corrispondente</string>
     <string name="mapped_rules_count">Regole associate: %1$d</string>
@@ -459,6 +483,7 @@
     <string name="fallback_to">Passa a</string>
     <string name="fallback_to_desc">A cosa passa il tunnel automatico</string>
     <string name="fallback_tunnels">Tunnel</string>
+    <string name="fallback_tunnels_desc">Fino a 3, provati in ordine. Tocca un tunnel per aggiungerlo o rimuoverlo.</string>
     <string name="fallback_position">Riserva %1$d</string>
     <string name="fallback_tunnels_none">Nessuno scelto</string>
     <string name="fallback_chosen_tunnels">Tunnel scelti da te</string>
@@ -496,6 +521,8 @@
     <string name="backup_saved_template">Backup salvato in %1$s</string>
     <string name="backup_failed">Backup non riuscito</string>
     <string name="restore_confirm_desc">Il ripristino ferma i tunnel attivi e il tunnel automatico, sostituisce tutti i tunnel e le impostazioni, poi riavvia l\'app.</string>
+    <string name="restore_app_rules_cleared">Questo backup proviene da %1$s. I suoi elenchi di app per lo split tunneling e le app bloccate non valgono su questo computer, quindi verranno rimossi e tutte le app useranno il tunnel.</string>
+    <string name="restore_app_rules_cleared_unknown_os">Questo backup proviene da un altro computer. I suoi elenchi di app per lo split tunneling e le app bloccate potrebbero non valere qui, quindi verranno rimossi e tutte le app useranno il tunnel.</string>
     <string name="restore_failed">Ripristino non riuscito</string>
     <string name="restore_failed_wrong_password">Password errata</string>
     <string name="restore_failed_invalid_file">Seleziona un backup di WG Tunnel valido (.zip)</string>
@@ -506,6 +533,9 @@
     <string name="restore_ready_desc">Esci da WG Tunnel e riaprilo per completare il ripristino. Fino ad allora i tunnel e il tunnel automatico restano disattivati.</string>
     <string name="quit">Esci</string>
     <string name="restore_failed_daemon">Per il ripristino il daemon di WG Tunnel deve essere in esecuzione, così può prima fermare i tunnel attivi</string>
+    <string name="split_tunneling">Split tunneling</string>
+    <string name="split_tunneling_for_all_tunnels">Split tunneling per tutti i tunnel</string>
+    <string name="split_tunneling_for_all_tunnels_desc">Usa lo stesso split tunneling delle app su tutti i tunnel</string>
     <string name="split_mode">Modalità split</string>
     <string name="split_mode_desc">Usa il tunnel per tutte le app, oppure scegli quali app lo usano e quali lo aggirano</string>
     <string name="split_tunnel_all_label">Tutte nel tunnel</string>
@@ -515,7 +545,50 @@
     <string name="split_tunnel_include_desc">Le app selezionate useranno il tunnel, mentre tutte le altre lo aggireranno</string>
     <string name="split_tunnel_exclude_desc">Le app selezionate aggireranno il tunnel, mentre tutte le altre lo useranno</string>
     <string name="all_apps_tunneled">Tutte le app nel tunnel</string>
+    <plurals name="apps_tunneled_count">
+        <item quantity="one">%1$d app nel tunnel</item>
+        <item quantity="other">%1$d app nel tunnel</item>
+    </plurals>
+    <plurals name="apps_bypassed_count">
+        <item quantity="one">%1$d app in bypass</item>
+        <item quantity="other">%1$d app in bypass</item>
+    </plurals>
     <string name="managed_globally">Gestione globale</string>
+    <string name="split_dns_notice">Il DNS non segue le regole delle app</string>
+    <string name="split_dns_notice_desc">Le app risolvono i nomi tramite il resolver di sistema, quindi le richieste seguono le impostazioni DNS del tunnel, non la regola dell\'app. Con un DNS impostato nel tunnel, ogni richiesta passa dal tunnel, anche per le app che lo aggirano.</string>
+    <string name="split_override_notice">Questo elenco resta salvato, ma non viene usato finché lo split tunneling per tutti i tunnel è attivo.</string>
+    <string name="split_not_applied_proxy">L\'elenco delle app resta salvato e torna a essere applicato in modalità VPN. In modalità proxy passano dal tunnel solo le app impostate per usare il proxy.</string>
     <string name="select_apps_to_include">Seleziona le app da includere</string>
     <string name="select_apps_to_exclude">Seleziona le app da escludere</string>
+    <string name="select_apps_to_block">Seleziona le app da bloccare</string>
+    <string name="blocked_apps">App bloccate</string>
+    <string name="blocked_apps_desc">App che non possono connettersi a nulla mentre un tunnel VPN è attivo</string>
+    <string name="blocked_apps_notice">Queste app non possono connettersi mentre un tunnel VPN è attivo, né dentro né fuori dal tunnel. I percorsi che evitano il tunnel, come le reti locali escluse, non sono coperti.</string>
+    <string name="blocked_apps_proxy">Le app bloccate restano salvate e tornano a essere applicate in modalità VPN.</string>
+    <plurals name="apps_blocked_count">
+        <item quantity="one">%1$d app bloccata</item>
+        <item quantity="other">%1$d app bloccate</item>
+    </plurals>
+    <string name="no_apps_blocked">Nessuna app bloccata</string>
+    <string name="app_split_applies_now">Il salvataggio si applica subito. Le app che entrano o escono dal tunnel si riconnettono.</string>
+    <string name="app_split_saved">Modifiche salvate</string>
+    <string name="app_split_saved_reconnect">Modifiche salvate. Le app entrate o uscite dal tunnel si riconnettono.</string>
+    <string name="app_split_add_program">Aggiungi un programma</string>
+    <string name="app_split_add_program_desc">Scegli il file di un programma, ad esempio un AppImage</string>
+    <string name="app_split_programs">Programmi</string>
+    <string name="app_split_installed_apps">App installate</string>
+    <string name="app_split_loading_apps">Ricerca delle app installate…</string>
+    <string name="app_split_no_apps_match">Nessuna app corrispondente</string>
+    <string name="app_split_not_installed">Non installata</string>
+    <string name="app_split_flatpak">Flatpak</string>
+    <string name="app_split_snap">Snap</string>
+    <string name="app_split_remove">Rimuovi</string>
+    <string name="app_split_script">%1$s è uno script, quindi non può essere riconosciuto dal suo file. Scegli la sua app dall\'elenco, oppure il programma che avvia.</string>
+    <string name="app_split_not_a_program">%1$s non è un programma</string>
+    <string name="app_split_interpreter_title">Aggiungere %1$s?</string>
+    <string name="app_split_interpreter_desc">%1$s esegue altri programmi, quindi questa regola vale per tutto ciò che esegue, non per una sola app. Per una sola app, sceglila invece dall\'elenco.</string>
+    <string name="app_split_add_anyway">Aggiungi comunque</string>
+    <string name="app_split_unsupported">Non disponibile su questo sistema</string>
+    <string name="app_split_unsupported_os">Lo split tunneling delle app non è ancora disponibile su questo sistema operativo.</string>
+    <string name="app_split_unsupported_unknown">Questo sistema non può applicare lo split tunneling delle app. Il log del daemon contiene i dettagli.</string>
 </resources>
