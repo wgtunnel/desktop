@@ -9,7 +9,17 @@
     <string name="expand_rail">Expandir barra lateral</string>
     <string name="failed_to_read_conf_file">Falha ao ler o arquivo .conf</string>
     <string name="failed_to_read_zip_archive">Falha ao ler o arquivo .zip</string>
-    <string name="only_conf_or_zip_supported">Somente arquivos '.conf' ou '.zip' são compatíveis</string>
+    <string name="only_conf_or_zip_supported">Somente arquivos \'.conf\' ou \'.zip\' são compatíveis</string>
+    <string name="create_from_scratch">Criar do zero</string>
+    <string name="new_tunnel_name">Novo túnel</string>
+    <string name="copy_public_key">Copiar chave pública</string>
+    <string name="rotate_keys">Revezar chaves</string>
+    <string name="enable_amnezia_compatibility">Ativar compatibilidade Amnezia</string>
+    <string name="remove_amnezia_compatibility">Remover compatibilidade Amnezia</string>
+    <string name="mimic_quic">Imitar QUIC</string>
+    <string name="mimic_dns">Imitar DNS</string>
+    <string name="mimic_sip">Imitar SIP</string>
+    <string name="tunnel_state_disconnected">Desconectado</string>
     <string name="tunnel_state_starting">Iniciando</string>
     <string name="tunnel_state_stopping">Parando</string>
     <string name="tunnel_state_healthy">Estável</string>
@@ -62,7 +72,7 @@
     <string name="donate_action">Doar</string>
     <string name="donation_prompt_message">Obrigado por usar o WG Tunnel! Se puder, considere apoiar o projeto para mantê-lo gratuito e em constante evolução.</string>
     <string name="local_logging">Monitor de logs local</string>
-    <string name="stop_on_no_internet">Parar quando não houver internet</string>
+    <string name="stop_on_no_internet">Interromper quando não há internet</string>
     <string name="stop">pausar</string>
     <string name="auto_tunnel">Túnel automático</string>
     <string name="save">Salvar</string>
@@ -76,6 +86,7 @@
     <string name="export_logs">Exportar logs armazenados</string>
     <string name="delete_logs">Excluir e limpar logs</string>
     <string name="copy">Copiar</string>
+    <string name="copy_from">Copiar de</string>
     <string name="delete">Excluir</string>
     <string name="export_failed">Falha na exportação: %1$s</string>
     <string name="export_cancelled">Exportação cancelada</string>
@@ -158,8 +169,7 @@
     <string name="wifi">Wi-Fi</string>
     <string name="tunnel_mapping_description">Mapeie os túneis preferenciais por nome do Wi-Fi</string>
     <string name="monitoring">Monitoramento</string>
-    <string name="local_network_sharing">Compartilhamento de rede local</string>
-    <string name="local_network_sharing_desc">Mantenha dispositivos locais, como impressoras, acessíveis quando o kill switch ou um túnel completo bloquear o tráfego</string>
+    <string name="local_network_sharing">Permitir tráfego LAN</string>
     <string name="info">Informações</string>
     <string name="already_donated">Já doei</string>
     <string name="already_donated_description">Desativa futuros pedidos de doação</string>
@@ -189,6 +199,11 @@
     <string name="restore_auto_tunnel_at_login_desc">Reativa o túnel automático no login para que ele decida o que iniciar</string>
     <string name="restore_auto_tunnel_at_login_locked_reason">Desative primeiro a restauração do túnel no login, para que o túnel automático decida o que iniciar</string>
     <string name="local_logging_desc">Armazenamento local de logs com visualizador em tempo real</string>
+    <string name="comma_separated_hint">Separados por vírgula</string>
+    <string name="ping_servers">Executar ping nos servidores</string>
+    <string name="pinging_servers">Executando ping nos servidores…</string>
+    <string name="ping_unreachable">inacessível</string>
+    <string name="detail_recovery_attempts">Tentativas de recuperação</string>
     <string name="tunnel_recovery">Recuperação do túnel</string>
     <string name="seamless_recovery">Recuperação contínua do túnel</string>
     <string name="seamless_recovery_desc">Mantém a proteção durante a recuperação de mudanças de DDNS, trocas de rede e problemas de NAT</string>
@@ -283,6 +298,7 @@
     <string name="socks5_bind_address">Endereço de bind do SOCKS5</string>
     <string name="http_proxy">Proxy HTTP</string>
     <string name="http_bind_address">Endereço de bind do HTTP</string>
+    <string name="password_no_spaces">A senha não pode conter espaços</string>
     <string name="credentials_encrypted_at_rest">Credenciais (criptografadas em repouso)</string>
     <string name="allow_socks4">Permitir clientes SOCKS4</string>
     <string name="allow_socks4_desc">Aceita conexões SOCKS4 no proxy SOCKS5. Disponível apenas quando as credenciais do proxy estão desativadas.</string>
@@ -293,6 +309,7 @@
     <string name="select_all">Selecionar tudo</string>
     <string name="colors">Cores</string>
     <string name="theme">Tema</string>
+    <string name="darker">Mais escuro</string>
     <string name="use_system_colors">Usar cores do sistema</string>
     <string name="auto_tunnel_active">Túnel automático ativado</string>
     <string name="daemon_connected">Daemon conectado</string>
@@ -300,7 +317,6 @@
     <string name="status_lowercase_template">status: %1$s</string>
     <string name="recovery_attempts_template">tentativas de recuperação: %1$d</string>
     <string name="uptime_lowercase_template">tempo ativo: %1$s</string>
-    <string name="allowed_ips_local_overlap_template">%1$s também é a sua rede local, então esse tráfego não passa pelo túnel</string>
     <string name="socks5_proxy_lowercase_template">proxy socks5: %1$s</string>
     <string name="socks5_proxy_protected_lowercase_template">proxy socks5: %1$s (protegido por senha)</string>
     <string name="http_proxy_lowercase_template">proxy http: %1$s</string>
@@ -309,6 +325,7 @@
     <string name="peer_template">peer: %1$s</string>
     <string name="last_handshake_template">último handshake: %1$s</string>
     <string name="endpoint_lowercase_template">endpoint: %1$s</string>
+    <string name="peer_reason_unreachable">inacessível</string>
     <string name="statistics">Estatísticas</string>
     <string name="live_tunnel_statistics">Estatísticas do túnel em tempo real</string>
     <string name="refresh_rate">Taxa de atualização</string>
@@ -368,5 +385,24 @@
     <string name="start_fresh_confirm">Excluir e começar do zero</string>
     <string name="effective_allowed_ips">AllowedIPs efetivos: %1$s</string>
     <string name="effective_allowed_ips_peer">AllowedIPs efetivos do peer %1$d: %2$s</string>
-    <string name="disallowed_ips_tip">Dica: adicione DisallowedIPs = … em [Peer] para manter intervalos, como o da sua rede local, fora do túnel.</string>
+    <string name="exclude_lan">Excluir LAN</string>
+    <string name="fallback_tunnels">Túneis</string>
+    <string name="unreachable_stop">pausar</string>
+    <string name="backup_and_restore">Backup e restauração</string>
+    <string name="backup">Backup</string>
+    <string name="restore">Restaurar</string>
+    <string name="confirm_password">Confirmar senha</string>
+    <string name="passwords_do_not_match">As senhas não coincidem</string>
+    <string name="split_mode">Modo dividido</string>
+    <string name="split_mode_desc">Tunele todos os aplicativos ou escolha quais tunelar ou ignorar</string>
+    <string name="split_tunnel_all_label">Tunelar tudo</string>
+    <string name="split_tunnel_include_label">Tunelar</string>
+    <string name="split_tunnel_exclude_label">Ignorar</string>
+    <string name="split_tunnel_all_desc">Todos os aplicativos usam este túnel</string>
+    <string name="split_tunnel_include_desc">Os aplicativos selecionados passarão pelo túnel, e todos os demais o ignorarão</string>
+    <string name="split_tunnel_exclude_desc">Os aplicativos selecionados ignorarão o túnel, e todos os demais passarão por ele</string>
+    <string name="all_apps_tunneled">Todos os aplicativos tunelados</string>
+    <string name="managed_globally">Gerenciado globalmente</string>
+    <string name="select_apps_to_include">Selecione os aplicativos a incluir</string>
+    <string name="select_apps_to_exclude">Selecione os aplicativos a excluir</string>
 </resources>
