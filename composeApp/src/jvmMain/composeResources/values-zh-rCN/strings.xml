@@ -9,7 +9,17 @@
     <string name="expand_rail">展开</string>
     <string name="failed_to_read_conf_file">读取 .conf 文件失败</string>
     <string name="failed_to_read_zip_archive">读取 .zip 文件失败</string>
-    <string name="only_conf_or_zip_supported">只支持 '.conf' 或 '.zip' 文件</string>
+    <string name="only_conf_or_zip_supported">只支持 \'.conf\' 或 \'.zip\' 文件</string>
+    <string name="create_from_scratch">手动创建</string>
+    <string name="new_tunnel_name">新隧道</string>
+    <string name="copy_public_key">复制公钥</string>
+    <string name="rotate_keys">轮换秘钥</string>
+    <string name="enable_amnezia_compatibility">开启 Amnezia 兼容性</string>
+    <string name="remove_amnezia_compatibility">移除 Amnezia 兼容性</string>
+    <string name="mimic_quic">模拟 QUIC</string>
+    <string name="mimic_dns">模拟 DNS</string>
+    <string name="mimic_sip">模拟 SIP</string>
+    <string name="tunnel_state_disconnected">已断开连接</string>
     <string name="tunnel_state_starting">正在启动</string>
     <string name="tunnel_state_stopping">正在停止</string>
     <string name="tunnel_state_healthy">健康的</string>
@@ -62,7 +72,7 @@
     <string name="donate_action">捐赠</string>
     <string name="donation_prompt_message">感谢使用 WG Tunnel ！如果可以，请考虑支持该项目以保持免费和改进。</string>
     <string name="local_logging">本地日志监视器</string>
-    <string name="stop_on_no_internet">在无网络连接时停止</string>
+    <string name="stop_on_no_internet">无网络时停用</string>
     <string name="stop">停止</string>
     <string name="auto_tunnel">自动隧道</string>
     <string name="save">保存</string>
@@ -76,6 +86,7 @@
     <string name="export_logs">导出已保存的日志</string>
     <string name="delete_logs">删除并清除日志</string>
     <string name="copy">复制</string>
+    <string name="copy_from">复制从</string>
     <string name="delete">删除</string>
     <string name="export_failed">导出失败: %1$s</string>
     <string name="export_cancelled">导出已取消</string>
@@ -159,8 +170,7 @@
 Wi-Fi</string>
     <string name="tunnel_mapping_description">按照 Wi-Fi 名称将隧道映射为首选</string>
     <string name="monitoring">监控</string>
-    <string name="local_network_sharing">本地网络共享</string>
-    <string name="local_network_sharing_desc">当“紧急关闭开关”或完整隧道阻断流量时，确保打印机等本地设备仍可访问</string>
+    <string name="local_network_sharing">允许局域网流量</string>
     <string name="info">信息</string>
     <string name="already_donated">已捐赠</string>
     <string name="already_donated_description">禁用未来捐赠提示</string>
@@ -172,7 +182,7 @@ Wi-Fi</string>
     <string name="peer_resolution">节点解析</string>
     <string name="resolution_method">解析方法</string>
     <string name="resolution_method_desc">建立隧道所需的主机名如何解析</string>
-    <string name="dot"></string>
+    <string name="dot">DNS over TLS (DoT)</string>
     <string name="dot_desc">使用 DNS-over-TLS 解析</string>
     <string name="plain_dns">明文 DNS（53 端口）</string>
     <string name="plain_dns_desc">使用未加密的 DNS 解析</string>
@@ -190,6 +200,12 @@ Wi-Fi</string>
     <string name="restore_auto_tunnel_at_login_desc">重新启用登录时自动隧道, 以决定何时开始</string>
     <string name="restore_auto_tunnel_at_login_locked_reason">首先在登录时关闭恢复隧道功能，这样自动隧道功能才会决定启动哪些进程</string>
     <string name="local_logging_desc">支持实时查看的本地日志存储</string>
+    <string name="comma_separated_hint">英文逗号分隔</string>
+    <string name="ping_servers">Ping 服务器</string>
+    <string name="pinging_servers">正在 Ping 服务器</string>
+    <string name="ping_unreachable">
+不可达</string>
+    <string name="detail_recovery_attempts">恢复尝试</string>
     <string name="tunnel_recovery">隧道恢复</string>
     <string name="seamless_recovery">无缝隧道恢复</string>
     <string name="seamless_recovery_desc">从DDNS变化、网络开关和NAT问题恢复时保持保护</string>
@@ -284,6 +300,7 @@ Wi-Fi</string>
     <string name="socks5_bind_address">SOCKS5 绑定地址</string>
     <string name="http_proxy">HTTP 代理</string>
     <string name="http_bind_address">HTTP 绑定地址</string>
+    <string name="password_no_spaces">密码不能有空格。</string>
     <string name="credentials_encrypted_at_rest">凭据（静态加密）</string>
     <string name="allow_socks4">允许 SOCKS4 客户端</string>
     <string name="allow_socks4_desc">接受 SOCKS5 代理上的 SOCKS4 连接。仅当代理凭据被禁用时有效。</string>
@@ -294,6 +311,7 @@ Wi-Fi</string>
     <string name="select_all">全选</string>
     <string name="colors">颜色</string>
     <string name="theme">主题</string>
+    <string name="darker">颜色更深</string>
     <string name="use_system_colors">使用系统颜色</string>
     <string name="auto_tunnel_active">自动隧道已启用</string>
     <string name="daemon_connected">守护进程已连接</string>
@@ -301,7 +319,6 @@ Wi-Fi</string>
     <string name="status_lowercase_template">状态：%1$s</string>
     <string name="recovery_attempts_template">恢复尝试： %1$d</string>
     <string name="uptime_lowercase_template">运行时间： %1$s</string>
-    <string name="allowed_ips_local_overlap_template">%1$s 也是您的本地网络，所以流量保持在隧道内</string>
     <string name="socks5_proxy_lowercase_template">socks5 代理: %1$s</string>
     <string name="socks5_proxy_protected_lowercase_template">socks5 代理: %1$s (密码保护)</string>
     <string name="http_proxy_lowercase_template">http 代理: %1$s</string>
@@ -310,6 +327,8 @@ Wi-Fi</string>
     <string name="peer_template">节点：%1$s</string>
     <string name="last_handshake_template">最后一次握手：%1$s</string>
     <string name="endpoint_lowercase_template">端点: %1$s</string>
+    <string name="peer_reason_unreachable">
+不可达</string>
     <string name="statistics">统计数据</string>
     <string name="live_tunnel_statistics">实时隧道统计</string>
     <string name="refresh_rate">更新频率</string>
@@ -368,5 +387,25 @@ Wi-Fi</string>
     <string name="start_fresh_confirm">删除并重新开始</string>
     <string name="effective_allowed_ips">有效允许的IP： %1$s</string>
     <string name="effective_allowed_ips_peer">对等点 %1$d 有效允许IP： %2$s</string>
-    <string name="disallowed_ips_tip">提示：在 [Peer] 下方添加 DisallowedIPs = …，以将某些 IP 范围（例如您的局域网）排除在隧道之外。</string>
+    <string name="exclude_lan">排除局域网</string>
+    <string name="fallback_tunnels">隧道列表</string>
+    <string name="unreachable_stop">停止</string>
+    <string name="backup_and_restore">备份和恢复</string>
+    <string name="backup">备份</string>
+    <string name="restore">恢复</string>
+    <string name="confirm_password">确认密码</string>
+    <string name="passwords_do_not_match">密码不一致</string>
+    <string name="split_mode">拆分模式</string>
+    <string name="split_mode_desc">将所有应用都纳入隧道，或选择要纳入隧道或绕过的应用</string>
+    <string name="split_tunnel_all_label">全部隧道</string>
+    <string name="split_tunnel_include_label">隧道</string>
+    <string name="split_tunnel_exclude_label">
+跳过</string>
+    <string name="split_tunnel_all_desc">每个应用都使用这个隧道</string>
+    <string name="split_tunnel_include_desc">所选应用将被隧道传递，所有其他应用都会跳过</string>
+    <string name="split_tunnel_exclude_desc">所有其他应用都已隧道时，所选应用将被跳过</string>
+    <string name="all_apps_tunneled">所有应用均通过隧道传输</string>
+    <string name="managed_globally">全局管理</string>
+    <string name="select_apps_to_include">选择要包含的应用</string>
+    <string name="select_apps_to_exclude">选择要排除的应用</string>
 </resources>
