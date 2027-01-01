@@ -30,6 +30,7 @@ object Routes {
     const val BACKEND_LOCAL_NETWORKS = "$BACKEND_BASE/local-networks"
     const val BACKEND_BOOTSTRAP_DNS = "$BACKEND_BASE/bootstrap-dns"
     const val BACKEND_APP_SPLIT_SUPPORT = "$BACKEND_BASE/app-split/support"
+    const val BACKEND_PING = "$BACKEND_BASE/ping"
 
     object Tunnels {
         private const val BASE = "/tunnel"

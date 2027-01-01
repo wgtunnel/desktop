@@ -6,6 +6,7 @@ import com.zaneschepke.wireguardautotunnel.client.data.backup.DatabaseBackup
 import com.zaneschepke.wireguardautotunnel.client.data.service.DefaultTunnelImportService
 import com.zaneschepke.wireguardautotunnel.client.data.service.UdsBackendService
 import com.zaneschepke.wireguardautotunnel.client.data.service.UdsDaemonService
+import com.zaneschepke.wireguardautotunnel.client.data.service.UdsPingService
 import com.zaneschepke.wireguardautotunnel.client.data.service.UdsTunnelService
 import com.zaneschepke.wireguardautotunnel.client.domain.error.ClientException
 import com.zaneschepke.wireguardautotunnel.client.orchestration.AppSplitSync
@@ -18,6 +19,7 @@ import com.zaneschepke.wireguardautotunnel.client.orchestration.TunnelBackendCoo
 import com.zaneschepke.wireguardautotunnel.client.orchestration.TunnelCoordinator
 import com.zaneschepke.wireguardautotunnel.client.service.BackendService
 import com.zaneschepke.wireguardautotunnel.client.service.DaemonService
+import com.zaneschepke.wireguardautotunnel.client.service.PingService
 import com.zaneschepke.wireguardautotunnel.client.service.TunnelImportService
 import com.zaneschepke.wireguardautotunnel.client.service.TunnelService
 import com.zaneschepke.wireguardautotunnel.core.crypto.HmacProtector
@@ -147,6 +149,7 @@ fun serviceModule(appVersionLabel: String) = module {
         )
     }
     single<TunnelService> { UdsTunnelService(get()) }
+    single<PingService> { UdsPingService(get()) }
     single<BackendService> {
         UdsBackendService(
             client = get(),

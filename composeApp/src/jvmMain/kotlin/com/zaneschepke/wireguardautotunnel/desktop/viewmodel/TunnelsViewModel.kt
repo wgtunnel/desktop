@@ -16,6 +16,7 @@ import com.zaneschepke.wireguardautotunnel.client.domain.repository.TunnelGroupR
 import com.zaneschepke.wireguardautotunnel.client.domain.repository.TunnelRepository
 import com.zaneschepke.wireguardautotunnel.client.orchestration.TunnelCoordinator
 import com.zaneschepke.wireguardautotunnel.client.service.BackendService
+import com.zaneschepke.wireguardautotunnel.client.service.PingService
 import com.zaneschepke.wireguardautotunnel.client.service.TunnelImportService
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.Res
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.export_cancelled
@@ -30,6 +31,7 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.new_tu
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.new_tunnel_name
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.no_tunnels_in_group
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.no_tunnels_selected
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.pinging_servers
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_name_empty
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_name_taken
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnel_not_found
@@ -55,6 +57,8 @@ import com.zaneschepke.wireguardautotunnel.desktop.util.asUserMessage
 import com.zaneschepke.wireguardautotunnel.desktop.util.rename
 import com.zaneschepke.wireguardautotunnel.desktop.util.toConfigErrorMessage
 import io.github.vinceglb.filekit.name
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
 import org.orbitmvi.orbit.OrbitContainerHost
@@ -67,6 +71,7 @@ class TunnelsViewModel(
     private val tunnelCoordinator: TunnelCoordinator,
     private val tunnelImportService: TunnelImportService,
     private val backendService: BackendService,
+    private val pingService: PingService,
 ) : OrbitContainerHost<TunnelsUiState, TunnelsUiState, AppSideEffect>, ViewModel() {
 
     override val container =
@@ -103,7 +108,12 @@ class TunnelsViewModel(
                                     }
                                 item.copy(status = newStatus)
                             }
-                        state.copy(tunnelItems = updatedItems, hasBackendStatus = true)
+                        val anyRunning = updatedItems.any { it.isRunning }
+                        state.copy(
+                            tunnelItems = updatedItems,
+                            hasBackendStatus = true,
+                            pingLatencies = if (anyRunning) emptyMap() else state.pingLatencies,
+                        )
                     }
                 }
             }
@@ -157,6 +167,37 @@ class TunnelsViewModel(
             val message = (it as? ClientException).asUserMessage()
             postSideEffect(AppSideEffect.Toast(message, ToastType.Error))
         }
+    }
+
+    // Pings each tunnel's first server. Only while no tunnel runs, or pings would go through it
+    fun onPingServers() = intent {
+        if (state.isPinging || state.hasRunningTunnel) return@intent
+        reduce { state.copy(isPinging = true) }
+        postSideEffect(AppSideEffect.Toast(getString(Res.string.pinging_servers), ToastType.Info))
+        val hostsById =
+            withContext(Dispatchers.Default) {
+                state.tunnelItems.associate { item ->
+                    item.config.id to
+                        runCatching { item.config.asConfig().peers.firstOrNull()?.host }.getOrNull()
+                }
+            }
+        pingService
+            .ping(hostsById.values.filterNotNull())
+            .onSuccess { latencies ->
+                reduce {
+                    if (state.hasRunningTunnel) state.copy(isPinging = false)
+                    else
+                        state.copy(
+                            isPinging = false,
+                            pingLatencies = hostsById.mapValues { [_, host] -> latencies[host] },
+                        )
+                }
+            }
+            .onFailure {
+                reduce { state.copy(isPinging = false) }
+                val message = (it as? ClientException).asUserMessage()
+                postSideEffect(AppSideEffect.Toast(message, ToastType.Error))
+            }
     }
 
     fun onStopTunnel(id: Long) = intent {

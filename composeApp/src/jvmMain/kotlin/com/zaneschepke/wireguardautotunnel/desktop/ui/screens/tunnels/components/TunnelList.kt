@@ -432,6 +432,11 @@ fun TunnelList(
                                                     color = MaterialTheme.colorScheme.outline,
                                                 )
                                             }
+                                            if (item.config.id in uiState.pingLatencies) {
+                                                PingLatencyText(
+                                                    uiState.pingLatencies[item.config.id],
+                                                )
+                                            }
                                             uiState.display?.let { display ->
                                                 TunnelStatisticsSection(
                                                     status = item.status,

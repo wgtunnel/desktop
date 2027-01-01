@@ -14,6 +14,7 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FileOpen
+import androidx.compose.material.icons.outlined.NetworkCheck
 import androidx.compose.material.icons.outlined.SelectAll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -45,6 +46,7 @@ import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.export
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.import_from_clipboard
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.import_from_file
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.move_to_group
+import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.ping_servers
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.select_all
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.tunnels
 import com.zaneschepke.wireguardautotunnel.composeapp.generated.resources.yes
@@ -55,6 +57,7 @@ import com.zaneschepke.wireguardautotunnel.desktop.ui.common.menu.OptionPickerMe
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.menu.PickerOption
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.toast.showToast
 import com.zaneschepke.wireguardautotunnel.desktop.ui.common.tooltip.CustomTooltip
+import com.zaneschepke.wireguardautotunnel.desktop.ui.common.tooltip.RequiresDaemonTooltip
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.components.GroupNameDialog
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.components.MoveToGroupDialog
 import com.zaneschepke.wireguardautotunnel.desktop.ui.screens.tunnels.components.TunnelList
@@ -191,6 +194,23 @@ fun TunnelsScreen(viewModel: TunnelsViewModel = koinViewModel()) {
                 title = { Text(stringResource(Res.string.tunnels)) },
                 actions = {
                     if (!uiState.isSelectionMode) {
+                        // Only while nothing runs, or pings would go through the tunnel
+                        if (uiState.tunnelItems.isNotEmpty() && !uiState.hasRunningTunnel) {
+                            RequiresDaemonTooltip(daemonConnected = uiState.hasBackendStatus) {
+                                CustomTooltip(text = stringResource(Res.string.ping_servers)) {
+                                    IconButton(
+                                        onClick = viewModel::onPingServers,
+                                        enabled = uiState.hasBackendStatus && !uiState.isPinging,
+                                    ) {
+                                        Icon(
+                                            Icons.Outlined.NetworkCheck,
+                                            contentDescription =
+                                                stringResource(Res.string.ping_servers),
+                                        )
+                                    }
+                                }
+                            }
+                        }
                         Box {
                             CustomTooltip(text = stringResource(Res.string.add_a_tunnel)) {
                                 IconButton(onClick = { showAddMenu = true }) {

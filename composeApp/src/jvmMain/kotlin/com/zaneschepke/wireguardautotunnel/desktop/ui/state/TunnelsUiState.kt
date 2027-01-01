@@ -17,7 +17,13 @@ data class TunnelsUiState(
     val hasBackendStatus: Boolean = false,
     // Null until loaded, so details the user turned off never flash on screen
     val display: DisplaySettings? = null,
+    // By tunnel id, null for unreachable. Cleared once a tunnel runs, as pings then go through it
+    val pingLatencies: Map<Long, Double?> = emptyMap(),
+    val isPinging: Boolean = false,
 ) {
+    val hasRunningTunnel: Boolean
+        get() = tunnelItems.any { it.isRunning }
+
     val rows: List<TunnelListRow>
         get() =
             buildTunnelListRows(

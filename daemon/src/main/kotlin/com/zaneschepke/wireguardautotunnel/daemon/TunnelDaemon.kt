@@ -14,6 +14,7 @@ import com.zaneschepke.wireguardautotunnel.daemon.log.DaemonLogService
 import com.zaneschepke.wireguardautotunnel.daemon.plugin.hmacShieldPlugin
 import com.zaneschepke.wireguardautotunnel.daemon.routes.backendRoutes
 import com.zaneschepke.wireguardautotunnel.daemon.routes.daemonRoutes
+import com.zaneschepke.wireguardautotunnel.daemon.routes.pingRoutes
 import com.zaneschepke.wireguardautotunnel.daemon.routes.tunnelRoutes
 import com.zaneschepke.wireguardautotunnel.daemon.tunnel.DesktopNetworkMonitor
 import com.zaneschepke.wireguardautotunnel.daemon.tunnel.startFromRequest
@@ -183,6 +184,7 @@ class TunnelDaemon(
                         )
                         tunnelRoutes(backend, autoTunnelSupervisor, cacheRepository, sessionStore)
                         backendRoutes(backend, cacheRepository, autoTunnelSupervisor.events)
+                        pingRoutes()
                     }
                     monitor.subscribe(ApplicationStarted) {
                         daemonLog.i { "IPC server started successfully" }
