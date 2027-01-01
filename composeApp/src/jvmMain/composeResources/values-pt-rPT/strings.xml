@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_from_scratch">Criar do zero</string>
+    <string name="copy_public_key">Copiar chave pública</string>
+    <string name="rotate_keys">Revezar chaves</string>
+    <string name="enable_amnezia_compatibility">Ativar compatibilidade Amnezia</string>
+    <string name="remove_amnezia_compatibility">Remover compatibilidade Amnezia</string>
+    <string name="tunnels">Túneis</string>
+    <string name="privacy_policy">Ver a Política de Privacidade</string>
+    <string name="tunnel_on_ethernet">Túnel na ethernet</string>
+    <string name="thank_you">Obrigado por usar o WG Tunnel!</string>
+    <string name="config_changes_saved">Mudanças nas configurações gravadas.</string>
+    <string name="addresses">Endereços</string>
+    <string name="dns_servers">Servidores DNS</string>
+    <string name="name">Nome</string>
+    <string name="seconds">segundos</string>
+    <string name="cancel">Cancelar</string>
+    <string name="unknown_error">Ocorreu um erro desconhecido</string>
+    <string name="tunnel_on_wifi">Túnel em Wi-Fi não confiável</string>
+    <string name="email_subject">Apoio para o WG Tunnel</string>
+    <string name="docs_description">Ler a documentação</string>
+    <string name="email_description">Me envie um email</string>
+    <string name="delete_tunnel">Apagar túnel</string>
+    <string name="delete_tunnel_message">Tem certeza que quer apagar este túnel?</string>
+    <string name="yes">Sim</string>
+    <string name="open_issue">Abrir um problema</string>
+    <string name="set_primary_tunnel">Selecionar como túnel principal</string>
+    <string name="settings">Configurações</string>
+    <string name="support">Suporte</string>
+    <string name="never">nunca</string>
+    <string name="appearance">Aparência</string>
+    <string name="light">Claro</string>
+    <string name="dark">Escuro</string>
+    <string name="display_theme">Tema</string>
+    <string name="language">Idioma</string>
+    <string name="learn_more">Saber mais</string>
+    <string name="donate">Contribua com projeto</string>
+    <string name="stop_on_no_internet">Interromper quando não há internet</string>
+    <string name="stop">pausar</string>
+    <string name="automatic">Automático</string>
+    <string name="local_network_sharing">Permitir tráfego LAN</string>
+    <string name="okay">OK</string>
+    <string name="exclude_lan">Excluir LAN</string>
+    <string name="fallback_tunnels">Túneis</string>
+    <string name="unreachable_stop">pausar</string>
+</resources>

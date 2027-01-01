@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_from_scratch">ნოლიდან შექმნა</string>
+    <string name="copy_public_key">დააკოპირე საჯარო გასაღები</string>
+    <string name="rotate_keys">გასაღებების დატრიალება</string>
+    <string name="tunnels">ტუნელები</string>
+    <string name="privacy_policy">კონფიდენციალურობის პოლიტიკა</string>
+    <string name="tunnel_on_ethernet">ტუნელი ეზერნეტისას</string>
+    <string name="thank_you">მადლობა რომ იყენებთ ვგ ტუნელს!</string>
+    <string name="config_changes_saved">კონფიგურაციის ცვლილებები შენახულია.</string>
+    <string name="addresses">მისამართები</string>
+    <string name="dns_servers">DNS სერვერები</string>
+    <string name="endpoint">საბოლოო წერტილი/მისამართი</string>
+    <string name="name">სახელი</string>
+    <string name="seconds">წამები</string>
+    <string name="cancel">უარყოფა</string>
+    <string name="unknown_error">დაფიქსირდა უცნობი შეცდომა</string>
+    <string name="tunnel_on_wifi">ტუნელის გამოტენება Wi-Fi-ს მეშვეობით</string>
+    <string name="email_subject">ვგ ტუნელის დახმარება</string>
+    <string name="docs_description">წაიკითხეთ დოკუმენტაცია</string>
+    <string name="email_description">მომწერეთ მეილი</string>
+    <string name="yes">დიახ</string>
+    <string name="open_issue">დააფიქსირე ხარვეზი</string>
+    <string name="never">არასდროს</string>
+    <string name="logs">ლოგები</string>
+    <string name="appearance">გარეგნობა</string>
+    <string name="light">ნათელი</string>
+    <string name="dark">მუქი</string>
+    <string name="language">ენა</string>
+    <string name="primary_tunnel">ნაგულისხმევი ტუნელი</string>
+    <string name="learn_more">წაიკითხე მეტი</string>
+    <string name="automatic">ავტომატური</string>
+    <string name="okay">კარგი</string>
+    <string name="fallback_tunnels">ტუნელები</string>
+</resources>

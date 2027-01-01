@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_from_scratch">Luo tyhjästä</string>
+    <string name="copy_public_key">Kopioi julkinen avain</string>
+    <string name="tunnels">Tunnelit</string>
+    <string name="privacy_policy">Näytä tietosuojakäytäntö</string>
+    <string name="thank_you">Kiitos WG Tunnelin käyttämisestä!</string>
+    <string name="config_changes_saved">Asetusten muutokset tallennettu.</string>
+    <string name="addresses">Osoitteet</string>
+    <string name="dns_servers">DNS-palvelimet</string>
+    <string name="name">Nimi</string>
+    <string name="seconds">sekuntia</string>
+    <string name="cancel">Peruuta</string>
+    <string name="unknown_error">Tapahtui tuntematon virhe</string>
+    <string name="tunnel_on_wifi">Tunneloi epäluotettavilla wifi-yhteyksillä</string>
+    <string name="email_subject">WG Tunnel-tuki</string>
+    <string name="docs_description">Lue dokumentaatio</string>
+    <string name="email_description">Lähetä minulle sähköpostia</string>
+    <string name="delete_tunnel">Poista tunneli</string>
+    <string name="delete_tunnel_message">Haluatko varmasti poistaa tämän tunnelin?</string>
+    <string name="yes">Kyllä</string>
+    <string name="open_issue">Raportoi ongelmasta</string>
+    <string name="set_primary_tunnel">Aseta ensisijaiseksi tunneliksi</string>
+    <string name="settings">Asetukset</string>
+    <string name="support">Tuki</string>
+    <string name="never">ei koskaan</string>
+    <string name="logs">Lokitiedot</string>
+    <string name="appearance">Ulkoasu</string>
+    <string name="light">Vaalea</string>
+    <string name="dark">Tumma</string>
+    <string name="display_theme">Teema</string>
+    <string name="language">Kieli</string>
+    <string name="primary_tunnel">Ensisijainen tunneli</string>
+    <string name="learn_more">Lue lisää</string>
+    <string name="donate">Lahjoita projektille</string>
+    <string name="stop">pysäytä</string>
+    <string name="automatic">Automaattinen</string>
+    <string name="local_network_sharing">Salli LAN-tietoliikenne</string>
+    <string name="okay">Okei</string>
+    <string name="fallback_tunnels">Tunnelit</string>
+    <string name="unreachable_stop">pysäytä</string>
+</resources>

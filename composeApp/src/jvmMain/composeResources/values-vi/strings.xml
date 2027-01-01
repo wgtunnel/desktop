@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tunnels">Các đường nối</string>
+    <string name="privacy_policy">Chính sách quyền riêng tư</string>
+    <string name="thank_you">Cảm ơn vì đã sử dụng WG Tunnel!</string>
+    <string name="config_changes_saved">Các thay đổi cấu hình đã được lưu.</string>
+    <string name="addresses">Địa chỉ IP</string>
+    <string name="dns_servers">Máy chủ DNS</string>
+    <string name="name">Tên</string>
+    <string name="fallback_tunnels">Các đường nối</string>
+</resources>

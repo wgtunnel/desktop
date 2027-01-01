@@ -9,7 +9,7 @@
     <string name="expand_rail">Rozwiń szynę</string>
     <string name="failed_to_read_conf_file">Nie udało się odczytać pliku .conf</string>
     <string name="failed_to_read_zip_archive">Nie udało się odczytać archiwum .zip</string>
-    <string name="only_conf_or_zip_supported">Tylko pliki '.conf' lub '.zip' obsługiwane</string>
+    <string name="only_conf_or_zip_supported">Tylko pliki \'.conf\' lub \'.zip\' obsługiwane</string>
     <plurals name="import_failed_summary">
         <item quantity="one">%1$d konfiguracja nie została zaimportowana</item>
         <item quantity="few">%1$d konfiguracje nie zostały zaimportowane</item>
@@ -45,6 +45,7 @@
     <string name="tunnel_state_starting">Uruchamianie</string>
     <string name="tunnel_state_stopping">Zatrzymywanie</string>
     <string name="tunnel_state_healthy">Poprawny</string>
+    <string name="tunnel_state_failing">Niepowodzenie</string>
     <string name="tunnel_state_resolving_dns">Rozwiązywanie DNS</string>
     <string name="tunnel_state_establishing_connection">Nawiązywanie połączenia</string>
     <string name="tunnel_state_connected">Połączono</string>
@@ -140,6 +141,11 @@
     <string name="tray">Zasobnik</string>
     <string name="tray_icon_color">Kolor ikony w zasobniku</string>
     <string name="automatic">Automatyczny</string>
+    <string name="show">Pokaż</string>
+    <string name="hide">Ukryj</string>
+    <string name="window">Okno</string>
+    <string name="title_bar">Pasek tytułu</string>
+    <string name="title_bar_auto_desc">Automatycznie ukrywa go w kafelkowych menedżerach okien</string>
     <string name="tunnel">Tunel</string>
     <string name="start">Uruchom</string>
     <string name="auto_tunnel_running">Autotunel jest uruchomiony</string>
@@ -250,6 +256,11 @@
     <string name="detail_status_desc">Czy tunel jest połączony, w trakcie łączenia, czy też występują z nim problemy</string>
     <string name="detail_uptime">Czas pracy</string>
     <string name="detail_uptime_desc">Jak długo był uruchomiony tunel</string>
+    <string name="ping_servers">Pingowanie serwerów</string>
+    <string name="pinging_servers">Pingowanie serwerów…</string>
+    <string name="ping_unreachable">nieosiągalny</string>
+    <string name="speed_per_second">%1$s/s</string>
+    <string name="transfer_with_speed">%1$s · %2$s</string>
     <string name="detail_recovery_attempts">Próby odzyskania</string>
     <string name="detail_recovery_attempts_desc">Ile razy bezproblemowe odzyskiwanie ponownie uruchomiło tunel. Wyświetlane po pierwszym</string>
     <string name="detail_peer">Szczegóły peera</string>
@@ -398,6 +409,14 @@
     <string name="peer_template">peer: %1$s</string>
     <string name="last_handshake_template">ostatnia wymiana potwierdzeń: %1$s</string>
     <string name="endpoint_lowercase_template">punkt końcowy: %1$s</string>
+    <string name="peer_failing_reason">niepowodzenie (%1$s)</string>
+    <string name="peer_reason_no_response">brak odpowiedzi</string>
+    <string name="peer_reason_unreachable">nieosiągalne</string>
+    <string name="peer_reason_address_family">rodzina adresów nie jest obsługiwana</string>
+    <string name="peer_reason_blocked">zablokowane</string>
+    <string name="peer_reason_send_failed">wysłanie nie powiodło się</string>
+    <string name="peer_reason_rejected">odrzucone</string>
+    <string name="peer_reason_busy">serwer zajęty</string>
     <string name="statistics">Statystyka</string>
     <string name="live_tunnel_statistics">Statystyka aktywnego tunelu</string>
     <string name="refresh_rate">Częstotliwość odświeżania</string>
