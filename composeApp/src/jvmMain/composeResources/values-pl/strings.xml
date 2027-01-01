@@ -256,6 +256,9 @@
     <string name="detail_status_desc">Czy tunel jest połączony, w trakcie łączenia, czy też występują z nim problemy</string>
     <string name="detail_uptime">Czas pracy</string>
     <string name="detail_uptime_desc">Jak długo był uruchomiony tunel</string>
+    <string name="ping_servers">Pingowanie serwerów</string>
+    <string name="pinging_servers">Pingowanie serwerów…</string>
+    <string name="ping_unreachable">nieosiągalny</string>
     <string name="detail_recovery_attempts">Próby odzyskania</string>
     <string name="detail_recovery_attempts_desc">Ile razy bezproblemowe odzyskiwanie ponownie uruchomiło tunel. Wyświetlane po pierwszym</string>
     <string name="detail_peer">Szczegóły peera</string>
