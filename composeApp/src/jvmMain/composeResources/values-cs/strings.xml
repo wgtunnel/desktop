@@ -9,7 +9,7 @@
     <string name="expand_rail">Rozbalit panel</string>
     <string name="failed_to_read_conf_file">Nepodařilo se přečíst soubor .conf</string>
     <string name="failed_to_read_zip_archive">Nepodařilo se přečíst archiv .zip</string>
-    <string name="only_conf_or_zip_supported">Podporovány pouze soubory '.conf' nebo '.zip'</string>
+    <string name="only_conf_or_zip_supported">Podporovány pouze soubory \'.conf\' nebo \'.zip\'</string>
     <plurals name="import_failed_summary">
         <item quantity="one">Nepodařilo se importovat %1$d konfiguraci</item>
         <item quantity="few">Nepodařilo se importovat %1$d konfigurace</item>
@@ -192,8 +192,7 @@
     <string name="wifi">Wi-Fi</string>
     <string name="tunnel_mapping_description">Přiřadit tunely jako preferované podle názvu Wi-Fi</string>
     <string name="monitoring">Monitorování</string>
-    <string name="local_network_sharing">Sdílení místní sítě</string>
-    <string name="local_network_sharing_desc">Zachová dostupnost místních zařízení, například tiskáren, i když kill switch nebo plný tunel blokuje provoz</string>
+    <string name="local_network_sharing">Povolit LAN provoz</string>
     <string name="info">Informace</string>
     <string name="already_donated">Již darováno</string>
     <string name="already_donated_description">Zakáže budoucí výzvy k darování</string>
@@ -248,6 +247,9 @@
     <string name="detail_status_desc">Zda je tunel připojený, připojuje se, nebo má potíže</string>
     <string name="detail_uptime">Doba běhu</string>
     <string name="detail_uptime_desc">Jak dlouho je tunel spuštěný</string>
+    <string name="ping_servers">Ověřit dostupnost serverů</string>
+    <string name="pinging_servers">Ověřování dostupnosti serverů…</string>
+    <string name="ping_unreachable">nedostupné</string>
     <string name="detail_recovery_attempts">Pokusy o obnovu</string>
     <string name="detail_recovery_attempts_desc">Kolikrát plynulá obnova tunel restartovala. Zobrazí se až po prvním pokusu</string>
     <string name="detail_peer">Podrobnosti peera</string>
@@ -373,6 +375,7 @@
     <string name="select_all">Vybrat vše</string>
     <string name="colors">Barvy</string>
     <string name="theme">Téma</string>
+    <string name="darker">Tmavší</string>
     <string name="use_system_colors">Použít systémové barvy</string>
     <string name="auto_tunnel_active">Auto-tunel zapnut</string>
     <string name="daemon_connected">Daemon připojen</string>
@@ -380,7 +383,6 @@
     <string name="status_lowercase_template">Stav: %1$s</string>
     <string name="recovery_attempts_template">Pokusy o obnovu: %1$d</string>
     <string name="uptime_lowercase_template">Spuštěno: %1$s</string>
-    <string name="allowed_ips_local_overlap_template">%1$s je také vaše místní síť, takže tento provoz zůstane mimo tunel</string>
     <string name="socks5_proxy_lowercase_template">SOCKS5 proxy: %1$s</string>
     <string name="socks5_proxy_protected_lowercase_template">SOCKS5 proxy: %1$s (chráněno heslem)</string>
     <string name="http_proxy_lowercase_template">HTTP proxy: %1$s</string>
@@ -389,6 +391,7 @@
     <string name="peer_template">Peer: %1$s</string>
     <string name="last_handshake_template">Poslední handshake: %1$s</string>
     <string name="endpoint_lowercase_template">Koncový bod: %1$s</string>
+    <string name="peer_reason_unreachable">nedostupné</string>
     <string name="statistics">Statistiky</string>
     <string name="live_tunnel_statistics">Statistiky tunelu v reálném čase</string>
     <string name="refresh_rate">Frekvence obnovení</string>
@@ -454,5 +457,24 @@
     <string name="start_fresh_confirm">Smazat a začít znovu</string>
     <string name="effective_allowed_ips">Skutečné AllowedIPs: %1$s</string>
     <string name="effective_allowed_ips_peer">Peer %1$d – skutečné AllowedIPs: %2$s</string>
-    <string name="disallowed_ips_tip">Tip: přidejte DisallowedIPs = … do sekce [Peer], aby vybrané rozsahy, například vaše LAN, zůstaly mimo tunel.</string>
+    <string name="exclude_lan">Vyloučit LAN</string>
+    <string name="fallback_tunnels">Tunely</string>
+    <string name="unreachable_stop">Zastavit</string>
+    <string name="backup_and_restore">Zálohování a obnovení</string>
+    <string name="backup">Záloha </string>
+    <string name="restore">Obnovit</string>
+    <string name="confirm_password">Potvrď heslo</string>
+    <string name="passwords_do_not_match">Hesla se neshodují</string>
+    <string name="split_mode">Režim dělení</string>
+    <string name="split_mode_desc">Tunelovat všechny aplikace, nebo vybrat, které aplikace tunelovat či vynechat</string>
+    <string name="split_tunnel_all_label">Tunelovat vše</string>
+    <string name="split_tunnel_include_label">Tunelovat</string>
+    <string name="split_tunnel_exclude_label">Vynechat</string>
+    <string name="split_tunnel_all_desc">Všechny aplikace používají tento tunel</string>
+    <string name="split_tunnel_include_desc">Vybrané aplikace budou směrovány přes tunel, zatímco všechny ostatní jej obejdou</string>
+    <string name="split_tunnel_exclude_desc">Vybrané aplikace obejdou tunel, zatímco všechny ostatní přes něj budou směrovány</string>
+    <string name="all_apps_tunneled">Všechny aplikace tunelovány</string>
+    <string name="managed_globally">Spravováno globálně</string>
+    <string name="select_apps_to_include">Vyberte aplikace, které chcete zahrnout</string>
+    <string name="select_apps_to_exclude">Vyberte aplikace, které chcete vyloučit</string>
 </resources>
