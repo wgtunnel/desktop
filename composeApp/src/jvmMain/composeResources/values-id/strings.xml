@@ -425,7 +425,7 @@
     <string name="live_configuration">Konfigurasi langsung</string>
     <string name="no_active_tunnel_data">Tidak ada data terowongan aktif</string>
     <string name="tunnel_name_empty">Nama terowongan tidak boleh kosong</string>
-    <string name="tunnel_name_taken">Terowongan bernama \"%1$s\" sudah ada</string>
+    <string name="tunnel_name_taken">Terowongan bernama "%1$s" sudah ada</string>
     <string name="trusted_bssid">BSSID tepercaya</string>
     <string name="trusted_bssid_desc">Titik akses yang menonaktifkan terowongan</string>
     <string name="wifi_rules">Aturan Wi-Fi</string>

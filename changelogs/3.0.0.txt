@@ -1,0 +1,13 @@
+What's new:
+- Split tunneling by app, with per-tunnel include or exclude lists and a global list of blocked apps
+- Encrypted backup and restore of your tunnels and settings
+- Auto-tunnel can fall back to other tunnels or a group when a server is unreachable
+- Theme now has separate mode, dark background and accent color options
+- Per-peer health with the reason a peer is failing
+- Current speed next to transfer totals
+- Ping servers from the tunnel list
+- A clear error when another app already uses a SOCKS5 or HTTP proxy port
+- Linux and macOS: tunnel, log and other exports, and the app's data folder, are now readable only by your account
+- Linux: title bar setting, which hides it automatically on tiling window managers
+- macOS: the tray icon color now follows the menu bar automatically
+- Translation updates and various other fixes and improvements

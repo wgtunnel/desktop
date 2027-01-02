@@ -426,7 +426,7 @@
     <string name="live_configuration">Live-Konfiguration</string>
     <string name="no_active_tunnel_data">Keine Daten für aktive Tunnel</string>
     <string name="tunnel_name_empty">Der Tunnelname darf nicht leer sein</string>
-    <string name="tunnel_name_taken">Ein Tunnel mit dem Namen \"%1$s\" existiert bereits</string>
+    <string name="tunnel_name_taken">Ein Tunnel mit dem Namen "%1$s" existiert bereits</string>
     <string name="trusted_bssid">Vertrauenswürdige BSSID</string>
     <string name="trusted_bssid_desc">Zugangspunkte, die den Tunnel deaktivieren</string>
     <string name="wifi_rules">WLAN-Regeln</string>

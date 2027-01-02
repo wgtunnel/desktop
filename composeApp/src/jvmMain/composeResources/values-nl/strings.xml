@@ -426,7 +426,7 @@
     <string name="live_configuration">Live configuratie</string>
     <string name="no_active_tunnel_data">Geen gegevens van actieve tunnel</string>
     <string name="tunnel_name_empty">Tunnelnaam mag niet leeg zijn</string>
-    <string name="tunnel_name_taken">Er bestaat al een tunnel met de naam \"%1$s\"</string>
+    <string name="tunnel_name_taken">Er bestaat al een tunnel met de naam "%1$s"</string>
     <string name="trusted_bssid">Vertrouwde BSSID</string>
     <string name="trusted_bssid_desc">Toegangspunten die de tunnel uitschakelen</string>
     <string name="wifi_rules">Wi-Fi-regels</string>
@@ -575,7 +575,7 @@
     <string name="app_split_saved_reconnect">Wijzigingen opgeslagen. Apps die de tunnel in of uit zijn gegaan, maken opnieuw verbinding.</string>
     <string name="app_split_add_program">Programma toevoegen</string>
     <string name="app_split_add_program_desc">Kies een programmabestand, zoals een AppImage</string>
-    <string name="app_split_programs">Programma\'s</string>
+    <string name="app_split_programs">Programma's</string>
     <string name="app_split_installed_apps">Geïnstalleerde apps</string>
     <string name="app_split_loading_apps">Geïnstalleerde apps zoeken…</string>
     <string name="app_split_no_apps_match">Geen overeenkomende apps</string>
@@ -586,7 +586,7 @@
     <string name="app_split_script">%1$s is een script en kan dus niet op basis van het bestand worden herkend. Kies de bijbehorende app uit de lijst, of het programma dat het script start.</string>
     <string name="app_split_not_a_program">%1$s is geen programma</string>
     <string name="app_split_interpreter_title">%1$s toevoegen?</string>
-    <string name="app_split_interpreter_desc">%1$s voert andere programma\'s uit, dus dit geldt voor alles wat het uitvoert, niet voor één app. Kies in plaats daarvan de app uit de lijst om één app te kiezen.</string>
+    <string name="app_split_interpreter_desc">%1$s voert andere programma's uit, dus dit geldt voor alles wat het uitvoert, niet voor één app. Kies in plaats daarvan de app uit de lijst om één app te kiezen.</string>
     <string name="app_split_add_anyway">Toch toevoegen</string>
     <string name="app_split_unsupported">Niet beschikbaar op dit systeem</string>
     <string name="app_split_unsupported_os">Gesplitste tunneling voor apps is nog niet beschikbaar op dit besturingssysteem.</string>

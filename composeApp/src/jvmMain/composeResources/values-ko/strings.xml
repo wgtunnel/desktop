@@ -425,7 +425,7 @@
     <string name="live_configuration">실시간 설정</string>
     <string name="no_active_tunnel_data">활성 터널 데이터 없음</string>
     <string name="tunnel_name_empty">터널 이름은 비워둘 수 없음</string>
-    <string name="tunnel_name_taken">\"%1$s\" 이름의 터널이 이미 있습니다</string>
+    <string name="tunnel_name_taken">"%1$s" 이름의 터널이 이미 있습니다</string>
     <string name="trusted_bssid">신뢰하는 BSSID</string>
     <string name="trusted_bssid_desc">터널을 끄는 액세스 포인트</string>
     <string name="wifi_rules">Wi-Fi 규칙</string>

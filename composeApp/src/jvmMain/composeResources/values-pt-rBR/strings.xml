@@ -426,7 +426,7 @@
     <string name="live_configuration">Configuração em tempo real</string>
     <string name="no_active_tunnel_data">Sem dados de túnel ativo</string>
     <string name="tunnel_name_empty">O nome do túnel não pode estar vazio</string>
-    <string name="tunnel_name_taken">Já existe um túnel chamado \"%1$s\"</string>
+    <string name="tunnel_name_taken">Já existe um túnel chamado "%1$s"</string>
     <string name="trusted_bssid">BSSID confiável</string>
     <string name="trusted_bssid_desc">Pontos de acesso que desativam o túnel</string>
     <string name="wifi_rules">Regras de Wi-Fi</string>

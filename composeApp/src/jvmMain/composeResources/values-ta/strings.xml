@@ -426,7 +426,7 @@
     <string name="live_configuration">நேரடி உள்ளமைவு</string>
     <string name="no_active_tunnel_data">செயலில் உள்ள சுரங்கப்பாதைத் தரவு இல்லை</string>
     <string name="tunnel_name_empty">சுரங்கப்பாதை பெயர் காலியாக இருக்கக்கூடாது</string>
-    <string name="tunnel_name_taken">\"%1$s\" என்ற பெயரில் ஏற்கனவே ஒரு சுரங்கப்பாதை உள்ளது</string>
+    <string name="tunnel_name_taken">"%1$s" என்ற பெயரில் ஏற்கனவே ஒரு சுரங்கப்பாதை உள்ளது</string>
     <string name="trusted_bssid">நம்பகமான BSSID</string>
     <string name="trusted_bssid_desc">சுரங்கப்பாதையை முடக்கும் அணுகல் புள்ளிகள்</string>
     <string name="wifi_rules">வைஃபை விதிகள்</string>

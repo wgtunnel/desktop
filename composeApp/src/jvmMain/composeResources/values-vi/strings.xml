@@ -425,7 +425,7 @@
     <string name="live_configuration">Cấu hình trực tiếp</string>
     <string name="no_active_tunnel_data">Không có dữ liệu tunnel đang hoạt động</string>
     <string name="tunnel_name_empty">Tên tunnel không được để trống</string>
-    <string name="tunnel_name_taken">Đã có tunnel tên \"%1$s\"</string>
+    <string name="tunnel_name_taken">Đã có tunnel tên "%1$s"</string>
     <string name="trusted_bssid">BSSID tin cậy</string>
     <string name="trusted_bssid_desc">Các điểm truy cập sẽ tắt tunnel</string>
     <string name="wifi_rules">Quy tắc Wi-Fi</string>

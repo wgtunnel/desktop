@@ -1,5 +1,5 @@
 [versions]
-app = "2.8.2"
+app = "3.0.0"
 jvm = "25"
 composeHotReload = "1.3.0"
 compose-plugin = "1.13.0"

@@ -426,7 +426,7 @@
     <string name="live_configuration">Zuzeneko konfigurazioa</string>
     <string name="no_active_tunnel_data">Ez dago tunel aktiboaren daturik</string>
     <string name="tunnel_name_empty">Tunelaren izena ezin da hutsik egon</string>
-    <string name="tunnel_name_taken">Badago jadanik \"%1$s\" izeneko tunel bat</string>
+    <string name="tunnel_name_taken">Badago jadanik "%1$s" izeneko tunel bat</string>
     <string name="trusted_bssid">BSSID fidagarria</string>
     <string name="trusted_bssid_desc">Tunela desgaitzen duten sarbide-puntuak</string>
     <string name="wifi_rules">Wi-Fi arauak</string>

@@ -426,7 +426,7 @@
     <string name="live_configuration">لائیو کنفیگریشن</string>
     <string name="no_active_tunnel_data">فعال ٹنل کا کوئی ڈیٹا نہیں</string>
     <string name="tunnel_name_empty">ٹنل کا نام خالی نہیں ہو سکتا</string>
-    <string name="tunnel_name_taken">\"%1$s\" نام کی ٹنل پہلے سے موجود ہے</string>
+    <string name="tunnel_name_taken">"%1$s" نام کی ٹنل پہلے سے موجود ہے</string>
     <string name="trusted_bssid">قابل اعتماد BSSID</string>
     <string name="trusted_bssid_desc">وہ ایکسیس پوائنٹس جو ٹنل کو غیر فعال کرتے ہیں</string>
     <string name="wifi_rules">وائی فائی قواعد</string>

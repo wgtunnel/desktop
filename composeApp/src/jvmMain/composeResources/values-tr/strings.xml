@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">WG Tunnel</string>
-    <string name="tray_open">WG Tunnel\'ı aç</string>
+    <string name="tray_open">WG Tunnel'ı aç</string>
     <string name="tray_minimize_to_tray">Sistem Tepsisine Küçült</string>
     <string name="tray_exit">Çıkış</string>
     <string name="dismiss">Kapat</string>
@@ -87,7 +87,7 @@
     <string name="donate">Projeye bağış yap</string>
     <string name="search">Ara</string>
     <string name="donate_action">Bağış Yap</string>
-    <string name="donation_prompt_message">WG Tunnel\'ı kullandığınız için teşekkürler! İmkânınız varsa, ücretsiz kalması ve gelişmeye devam etmesi için lütfen projeyi desteklemeyi düşünün.</string>
+    <string name="donation_prompt_message">WG Tunnel'ı kullandığınız için teşekkürler! İmkânınız varsa, ücretsiz kalması ve gelişmeye devam etmesi için lütfen projeyi desteklemeyi düşünün.</string>
     <string name="local_logging">Yerel günlük izleyici</string>
     <string name="stop_on_no_internet">Ağ olmadığında durdur</string>
     <string name="stop">Durdur</string>
@@ -118,7 +118,7 @@
     <string name="error_conflict">Bu işlem zaten gerçekleştirildi.</string>
     <string name="error_daemon_comms">Arka plan hizmetiyle iletişim hatası, lütfen hizmetin durumunu kontrol edin.</string>
     <string name="error_internal_server">Dahili bir hata oluştu, lütfen tekrar deneyin.</string>
-    <string name="error_proxy_both_disabled">Proxy modunda bir tünel başlatmadan önce en az bir proxy\'yi (SOCKS5 veya HTTP) etkinleştirin.</string>
+    <string name="error_proxy_both_disabled">Proxy modunda bir tünel başlatmadan önce en az bir proxy'yi (SOCKS5 veya HTTP) etkinleştirin.</string>
     <string name="error_socks5_port_unavailable">SOCKS5 portu %1$d zaten kullanımda. Lütfen farklı bir port seçin.</string>
     <string name="error_http_port_unavailable">HTTP dinleme portu %1$d zaten kullanımda. Lütfen farklı bir port seçin.</string>
     <string name="check_for_update">Güncellemeleri kontrol et</string>
@@ -153,7 +153,7 @@
     <string name="system">Sistem</string>
     <string name="doh">DNS over HTTPS (DoH)</string>
     <string name="doh_desc">DNS-over-HTTPS kullanarak çözümle</string>
-    <string name="bootstrap_system_dns_desc">Cihazda yapılandırılmış DNS\'i kullanarak çözümle</string>
+    <string name="bootstrap_system_dns_desc">Cihazda yapılandırılmış DNS'i kullanarak çözümle</string>
     <string name="config_error_template">Hatalı yapılandırma. %1$s, konum: %2$s.</string>
     <string name="ddns_auto_update">Dinamik DNS otomatik güncelleme</string>
     <string name="ddns_auto_update_description">Bir eşin DNS ile çözümlenen IP adresi değiştiğinde uç nokta adresini otomatik olarak günceller</string>
@@ -162,7 +162,7 @@
     <string name="liberapay">Liberapay</string>
     <string name="kofi">Ko-fi</string>
     <string name="donation_thanks_intro">Bu projeye bağış yapmayı düşündüğünüz için teşekkürler!</string>
-    <string name="donation_dev_message">Tek geliştirici olarak WG Tunnel\'ı Android için en iyi ücretsiz ve açık kaynaklı WireGuard istemcisi yapmak için yorulmadan çalışıyorum, ancak bu yalnızca sizin desteğinizle mümkün.</string>
+    <string name="donation_dev_message">Tek geliştirici olarak WG Tunnel'ı Android için en iyi ücretsiz ve açık kaynaklı WireGuard istemcisi yapmak için yorulmadan çalışıyorum, ancak bu yalnızca sizin desteğinizle mümkün.</string>
     <string name="donation_closing">Bu proje üzerinde sizin için tam zamanlı çalışmak benim hayalim.</string>
     <string name="donation_signoff">Minnettarlıkla,</string>
     <string name="back">Geri</string>
@@ -183,7 +183,7 @@
     <string name="tunnel_mapping">Tünel eşlemesi</string>
     <string name="wifi_settings">Wi-Fi ayarları</string>
     <string name="wifi_name_permission_title">Konum izinleri</string>
-    <string name="wifi_name_permission_body">macOS\'te otomatik tünel amacıyla bağlı Wi-Fi ağının adını okumak için Konum Servisleri ve izin gereklidir. WG Tunnel konumunuzu asla takip etmez.</string>
+    <string name="wifi_name_permission_body">macOS'te otomatik tünel amacıyla bağlı Wi-Fi ağının adını okumak için Konum Servisleri ve izin gereklidir. WG Tunnel konumunuzu asla takip etmez.</string>
     <string name="wifi_name_allow">Konum Ayarlarını Aç</string>
     <string name="ethernet">Ethernet</string>
     <string name="no_network">Bağlı ağ yok</string>
@@ -192,7 +192,7 @@
     <string name="wifi">Wi-Fi</string>
     <string name="tunnel_mapping_description">Tünelleri Wi-Fi adına göre tercih edilen olarak eşle</string>
     <string name="local_network_sharing">LAN trafiğine izin ver</string>
-    <string name="local_network_sharing_desc">Kill switch açıkken yazıcılar gibi yerel cihazların geçişine izin verir. Bağlıyken bunlara erişmek için tünelin yapılandırmasında LAN\'ı hariç tut seçeneğini kullanın</string>
+    <string name="local_network_sharing_desc">Kill switch açıkken yazıcılar gibi yerel cihazların geçişine izin verir. Bağlıyken bunlara erişmek için tünelin yapılandırmasında LAN'ı hariç tut seçeneğini kullanın</string>
     <string name="already_donated">Zaten bağış yaptım</string>
     <string name="already_donated_description">Gelecekteki bağış hatırlatmalarını kapatır</string>
     <string name="edit_configuration">Yapılandırmayı düzenle</string>
@@ -207,10 +207,10 @@
     <string name="plain_dns">Düz DNS (port 53)</string>
     <string name="plain_dns_desc">Şifrelenmemiş DNS kullanarak çözümle</string>
     <string name="dns_endpoint_label">DNS sunucusu uç noktası</string>
-    <string name="dns_endpoint_hint">IP, ana bilgisayar adı veya DoH URL\'si (kimlik doğrulama için user:pass@)</string>
-    <string name="prefer_ipv6">IPv6\'yı tercih et</string>
-    <string name="prefer_ipv6_desc">Ağ destekliyorsa IPv6 uç noktalarını kullan, tünel sorun yaşarsa otomatik olarak IPv4\'e geri dön</string>
-    <string name="restore_ipv6">IPv6\'yı geri yükle</string>
+    <string name="dns_endpoint_hint">IP, ana bilgisayar adı veya DoH URL'si (kimlik doğrulama için user:pass@)</string>
+    <string name="prefer_ipv6">IPv6'yı tercih et</string>
+    <string name="prefer_ipv6_desc">Ağ destekliyorsa IPv6 uç noktalarını kullan, tünel sorun yaşarsa otomatik olarak IPv4'e geri dön</string>
+    <string name="restore_ipv6">IPv6'yı geri yükle</string>
     <string name="restore_ipv6_desc">IPv6 destekli bir ağda tünel sağlıklıyken IPv6 uç noktalarını geri yüklemeyi dene</string>
     <string name="local_proxy">Yerel proxy</string>
     <string name="local_proxy_desc">Tüneli yerel bir SOCKS5/HTTP proxy olarak sun</string>
@@ -272,23 +272,23 @@
     <string name="recovery_bounce_delay_desc">Kesintisiz kurtarma tetiklenmeden önceki el sıkışma hatası eşiği</string>
     <string name="encrypted_dns">Şifreli DNS</string>
     <string name="split_dns">Bölünmüş DNS</string>
-    <string name="system_dns_only">Yalnızca sistem DNS\'i</string>
+    <string name="system_dns_only">Yalnızca sistem DNS'i</string>
     <string name="default_dns_desc">Tünel DNS sunucularını kullanarak tünel üzerinden standart düz DNS</string>
     <string name="encrypted_dns_desc">Özel bir sunucu kullanarak tünel üzerinden şifreli DNS</string>
-    <string name="split_dns_desc">Alan adı sonekine göre sistem DNS\'i ile tünel DNS\'i arasında bölünmüş çözümleme</string>
+    <string name="split_dns_desc">Alan adı sonekine göre sistem DNS'i ile tünel DNS'i arasında bölünmüş çözümleme</string>
     <string name="system_dns_only_desc">Tüm DNS sorguları sistemin DNS sunucularına gönderilir ve tüneli atlar</string>
     <string name="protocol">Protokol</string>
     <string name="protocol_desc">Tünel üzerinden DNS istekleri için kullanılan aktarım</string>
     <string name="tunnel_dns_mode">Tünel DNS modu</string>
-    <string name="tunnel_dns_mode_desc">Tünel etkinken DNS\'in nasıl çözümleneceği</string>
-    <string name="tunnel_dns">Tünel DNS\'i</string>
+    <string name="tunnel_dns_mode_desc">Tünel etkinken DNS'in nasıl çözümleneceği</string>
+    <string name="tunnel_dns">Tünel DNS'i</string>
     <string name="use_tunnel_dns_servers">Tünel DNS sunucularını kullan</string>
     <string name="split_suffix_target">Sonekleri şunun üzerinden yönlendir</string>
     <string name="split_suffix_target_sheet_desc">Yukarıdaki alan adı soneklerini hangi çözümleyicinin işleyeceği</string>
-    <string name="split_suffix_target_system">Sistem DNS\'i</string>
-    <string name="split_suffix_target_tunnel">Tünel DNS\'i</string>
-    <string name="split_suffix_target_desc_system">Alan adı sonekleri sistem DNS\'ine yönlendirilir. Diğer tüm sorgular tünel DNS\'ini kullanır.</string>
-    <string name="split_suffix_target_desc_tunnel">Alan adı sonekleri tünel DNS\'ine yönlendirilir. Diğer tüm sorgular sistem DNS\'ini kullanır.</string>
+    <string name="split_suffix_target_system">Sistem DNS'i</string>
+    <string name="split_suffix_target_tunnel">Tünel DNS'i</string>
+    <string name="split_suffix_target_desc_system">Alan adı sonekleri sistem DNS'ine yönlendirilir. Diğer tüm sorgular tünel DNS'ini kullanır.</string>
+    <string name="split_suffix_target_desc_tunnel">Alan adı sonekleri tünel DNS'ine yönlendirilir. Diğer tüm sorgular sistem DNS'ini kullanır.</string>
     <string name="split_suffix_target_with_search_domains">%1$s ve tünelin arama alan adları</string>
     <string name="transit_dns_policy">Geçiş DNS istekleri</string>
     <string name="transit_dns_policy_desc">Tünel DNS sunucularından farklı bir sunucuya gönderilen düz DNS isteklerinin nasıl işleneceği</string>
@@ -322,7 +322,7 @@
     <string name="daemon_restart_action">Hizmeti yeniden başlat</string>
     <string name="daemon_restarting">Güncelleme tamamlanıyor, arka plan hizmeti yeniden başlatılıyor…</string>
     <string name="daemon_restarted">Arka plan hizmeti v%1$s sürümüne güncellendi</string>
-    <string name="mac_service_requires_approval_template">WG Tunnel\'ın şu bileşeni çalıştırması için onayınız gerekiyor: %1$s.</string>
+    <string name="mac_service_requires_approval_template">WG Tunnel'ın şu bileşeni çalıştırması için onayınız gerekiyor: %1$s.</string>
     <string name="background_service_name">arka plan hizmeti</string>
     <string name="wifi_helper_service_name">Wi-Fi yardımcısı</string>
     <string name="open_system_settings">Ayarları Aç</string>
@@ -426,7 +426,7 @@
     <string name="live_configuration">Canlı yapılandırma</string>
     <string name="no_active_tunnel_data">Etkin tünel verisi yok</string>
     <string name="tunnel_name_empty">Tünel adı boş olamaz</string>
-    <string name="tunnel_name_taken">\"%1$s\" adında bir tünel zaten var</string>
+    <string name="tunnel_name_taken">"%1$s" adında bir tünel zaten var</string>
     <string name="trusted_bssid">Güvenilir BSSID</string>
     <string name="trusted_bssid_desc">Tüneli devre dışı bırakan erişim noktaları</string>
     <string name="wifi_rules">Wi-Fi Kuralları</string>
@@ -464,7 +464,7 @@
     <string name="start_fresh_confirm">Sil ve sıfırdan başla</string>
     <string name="effective_allowed_ips">Geçerli AllowedIPs: %1$s</string>
     <string name="effective_allowed_ips_peer">%1$d. eşin geçerli AllowedIPs değeri: %2$s</string>
-    <string name="disallowed_ips_tip">İpucu: LAN gibi aralıkları tünel dışında tutmak için menüdeki LAN\'ı hariç tut seçeneğini kullanın veya [Peer] altına DisallowedIPs = … ekleyin.</string>
+    <string name="disallowed_ips_tip">İpucu: LAN gibi aralıkları tünel dışında tutmak için menüdeki LAN'ı hariç tut seçeneğini kullanın veya [Peer] altına DisallowedIPs = … ekleyin.</string>
     <string name="disallowed_ips_kill_switch_note">Kill switch açıkken DisallowedIPs yalnızca LAN trafiğine izin ver seçeneğinin kapsadığı yerlerde geçer.</string>
     <string name="exclude_lan">LAN’ı hariç tut</string>
     <string name="exclude_lan_desc">Yazıcılar, dosya paylaşımları ve konteynerler için yerel ağları tünel dışında tutar. Kill switch açıksa LAN trafiğine izin ver seçeneğini de açın</string>
@@ -527,10 +527,10 @@
     <string name="restore_failed_wrong_password">Yanlış parola</string>
     <string name="restore_failed_invalid_file">Geçerli bir WG Tunnel yedeği (.zip) seçin</string>
     <string name="restore_failed_newer_version">Bu yedek uygulamanın daha yeni bir sürümüne ait</string>
-    <string name="restore_failed_wrong_platform">Geri yükleme başarısız. Bu yedek Android için WG Tunnel\'a ait.</string>
+    <string name="restore_failed_wrong_platform">Geri yükleme başarısız. Bu yedek Android için WG Tunnel'a ait.</string>
     <string name="restore_failed_stop_tunnels">Geri yükleme iptal edildi, etkin tüneller durdurulamadı</string>
     <string name="restore_ready_title">Geri yükleme hazır</string>
-    <string name="restore_ready_desc">Geri yüklemeyi tamamlamak için WG Tunnel\'dan çıkın ve yeniden açın. Tüneller ve otomatik tünel o zamana kadar kapalı kalır.</string>
+    <string name="restore_ready_desc">Geri yüklemeyi tamamlamak için WG Tunnel'dan çıkın ve yeniden açın. Tüneller ve otomatik tünel o zamana kadar kapalı kalır.</string>
     <string name="quit">Çık</string>
     <string name="restore_failed_daemon">Geri yükleme, önce etkin tünelleri durdurabilmek için WG Tunnel arka plan hizmetinin çalışıyor olmasını gerektirir</string>
     <string name="split_tunneling">Bölünmüş tünelleme</string>

@@ -147,7 +147,7 @@
     <string name="proxy">Проксі</string>
     <string name="backend_mode">Режим застосунку</string>
     <string name="selected">Вибрані</string>
-    <string name="username">Ім\'я користувача</string>
+    <string name="username">Ім'я користувача</string>
     <string name="password">Пароль</string>
     <string name="proxy_settings">Налаштування проксі</string>
     <string name="vpn">VPN</string>
@@ -172,7 +172,7 @@
     <string name="about">Про застосунок</string>
     <string name="resources">Ресурси</string>
     <string name="website">Веб-сторінка застосунку</string>
-    <string name="contact">Зв\'язок</string>
+    <string name="contact">Зв'язок</string>
     <string name="app_version">Версія застосунку</string>
     <string name="system_information">Інформація про систему</string>
     <string name="system_information_copied">Інформацію про систему скопійовано в буфер обміну</string>
@@ -357,9 +357,9 @@
     <string name="ready_to_install_version">Оновлення %1$s готове. Перезапустіть, щоб встановити.</string>
     <string name="installing_update">Встановлення…</string>
     <string name="socks5_proxy">SOCKS5 проксі</string>
-    <string name="socks5_bind_address">Адреса прив\'язки SOCKS5</string>
+    <string name="socks5_bind_address">Адреса прив'язки SOCKS5</string>
     <string name="http_proxy">HTTP проксі</string>
-    <string name="http_bind_address">Адреса прив\'язки HTTP</string>
+    <string name="http_bind_address">Адреса прив'язки HTTP</string>
     <string name="proxy_bind_address_invalid">Вкажіть IP-адресу й порт, наприклад 127.0.0.1:25344. Порти мають бути в діапазоні 1024–65535.</string>
     <string name="proxy_ports_must_differ">SOCKS5 і HTTP мають використовувати різні порти</string>
     <string name="proxy_credentials_incomplete">Вкажіть і ім’я користувача, і пароль або залиште обидва поля порожніми</string>
