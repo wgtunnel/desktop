@@ -1,0 +1,10 @@
+<!--
+  Loaded after WinSW's own project files by buildWinSW, so the winsw submodule stays on upstream.
+  Upstream v3 still pins log4net 3.3.0, which NuGet audit flags (fixed in 3.6.0). Remove this file
+  once upstream moves to a fixed version, as an older Version here would pin a newer one back down.
+-->
+<Project>
+  <ItemGroup>
+    <PackageReference Update="log4net" Version="3.7.0" />
+  </ItemGroup>
+</Project>

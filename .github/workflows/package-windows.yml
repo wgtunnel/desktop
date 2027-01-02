@@ -49,7 +49,7 @@ permissions:
 jobs:
   package:
     name: package-windows
-    runs-on: windows-latest
+    runs-on: windows-2025-vs2026
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7.0.1
@@ -68,9 +68,10 @@ jobs:
         with:
           go-version: "1.27.5"
 
+      # WinSW builds with the SDK pinned in daemon/global.json, not the newest one on the image
       - uses: actions/setup-dotnet@v6.1.0
         with:
-          dotnet-version: "7.0.x"
+          global-json-file: desktop/daemon/global.json
 
       - name: Set up MinGW
         uses: egor-tensin/setup-mingw@v3.0.4

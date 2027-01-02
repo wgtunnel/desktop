@@ -121,6 +121,8 @@ tasks.register<Exec>("buildWinSW") {
         )
         .withPropertyName("winSwSourceFiles")
         .withPathSensitivity(PathSensitivity.RELATIVE)
+    val overrides = file("winsw-overrides.targets")
+    inputs.file(overrides).withPropertyName("winSwOverrides")
 
     outputs
         .dir(
@@ -144,5 +146,6 @@ tasks.register<Exec>("buildWinSW") {
         "--self-contained",
         "true",
         "-p:PublishSingleFile=true",
+        "-p:CustomAfterMicrosoftCommonTargets=${overrides.absolutePath}",
     )
 }
