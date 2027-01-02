@@ -6,7 +6,7 @@
 
 **An advanced, open-source client for [WireGuard](https://www.wireguard.com/) and [AmneziaWG](https://docs.amnezia.org/documentation/amnezia-wg/) on Windows, macOS and Linux.**
 
-Auto-tunneling, multihop, a tunnel-independent kill switch, encrypted and split DNS, local proxying, and AmneziaWG obfuscation.
+Auto-tunneling, per-app split tunneling, multihop, a tunnel-independent kill switch, encrypted and split DNS, local proxying, and AmneziaWG obfuscation.
 
 [![Windows](https://img.shields.io/badge/Windows-555?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmZiI%2BPHBhdGggZD0iTTAgMGgxMS40djExLjRIMHpNMTIuNiAwSDI0djExLjRIMTIuNnpNMCAxMi42aDExLjRWMjRIMHpNMTIuNiAxMi42SDI0VjI0SDEyLjZ6Ii8%2BPC9zdmc%2B)](#windows)
 [![macOS](https://img.shields.io/badge/macOS-555?style=for-the-badge&logo=apple&logoColor=white)](#macos)
@@ -45,7 +45,8 @@ Auto-tunneling, multihop, a tunnel-independent kill switch, encrypted and split 
 
 ## Features
 
-- **Auto-tunneling:** Turn tunnels on, off, or switch them based on network conditions.
+- **Auto-tunneling:** Turn tunnels on, off, or switch them based on network conditions, and fall back to another tunnel when a server is unreachable.
+- **Split tunneling:** Choose which apps use the tunnel or bypass it, per tunnel or for all tunnels, and block apps from connecting at all while a tunnel is up.
 - **Kill switch:** Block all traffic outside the tunnel, even when no tunnel is running.
 - **AmneziaWG obfuscation:** Resist DPI-based blocking, with obfuscation that works on AmneziaWG and standard WireGuard servers.
 - **Multihop:** Send a tunnel through another tunnel, on your device.
@@ -53,7 +54,9 @@ Auto-tunneling, multihop, a tunnel-independent kill switch, encrypted and split 
 - **Reliable connections:** Traffic is protected from the moment a tunnel starts. Tunnels recover from network changes, server address changes, and IPv6 failures without dropping protection.
 - **Local proxy:** Use a tunnel as a local SOCKS5 or HTTP proxy, so only the apps you choose use it.
 
-Also includes a background service that keeps tunnels and the kill switch running when the app is closed, PreUp and PostDown scripts, encrypted config storage, a system tray icon, an in-app updater, and more. See the [full feature list](https://wgtunnel.com/docs/features) on the website.
+Also includes a background service that keeps tunnels and the kill switch running when the app is closed, PreUp and PostDown scripts, encrypted config storage, encrypted backup and restore, a system tray icon, an in-app updater, and more.
+
+**[See the full feature list on the website →](https://wgtunnel.com/docs/features)**
 
 WG Tunnel doesn't include any VPN servers. You'll need a WireGuard or AmneziaWG config from your VPN provider or your own server. See [Getting Started](https://wgtunnel.com/docs/getting-started) to set up your first tunnel.
 
