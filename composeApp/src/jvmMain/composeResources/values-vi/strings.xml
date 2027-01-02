@@ -1,12 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tunnels">Tunnel</string>
-    <string name="privacy_policy">Chính sách quyền riêng tư</string>
-    <string name="thank_you">Cảm ơn vì đã sử dụng WG Tunnel!</string>
-    <string name="config_changes_saved">Các thay đổi cấu hình đã được lưu.</string>
-    <string name="addresses">Địa chỉ IP</string>
-    <string name="dns_servers">Máy chủ DNS</string>
-    <string name="fallback_tunnels">Tunnel</string>
     <string name="app_name">WG Tunnel</string>
     <string name="tray_open">Mở WG Tunnel</string>
     <string name="tray_minimize_to_tray">Thu nhỏ xuống khay</string>
@@ -50,7 +43,13 @@
     <string name="tunnel_state_resolving_dns">Đang phân giải DNS</string>
     <string name="tunnel_state_establishing_connection">Đang thiết lập kết nối</string>
     <string name="tunnel_state_connected">Đã kết nối</string>
+    <string name="tunnels">Tunnel</string>
+    <string name="privacy_policy">Chính sách quyền riêng tư</string>
     <string name="tunnel_on_ethernet">Tunnel trên Ethernet</string>
+    <string name="thank_you">Cảm ơn vì đã sử dụng WG Tunnel!</string>
+    <string name="config_changes_saved">Các thay đổi cấu hình đã được lưu.</string>
+    <string name="addresses">Địa chỉ IP</string>
+    <string name="dns_servers">Máy chủ DNS</string>
     <string name="endpoint">Endpoint</string>
     <string name="cancel">Hủy</string>
     <string name="unknown_error">Đã xảy ra lỗi không xác định</string>
@@ -426,7 +425,7 @@
     <string name="live_configuration">Cấu hình trực tiếp</string>
     <string name="no_active_tunnel_data">Không có dữ liệu tunnel đang hoạt động</string>
     <string name="tunnel_name_empty">Tên tunnel không được để trống</string>
-    <string name="tunnel_name_taken">Đã có tunnel tên "%1$s"</string>
+    <string name="tunnel_name_taken">Đã có tunnel tên \"%1$s\"</string>
     <string name="trusted_bssid">BSSID tin cậy</string>
     <string name="trusted_bssid_desc">Các điểm truy cập sẽ tắt tunnel</string>
     <string name="wifi_rules">Quy tắc Wi-Fi</string>
@@ -481,6 +480,7 @@
     <string name="fallback_when_desc">Khi nào tunnel này được coi là không thể truy cập</string>
     <string name="fallback_to">Chuyển dự phòng sang</string>
     <string name="fallback_to_desc">Tunnel tự động sẽ chuyển sang đâu</string>
+    <string name="fallback_tunnels">Tunnel</string>
     <string name="fallback_tunnels_desc">Tối đa 3, thử theo thứ tự. Nhấn vào một tunnel để thêm hoặc xóa.</string>
     <string name="fallback_position">Dự phòng %1$d</string>
     <string name="fallback_tunnels_none">Chưa chọn</string>
